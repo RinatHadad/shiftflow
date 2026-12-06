@@ -1,0 +1,80 @@
+@startuml use-case
+
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+' Visual styling
+skinparam actorStyle awesome
+
+skinparam usecase {
+  BackgroundColor #F5F8FC
+  BorderColor #2F5597
+}
+
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #2F5597
+}
+
+skinparam actor {
+  BackgroundColor #F5F8FC
+  BorderColor #2F5597
+}
+
+actor "Shift Manager" as Manager
+actor "Employee" as Employee
+actor "HR Admin" as HR
+actor "Hebcal Holiday API" as Hebcal <<system>>
+
+
+rectangle "ShiftFlow" {
+  usecase "Configure Scheduling Policy\n& Job Roles" as UC_Policy
+  usecase "Create & Edit Weekly Schedule" as UC_Create
+  usecase "Assign Employee to Shift" as UC_Assign
+  usecase "Review Staffing Gaps" as UC_Gaps
+  usecase "Open Availability Window" as UC_OpenAvail
+  usecase "Submit Shift Availability" as UC_SubmitAvail
+  usecase "Publish Weekly Schedule" as UC_Publish
+  usecase "View Assigned Shifts\n& Own Hours" as UC_ViewOwn
+  usecase "Offer or Cancel Shift Handoff" as UC_Offer
+  usecase "Claim Open Shift Handoff" as UC_Claim
+  usecase "Approve or Reject Shift Handoff" as UC_ApproveHandoff
+  usecase "Apply Emergency Override" as UC_Override
+  usecase "View Weekly Hours &\nCompliance Summary" as UC_Hours
+  usecase "View Audit Log" as UC_Audit
+  usecase "Retrieve Public Holiday Dates" as UC_Holidays
+
+  usecase "Validate Scheduling Rules\n(R1-R4)" as UC_Validate
+}
+
+' Shift Manager associations
+Manager -- UC_Create
+Manager -- UC_Assign
+Manager -- UC_Gaps
+Manager -- UC_OpenAvail
+Manager -- UC_Publish
+Manager -- UC_ApproveHandoff
+Manager -- UC_Override
+Manager -- UC_Hours
+Manager -- UC_Audit
+
+' Employee associations
+Employee -- UC_SubmitAvail
+Employee -- UC_ViewOwn
+Employee -- UC_Offer
+Employee -- UC_Claim
+
+' HR Admin associations
+UC_Policy -- HR
+UC_Hours -- HR
+UC_Audit -- HR
+
+' External system actor
+UC_Holidays -- Hebcal
+
+' Include relationships
+UC_Assign ..> UC_Validate : <<include>>
+UC_Publish ..> UC_Validate : <<include>>
+UC_ApproveHandoff ..> UC_Validate : <<include>>
+@enduml

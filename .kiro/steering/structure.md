@@ -100,3 +100,11 @@ shiftflow/
 | Steering & docs files | `kebab-case.md` | `business-rules.md` |
 | Feature spec directories | `kebab-case` | `.kiro/specs/shift-handoffs/` |
 | UML diagram sources | `kebab-case.puml` or `.mmd` | `use-case.puml` |
+
+
+## Deployment Diagram
+
+Source: #[[file:../../docs/diagrams/deployment.puml]]
+
+![deployment Diagram](../../docs/diagrams/deployment.png)
+

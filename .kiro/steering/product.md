@@ -61,3 +61,9 @@ When proposing designs, APIs, tests, or trade-offs, prioritize in this order:
 - Exact domain invariants, timezone, state transitions, and override semantics live in `business-rules.md`.
 - Authentication, RBAC, and privacy enforcement live in `security-policies.md`.
 - Technical stack, runtime architecture, and folder conventions live in `tech.md` and `structure.md`.
+
+## Use Case Diagram
+
+Source: #[[file:../../docs/diagrams/use-case.puml]]
+
+![Use Case Diagram](../../docs/diagrams/use-case.png)

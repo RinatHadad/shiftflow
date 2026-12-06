@@ -1,0 +1,64 @@
+@startuml deployment
+
+left to right direction
+skinparam shadowing false
+
+' Visual styling
+skinparam node {
+  BackgroundColor #F5F8FC
+  BorderColor #2F5597
+}
+
+skinparam artifact {
+  BackgroundColor #FFFFFF
+  BorderColor #2F5597
+}
+
+node "User Workstation" <<device>> {
+  node "Web Browser" <<execution environment>> as browser {
+    artifact "ShiftFlow SPA\n(React / TypeScript)" as spa
+  }
+}
+
+node "Developer Workstation" <<device>> {
+  node "Kiro IDE" <<execution environment>> as kiro {
+    artifact "mcp.json\n(MCP Client Config)" as kiro_mcp
+  }
+}
+
+node "Application Host" <<device>> {
+  node "Docker Compose Runtime" <<execution environment>> {
+    artifact "docker-compose.yml\n(Service Orchestration)" as compose
+
+    node "frontend" <<Docker Container>> as fe_node {
+      artifact "Static Web Bundle\n(Vite / Nginx)" as web_bundle
+    }
+
+    node "backend" <<Docker Container>> as be_node {
+      artifact "ShiftFlow API\n(Uvicorn + FastAPI\n+ integrations/ MCP Client\n+ shared backend/app/domain/)" as api_app
+    }
+
+    node "mcp" <<Docker Container>> as mcp_node {
+      artifact "shift-holiday-ops-mcp\n(FastMCP + shared backend/app/domain/)" as mcp_app
+    }
+
+    node "db" <<Docker Container>> as db_node {
+      artifact "PostgreSQL 16\n(shiftflow_db + Holiday Cache)" as pg_db
+    }
+  }
+}
+
+node "External Holiday Provider" <<external system>> as hebcal_node {
+  artifact "Hebcal REST API\n(i=on, CC BY 4.0)" as hebcal
+}
+
+' Communication paths
+browser -- fe_node : HTTP(S) / Static Assets
+browser -- be_node : HTTP(S) / REST API\n(HttpOnly JWT + CSRF)
+be_node -- db_node : TCP / SQL\n(App Read/Write User)
+be_node -- mcp_node : MCP Streamable HTTP\n(Internal Token Auth)
+kiro -- mcp_node : MCP Streamable HTTP\n(Authorized Connection + Token Auth)
+mcp_node -- db_node : TCP / SQL\n(Dedicated Read-Only DB User)
+mcp_node -- hebcal_node : HTTPS / REST\n(Date Range Only, Zero PII)
+
+@enduml
