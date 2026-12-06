@@ -1,0 +1,102 @@
+---
+inclusion: always
+---
+
+# Project Structure - ShiftFlow
+
+## Business Context
+ShiftFlow enforces weekly scheduling rules, one-way shift handoffs, and audit logging across two entry points: the web application and the custom MCP server (`shift-holiday-ops-mcp`). The repository isolates pure scheduling logic from HTTP, database, and UI layers so rules are implemented once, shared safely, and tested deterministically.
+
+## Repository Layout
+```text
+shiftflow/
+├── .kiro/
+│   ├── steering/                 # Project-wide persistent context and standards
+│   ├── specs/                    # Feature-specific requirements.md, design.md, tasks.md
+│   ├── skills/                   # Reusable project skills (shift-rule-boundary-builder/)
+│   ├── hooks/                    # Event-driven Kiro automation hooks
+│   └── settings/                 # Workspace config (e.g., mcp.json.example — no secrets)
+├── backend/
+│   ├── app/
+│   │   ├── api/                  # FastAPI routers: HTTP handling and response mapping only
+│   │   ├── services/             # Use-case orchestration, transactions, and audit logging
+│   │   ├── domain/               # Pure scheduling rules and value objects (no I/O or clock)
+│   │   ├── repositories/         # Data access and SQLAlchemy queries
+│   │   ├── models/               # SQLAlchemy ORM table definitions
+│   │   ├── schemas/              # Pydantic request/response DTOs
+│   │   ├── integrations/         # External clients, including the runtime MCP client
+│   │   ├── mcp_server/           # Custom shift-holiday-ops-mcp server (separate process)
+│   │   ├── core/                 # Settings, DB session, JWT/RBAC security, injectable clock
+│   │   └── main.py               # Backend entry point
+│   ├── alembic/                  # Versioned database migrations
+│   ├── seeds/                    # Synthetic initial and demo data
+│   └── tests/
+│       ├── unit/                 # Isolated domain, service, and boundary-value tests
+│       └── integration/          # API, service, repository, and DB integration tests
+├── frontend/
+│   ├── src/
+│   │   ├── pages/                # Route-level views per user role
+│   │   ├── components/           # Reusable presentational UI components
+│   │   ├── api/                  # Typed HTTP client functions
+│   │   ├── hooks/                # Custom React hooks and data-fetching logic
+│   │   ├── types/                # TypeScript types corresponding to backend API contracts
+│   │   └── lib/                  # Date/time formatting and frontend utilities
+│   ├── tests/                    # Frontend unit and component tests
+│   └── e2e/                      # End-to-end user-journey tests
+├── docs/
+│   ├── steering-overview.md      # Steering map and inclusion-mode rationale
+│   ├── diagrams/                 # Editable UML sources (.puml/.mmd) and rendered PNG/SVG
+│   ├── decisions/                # Architecture Decision Records (ADRs)
+│   └── ai-review-log.md          # Record of reviewed AI proposals and corrections
+├── docker-compose.yml            # Local orchestration of application services
+├── .env.example                  # Required environment variable names (no real secrets)
+├── .gitignore
+└── README.md                     # Setup and reproducible execution instructions
+```
+
+## Architectural Decisions & Layer Boundaries
+
+1. **Unidirectional Backend Imports & Cross-Feature Communication**
+   - `api/` → `services/`, `schemas/`, `core/`
+   - `services/` → `domain/`, `repositories/`, `integrations/`, `models/`, `schemas/`, `core/`
+   - `repositories/` → `models/`, `core/`
+   - `integrations/` → `schemas/`, `core/`
+   - `mcp_server/` → `domain/`, `repositories/` (read-only), `schemas/`, `core/`
+   - `domain/` → other `domain/` modules and standard library **only**
+   - Routers must not call other routers directly; cross-feature operations coordinate exclusively through `services/`, while shared rules remain in `domain/`.
+   - Never place scheduling rule logic in `api/`, `services/`, or `models/`.
+
+2. **Pure Domain Layer as Single Source of Truth**
+   - All rule validation (job role matching, overlaps, minimum rest, weekly hour cap) lives exclusively in `backend/app/domain/`.
+   - No database, HTTP, external API, or direct `datetime.now()` calls inside `domain/`; pass an explicit `now: datetime` value (or a clock protocol defined in `domain/`) from `services/`, backed by the injectable clock in `core/`.
+   - Both `services/` and `mcp_server/` invoke the same domain engine without duplicating rules.
+
+3. **MCP Client vs. Server Separation**
+   - `integrations/` holds the backend's runtime MCP client (public holiday retrieval) as a thin adapter returning validated Pydantic schemas (never raw MCP objects) to `services/`.
+   - `mcp_server/` runs as an isolated process exposing read-only, input-validated tools; its read-only database access is enforced at the database user and connection level, not solely by code convention.
+
+4. **Thin Frontend Client**
+   - `frontend/` handles rendering and UI state only.
+   - The backend is authoritative for authentication, RBAC, rule enforcement, handoff concurrency locking, and audit logging.
+
+5. **Steering vs. Specs Separation**
+   - `.kiro/steering/` holds cross-cutting, persistent standards only; never include feature user stories or task lists here.
+   - `.kiro/specs/<feature-name>/` holds feature-specific `requirements.md`, `design.md`, and `tasks.md`.
+
+## Naming Conventions
+
+| Artifact | Convention | Example |
+| --- | --- | --- |
+| Python modules, functions, variables | `snake_case` | `rule_validator.py`, `check_min_rest()` |
+| Python classes, Enums & Pydantic DTOs | `PascalCase` | `SystemRole`, `HandoffOfferCreate` |
+| Constants | `UPPER_SNAKE_CASE` | `DEFAULT_MIN_REST_HOURS` |
+| Enum members | `UPPER_SNAKE_CASE` | `OPEN_FOR_AVAILABILITY` |
+| Rule codes | Defined in `business-rules.md` | `R3_MIN_REST` |
+| Database tables | Plural `snake_case` | `shift_slots`, `handoff_offers` |
+| API paths | Plural nouns, `kebab-case` | `/api/v1/weekly-schedules/{id}` |
+| React components & files | `PascalCase.tsx` | `ShiftCard.tsx` |
+| React hooks | `use` prefix + `camelCase` | `useWeeklySchedule()` |
+| TypeScript utilities | `camelCase.ts` | `formatShiftTime.ts` |
+| Steering & docs files | `kebab-case.md` | `business-rules.md` |
+| Feature spec directories | `kebab-case` | `.kiro/specs/shift-handoffs/` |
+| UML diagram sources | `kebab-case.puml` or `.mmd` | `use-case.puml` |
