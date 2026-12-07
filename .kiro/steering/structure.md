@@ -84,6 +84,14 @@ shiftflow/
    - `.kiro/steering/` holds cross-cutting, persistent standards only; never include feature user stories or task lists here.
    - `.kiro/specs/<feature-name>/` holds feature-specific `requirements.md`, `design.md`, and `tasks.md`.
 
+## API Error Conventions
+All REST API endpoints normalize errors (via centralized FastAPI exception handlers for both `HTTPException` and `RequestValidationError`) into a consistent JSON payload (`{"detail": {"code": "<ERROR_CODE>", "message": "<human-readable message>"}}`) using standard HTTP status codes:
+- `401 Unauthorized`: Missing, invalid, or expired authentication session cookie.
+- `403 Forbidden`: Authenticated user lacks the required System Role or resource ownership, or the request has a missing or invalid `X-CSRF-Token`.
+- `404 Not Found`: Target resource does not exist (or is hidden by RBAC scope).
+- `409 Conflict`: Resource state or concurrency conflict (e.g., editing a `LOCKED`/`COMPLETED` schedule, claiming an already-claimed handoff offer, or duplicate unique key).
+- `422 Unprocessable Entity`: Request schema validation failure or scheduling rule violation (`R1_ROLE_MATCH`–`R4_WEEKLY_CAP`) without an approved Emergency Override.
+
 ## Naming Conventions
 
 | Artifact | Convention | Example |

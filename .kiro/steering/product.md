@@ -54,8 +54,11 @@ When proposing designs, APIs, tests, or trade-offs, prioritize in this order:
 ## Out-of-Scope Boundaries
 - Payroll, salary, and tax calculations.
 - GPS or biometric attendance tracking.
-- Automated external SMS or WhatsApp messaging (notifications remain in-app only).
+- Automated external SMS or WhatsApp messaging.
 - Multi-branch or multi-tenant management.
+- Two-way (1-for-1) shift swaps (handoffs are strictly one-way).
+- Automatic schedule generation or optimization (Shift Managers create and assign schedules; ShiftFlow validates rules).
+- Background schedulers or cron-based polling (time-based transitions are evaluated on read/mutation).
 
 ## Related Steering Documents
 - Exact domain invariants, timezone, state transitions, and override semantics live in `business-rules.md`.

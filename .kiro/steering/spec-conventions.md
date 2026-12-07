@@ -50,12 +50,13 @@ Every parent requirement and acceptance criterion must carry a unique, stable id
 | `NFR-AUD` | Audit completeness, immutability, and traceability |
 
 ## EARS Notation & Acceptance Criteria Standards
-Write functional requirements and behavioral acceptance criteria using **EARS (Easy Approach to Requirements Syntax)** with `THE ShiftFlow System SHALL` and the five standard patterns. Non-functional requirements must be measurable, testable, and expressed in EARS where appropriate:
+Write functional requirements and behavioral acceptance criteria using **EARS (Easy Approach to Requirements Syntax)** with `THE ShiftFlow System SHALL`, covering the five basic patterns and complex combinations:
 
 - **Ubiquitous:** `THE ShiftFlow System SHALL <behavior>.`
 - **State-Driven:** `WHILE <state>, THE ShiftFlow System SHALL <behavior>.`
 - **Event-Driven:** `WHEN <trigger>, THE ShiftFlow System SHALL <behavior>.`
 - **Unwanted / Conditional:** `IF <unwanted condition or error>, THEN THE ShiftFlow System SHALL <behavior>.`
+- **Optional Feature:** `WHERE <optional feature or condition applies>, THE ShiftFlow System SHALL <behavior>.`
 - **Complex:** `WHILE <state>, WHEN <trigger>, THE ShiftFlow System SHALL <behavior>.`
 
 ### Quality Rules for Acceptance Criteria
