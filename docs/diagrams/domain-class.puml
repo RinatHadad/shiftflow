@@ -1,0 +1,125 @@
+@startuml domain-class
+
+skinparam shadowing false
+hide empty methods
+
+' Visual styling matching use-case.puml
+skinparam class {
+  BackgroundColor #F5F8FC
+  BorderColor #2F5597
+  ArrowColor #2F5597
+}
+
+skinparam enum {
+  BackgroundColor #F5F8FC
+  BorderColor #2F5597
+}
+
+enum SystemRole {
+  EMPLOYEE
+  SHIFT_MANAGER
+  HR_ADMIN
+}
+
+enum ScheduleStatus {
+  DRAFT
+  OPEN_FOR_AVAILABILITY
+  PUBLISHED
+  LOCKED
+  COMPLETED
+}
+
+enum HandoffStatus {
+  OPEN
+  CLAIMED
+  APPROVED
+  REJECTED
+  CANCELLED
+  EXPIRED
+}
+
+class User {
+  +id : UUID
+  +full_name : String
+  +email : String
+  +system_role : SystemRole
+  +is_active : Boolean
+}
+
+class JobRole {
+  +id : UUID
+  +name : String
+}
+
+class WeeklySchedule {
+  +id : UUID
+  +week_start_date : Date
+  +status : ScheduleStatus
+  +lock_deadline : DateTime
+  +published_at : DateTime
+}
+
+class ShiftSlot {
+  +id : UUID
+  +start_time : DateTime
+  +end_time : DateTime
+}
+
+class AvailabilitySubmission {
+  +id : UUID
+  +is_available : Boolean
+  +submitted_at : DateTime
+}
+
+class HandoffOffer {
+  +id : UUID
+  +status : HandoffStatus
+  +created_at : DateTime
+  +resolved_at : DateTime
+}
+
+class SchedulingPolicy {
+  +id : UUID
+  +min_rest_hours : Integer
+  +weekly_hour_cap : Integer
+  +lock_offset_hours : Integer
+  +updated_at : DateTime
+}
+
+class PublicHoliday {
+  +id : UUID
+  +holiday_date : Date
+  +name : String
+  +fetched_at : DateTime
+}
+
+class AuditLogEntry {
+  +id : UUID
+  +timestamp_utc : DateTime
+  +actor_type : String
+  +action : String
+  +entity_type : String
+  +entity_id : UUID
+  +details : JSON
+}
+
+' Domain relationships & multiplicities
+User "0..*" -- "0..*" JobRole : qualified for\n(Employees) >
+WeeklySchedule "1" *-- "0..*" ShiftSlot : contains >
+ShiftSlot "0..*" --> "1" JobRole : requires >
+ShiftSlot "0..*" --> "0..1" User : currently assigned to >
+
+User "1" -- "0..*" AvailabilitySubmission : submits\n(max 1 per slot) >
+ShiftSlot "1" -- "0..*" AvailabilitySubmission : receives >
+
+ShiftSlot "1" -- "0..*" HandoffOffer : subject of\n(max 1 active) >
+HandoffOffer "0..*" --> "1" User : offered by (Employee) >
+HandoffOffer "0..*" --> "0..1" User : claimed by (Employee) >
+HandoffOffer "0..*" --> "0..1" User : reviewed by (Manager) >
+
+ShiftSlot "0..*" ..> "0..1" PublicHoliday : matches start date >
+SchedulingPolicy "1" ..> "0..*" WeeklySchedule : governs >
+SchedulingPolicy "0..*" --> "0..1" User : updated by (HR Admin) >
+AuditLogEntry "0..*" --> "0..1" User : actor\n(null if SYSTEM) >
+
+@enduml

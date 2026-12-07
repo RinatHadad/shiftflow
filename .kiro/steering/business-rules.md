@@ -56,13 +56,30 @@ All scheduling rule checks live in `backend/app/domain/` and use these canonical
 - Every Emergency Override creates an immutable Audit Log Entry capturing the actor, UTC timestamp, target Shift Slot / Employee, overridden rule code(s) (if applicable), and justification.
 
 ## Controlled Shift Handoffs (One-Way)
+## Controlled Shift Handoffs (One-Way)
+```mermaid
+stateDiagram-v2
+    [*] --> OPEN : Assigned employee offers future shift
+    OPEN --> CLAIMED : Eligible coworker claims (atomic)
+    OPEN --> CANCELLED : Offering employee cancels
+    CLAIMED --> CANCELLED : Offering employee cancels
+    CLAIMED --> APPROVED : Shift Manager approves (R1-R4 pass, or explicit Emergency Override)
+    CLAIMED --> REJECTED : Shift Manager rejects
+    OPEN --> EXPIRED : Shift start time passes (evaluated on read/mutation, SYSTEM)
+    CLAIMED --> EXPIRED : Shift start time passes (evaluated on read/mutation, SYSTEM)
+    APPROVED --> [*]
+    REJECTED --> [*]
+    CANCELLED --> [*]
+    EXPIRED --> [*]
+```
+
 - **One-Way Only:** ShiftFlow supports one-way shift transfers only (no two-way 1-for-1 swaps).
 - **Eligibility & Limits:**
   - Only the currently assigned Employee may offer a **future** Shift Slot from a `PUBLISHED` or `LOCKED` schedule.
   - At most **one active** Handoff Offer (`OPEN` or `CLAIMED`) may exist per Shift Slot at any time.
   - Open Handoff Offers are visible and claimable only by coworkers holding the Shift Slot's required Job Role (never by the offering Employee).
 - **States:** `OPEN` → `CLAIMED` → `APPROVED` or `REJECTED`, plus terminal states:
-  - `CANCELLED`: Cancelled by the offering Employee prior to Shift Manager approval.
+  - `CANCELLED`: Cancelled by the offering Employee while `OPEN` or `CLAIMED` (prior to Shift Manager approval).
   - `EXPIRED`: Evaluated on read/mutation (no background scheduler) when the shift start time passes. Expiration applies to both `OPEN` and `CLAIMED` offers and is logged under `actor: SYSTEM`. Schedule locking alone does not expire handoff offers.
 - **Concurrency & Approval:** Claiming an `OPEN` offer must be atomic at the database level so only the first valid claim succeeds. Assignment transfers **only** upon Shift Manager approval after validating `R1_ROLE_MATCH`–`R4_WEEKLY_CAP` for the claiming Employee. Employees may never approve their own handoffs.
 
@@ -78,3 +95,8 @@ All scheduling rule checks live in `backend/app/domain/` and use these canonical
 
 ## Operational Policy Disclaimer (Non-Legal Scope)
 ShiftFlow enforces internal operational scheduling policies configured by the business (such as default 8-hour rest periods and 42-hour weekly caps). It does **not** constitute legal advice and does **not** guarantee statutory labor-law compliance, overtime entitlement, or payroll accuracy.
+
+## Domain Class Diagram
+Source: #[[file:docs/diagrams/domain-class.puml]]
+
+![Domain Class Diagram](../../docs/diagrams/domain-class.png)

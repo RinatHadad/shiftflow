@@ -41,7 +41,7 @@ Use these canonical domain terms consistently across specifications, APIs, data 
 | **Handoff Offer** | A one-way offer by an assigned Employee to transfer a Shift Slot, claimable by one eligible coworker and requiring Shift Manager approval. |
 | **Scheduling Policy** | Configurable business thresholds managed by HR Admin (minimum rest hours, weekly hour cap, schedule lock deadline). |
 | **Public Holiday** | A cached, read-only public holiday date fetched via `shift-holiday-ops-mcp`. |
-| **Audit Log Entry** | An immutable record of a schedule publication, handoff decision, or emergency override with actor, timestamp, and justification. |
+| **Audit Log Entry** | An immutable record of an audited operational or system event (such as schedule publications, handoff decisions/expirations, emergency overrides, and policy updates; see `business-rules.md`). |
 
 ## Guiding Principles for AI Decisions ("The Why")
 When proposing designs, APIs, tests, or trade-offs, prioritize in this order:
