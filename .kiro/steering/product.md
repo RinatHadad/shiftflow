@@ -64,6 +64,6 @@ When proposing designs, APIs, tests, or trade-offs, prioritize in this order:
 
 ## Use Case Diagram
 
-Source: #[[file:../../docs/diagrams/use-case.puml]]
+Source: #[[file:docs/diagrams/use-case.puml]]
 
 ![Use Case Diagram](../../docs/diagrams/use-case.png)

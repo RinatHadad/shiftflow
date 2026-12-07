@@ -51,6 +51,7 @@ shiftflow/
 ├── docker-compose.yml            # Local orchestration of application services
 ├── .env.example                  # Required environment variable names (no real secrets)
 ├── .gitignore
+├── THIRD_PARTY_NOTICES.md
 └── README.md                     # Setup and reproducible execution instructions
 ```
 
@@ -104,7 +105,7 @@ shiftflow/
 
 ## Deployment Diagram
 
-Source: #[[file:../../docs/diagrams/deployment.puml]]
+Source: #[[file:docs/diagrams/deployment.puml]]
 
 ![deployment Diagram](../../docs/diagrams/deployment.png)
 

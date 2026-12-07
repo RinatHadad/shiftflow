@@ -1,0 +1,39 @@
+# Environment variables & local secrets (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Kiro local MCP config with tokens (keep mcp.json.example tracked)
+.kiro/settings/mcp.json
+!.kiro/settings/mcp.json.example
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+htmlcov/
+
+# Node / Frontend / Playwright E2E
+node_modules/
+dist/
+.vite/
+playwright-report/
+test-results/
+
+# Local databases & logs
+*.db
+*.sqlite3
+*.log
+
+# OS & Editor temporary files
+.DS_Store
+Thumbs.db
+*.swp
