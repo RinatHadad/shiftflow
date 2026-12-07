@@ -25,7 +25,7 @@ skinparam actor {
 actor "Shift Manager" as Manager
 actor "Employee" as Employee
 actor "HR Admin" as HR
-actor "Hebcal Holiday API" as Hebcal <<system>>
+actor "Public Holiday Service" as HolidayService <<system>>
 
 
 rectangle "ShiftFlow" {
@@ -43,8 +43,8 @@ rectangle "ShiftFlow" {
   usecase "Apply Emergency Override" as UC_Override
   usecase "View Weekly Hours &\nCompliance Summary" as UC_Hours
   usecase "View Audit Log" as UC_Audit
-  usecase "Retrieve Public Holiday Dates" as UC_Holidays
 
+  usecase "Retrieve Public Holiday Dates" as UC_Holidays
   usecase "Validate Scheduling Rules\n(R1-R4)" as UC_Validate
 }
 
@@ -71,9 +71,10 @@ UC_Hours -- HR
 UC_Audit -- HR
 
 ' External system actor
-UC_Holidays -- Hebcal
+UC_Holidays -- HolidayService
 
 ' Include relationships
+UC_Create ..> UC_Holidays : <<include>>
 UC_Assign ..> UC_Validate : <<include>>
 UC_Publish ..> UC_Validate : <<include>>
 UC_ApproveHandoff ..> UC_Validate : <<include>>
