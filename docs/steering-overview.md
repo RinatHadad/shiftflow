@@ -21,13 +21,16 @@ ShiftFlow uses a focused **8-file steering suite** covering all four Kiro inclus
 - **`.kiro/steering/` (Persistent, Cross-Cutting Context):** Holds project-wide product goals, architecture boundaries, domain invariants, security policies, and quality standards that remain true across the entire repository.
 - **`.kiro/specs/<feature-name>/` (Feature-Specific Deliverables):** Feature-specific requirements (EARS notation + Requirement IDs), designs, and implementation task lists are maintained in specs rather than steering files.
 
-## Referenced UML Diagrams (`docs/diagrams/`)
-Editable PlantUML sources and their rendered images are stored in `docs/diagrams/` and referenced directly from the steering foundation files so architecture documentation remains accessible alongside the project's cross-cutting steering context:
+## Referenced UML & State Diagrams
+Editable PlantUML sources and their rendered images are stored in `docs/diagrams/` and referenced directly from the steering foundation files:
 
-| Diagram | Editable Source | Rendered Artifact | Referenced From |
+| Diagram | Source | Rendered Artifact | Referenced From |
 | --- | --- | --- | --- |
 | **UML Use Case Diagram** | `docs/diagrams/use-case.puml` | `docs/diagrams/use-case.png` | `.kiro/steering/product.md` |
 | **UML Deployment Diagram** | `docs/diagrams/deployment.puml` | `docs/diagrams/deployment.png` | `.kiro/steering/structure.md` |
+| **UML Domain Class Diagram** | `docs/diagrams/domain-class.puml` | `docs/diagrams/domain-class.png` | `.kiro/steering/business-rules.md` |
+
+In addition, `.kiro/steering/business-rules.md` embeds two inline Mermaid state diagrams (`stateDiagram-v2`) documenting the **Weekly Schedule Lifecycle** and the **One-Way Shift Handoff Lifecycle**.
 
 ## Planned Expansion
 - **File-Scoped Implementation Standards (`fileMatch`):** As implementation progresses, detailed conventions currently summarized in `structure.md` and `tech.md` may be split into dedicated `fileMatch` files (such as `api-standards.md`, `code-conventions.md`, or `testing-approach.md`) only if recurring AI drift justifies the extra modularity.

@@ -75,7 +75,8 @@ Write functional requirements and behavioral acceptance criteria using **EARS (E
 #### Acceptance Criteria
 - **REQ-HANDOFF-01.1 (Complex):** WHILE a Weekly Schedule is in `PUBLISHED` or `LOCKED` state and a Handoff Offer for a future Shift Slot is in `OPEN` state, WHEN an eligible coworker holding the required Job Role submits a claim request, THE ShiftFlow System SHALL atomically transition the Handoff Offer to `CLAIMED` and record the claiming Employee's user ID.
 - **REQ-HANDOFF-01.2 (Unwanted / Concurrency):** IF two Employees submit claim requests for the same `OPEN` Handoff Offer concurrently, THEN THE ShiftFlow System SHALL commit only the first valid claim and reject the second request with HTTP `409`.
-- **REQ-HANDOFF-01.3 (Unwanted / Authorization):** IF the offering Employee or an Employee lacking the Shift Slot's required Job Role attempts to claim the Handoff Offer, THEN THE ShiftFlow System SHALL reject the request with HTTP `403`.
+- **REQ-HANDOFF-01.3 (Unwanted / Authorization):** IF the offering Employee attempts to claim their own Handoff Offer, THEN THE ShiftFlow System SHALL reject the request with HTTP `403`.
+- **REQ-HANDOFF-01.4 (Unwanted / Visibility Scope):** IF an Employee lacking the Shift Slot's required Job Role attempts to claim the Handoff Offer, THEN THE ShiftFlow System SHALL reject the request with HTTP `404`.
 ```
 
 ### Anti-Pattern (Avoid)
