@@ -5,7 +5,6 @@
 
 # Kiro local MCP config with tokens (keep mcp.json.example tracked)
 .kiro/settings/mcp.json
-!.kiro/settings/mcp.json.example
 
 # Python / Backend
 __pycache__/

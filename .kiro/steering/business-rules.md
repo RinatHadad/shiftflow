@@ -28,7 +28,7 @@ stateDiagram-v2
   - `DRAFT`: Shift Manager creates and edits Shift Slots and draft assignments; not visible to Employees.
   - `OPEN_FOR_AVAILABILITY`: Employees submit availability (`AVAILABLE` / `UNAVAILABLE`) per Shift Slot.
   - `PUBLISHED`: Validated schedule is visible to Employees; controlled one-way handoffs are allowed.
-  - `LOCKED`: Regular schedule edits and regular shift handoffs are disallowed (urgent manager changes require an Emergency Override).
+  - `LOCKED`: Regular schedule edits and direct assignment changes are disallowed. Controlled one-way shift handoffs remain allowed, subject to Shift Manager approval and scheduling-rule validation. Other urgent assignment changes require an Emergency Override.
   - `COMPLETED`: Reached only after the work week has ended (`Saturday 23:59` in the business timezone) **and** all Shift Slots belonging to that Weekly Schedule have ended, including shifts crossing into the following week. The schedule is then read-only and retained for hours/audit summaries.
 - **Time-Based Transitions:** Lock deadline defaults to **24 hours before the work week starts** (HR Admin configurable, allowed range `0–168` hours). Both `LOCKED` and `COMPLETED` are evaluated on read or mutation with no background scheduler (per `tech.md`).
 - **Staffing Gaps:** A Shift Slot in a `PUBLISHED` or `LOCKED` Weekly Schedule with no assigned Employee is a **Staffing Gap**. Unfilled slots do not block publication; they are surfaced as Staffing Gaps.
@@ -58,12 +58,12 @@ All scheduling rule checks live in `backend/app/domain/` and use these canonical
 ## Controlled Shift Handoffs (One-Way)
 - **One-Way Only:** ShiftFlow supports one-way shift transfers only (no two-way 1-for-1 swaps).
 - **Eligibility & Limits:**
-  - Only the currently assigned Employee may offer a **future** Shift Slot from a `PUBLISHED` schedule.
+  - Only the currently assigned Employee may offer a **future** Shift Slot from a `PUBLISHED` or `LOCKED` schedule.
   - At most **one active** Handoff Offer (`OPEN` or `CLAIMED`) may exist per Shift Slot at any time.
   - Open Handoff Offers are visible and claimable only by coworkers holding the Shift Slot's required Job Role (never by the offering Employee).
 - **States:** `OPEN` → `CLAIMED` → `APPROVED` or `REJECTED`, plus terminal states:
   - `CANCELLED`: Cancelled by the offering Employee prior to Shift Manager approval.
-  - `EXPIRED`: Evaluated on read/mutation (no background scheduler) when the Weekly Schedule transitions to `LOCKED` or the shift start time passes. Expiration applies to both `OPEN` and `CLAIMED` offers and is logged under `actor: SYSTEM`.
+  - `EXPIRED`: Evaluated on read/mutation (no background scheduler) when the shift start time passes. Expiration applies to both `OPEN` and `CLAIMED` offers and is logged under `actor: SYSTEM`. Schedule locking alone does not expire handoff offers.
 - **Concurrency & Approval:** Claiming an `OPEN` offer must be atomic at the database level so only the first valid claim succeeds. Assignment transfers **only** upon Shift Manager approval after validating `R1_ROLE_MATCH`–`R4_WEEKLY_CAP` for the claiming Employee. Employees may never approve their own handoffs.
 
 ## Public Holiday Tagging & Fallback

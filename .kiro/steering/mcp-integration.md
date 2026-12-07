@@ -14,7 +14,7 @@ ShiftFlow uses a custom MCP server (`shift-holiday-ops-mcp`) to support two dist
 - **Dev/Test Consumer (Kiro IDE):** Connects to the same MCP server during development and verification to inspect schedules without modifying database state.
 
 ## Core Capabilities & Fallback Behavior
-- **Public Holiday Retrieval & Caching:** Fetches public holiday dates from the Hebcal REST API (`i=on`, attributed under **CC BY 4.0** in `THIRD_PARTY_NOTICES.md`) using explicit HTTP timeouts and caches results in PostgreSQL. If the external provider is unavailable, ShiftFlow falls back to cached local holiday data and surfaces a non-blocking staleness indicator.
+- **Public Holiday Retrieval & Caching:** Fetches public holiday dates from the Hebcal REST API (`i=on`, to be attributed under **CC BY 4.0** in `THIRD_PARTY_NOTICES.md` upon integration) using explicit HTTP timeouts and caches results in PostgreSQL. If the external provider is unavailable, ShiftFlow falls back to cached local holiday data and surfaces a non-blocking staleness indicator.
 - **Read-Only Schedule Diagnostics:** Exposes read-only inspection tools (such as staffing-gap detection and rule-violation checks) that reuse the pure validation engine in `backend/app/domain/`—never duplicate scheduling rules inside `mcp_server/`.
 
 ## Security, Trust Boundaries & Data Hygiene
@@ -24,7 +24,7 @@ ShiftFlow uses a custom MCP server (`shift-holiday-ops-mcp`) to support two dist
 - **Zero PII & Secrets Isolation:**
   - Outbound holiday requests transmit date ranges and country/region parameters only—never employee data.
   - Schedule diagnostic tools must return **employee IDs only**, never employee names, email addresses, or other personal contact details.
-  - Never commit tokens or secrets to Git; document required variables in `.env.example` and provide a sanitized template in `.kiro/settings/mcp.json.example` (keeping `.kiro/settings/mcp.json` gitignored).
+  - Never commit tokens or secrets to Git; document required variables in `.env.example` and add a sanitized `.kiro/settings/mcp.json.example` template during MCP setup (keeping `.kiro/settings/mcp.json` gitignored).
 
 ## Planned Expansion
 Detailed tool input/output schemas, port/URL bindings, timeout/retry thresholds, and verified Kiro MCP client setup instructions will be added during the Design and MCP implementation milestones.
