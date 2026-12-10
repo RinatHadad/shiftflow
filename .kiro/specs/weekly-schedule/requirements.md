@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-11 | Linked the Emergency Override references to REQ-OVER IDs; resolved Open Question 11 | The `emergency-override` spec now exists |
 | 2026-12-11 | Resolved open questions with team decisions; added Shift Manager availability view; removed implementation details | Team review of v1.0 |
 | 2026-12-11 | Initial version of the Weekly Schedule, Shift Slots and Availability requirements. | First requirements draft for the `SCHED` domain. |
 
@@ -16,7 +17,7 @@ Domain rules (work week, timezone, midnight-crossing shifts, Shift Slot invarian
 Two other specifications are referenced and not restated:
 
 - `rule-engine` (`.kiro/specs/rule-engine/requirements.md`): evaluation of `R1_ROLE_MATCH`–`R4_WEEKLY_CAP`, the Violation fields and format, and the rules for Job Roles on Shift Slots (for example REQ-RULE-11.5 for deactivated Job Roles).
-- `emergency-override` (`OVER` domain): approval, confirmation, justification and audit of Emergency Overrides. This spec does not exist yet. See Open Questions.
+- `emergency-override` (`.kiro/specs/emergency-override/requirements.md`): approval, confirmation, justification, re-validation and audit of Emergency Overrides (REQ-OVER-01 to REQ-OVER-14).
 
 The `shift-rule-boundary-builder` skill is not yet present in the repository. The boundary table below therefore uses a plain structure (Rule, Case, Input, Expected). See Open Questions.
 
@@ -144,7 +145,7 @@ The `shift-rule-boundary-builder` skill is not yet present in the repository. Th
 
 #### Acceptance Criteria
 - **REQ-SCHED-06.1 (Unwanted):** IF a Shift Manager requests a direct assignment change on a Shift Slot of a Weekly Schedule in the `LOCKED` state without an Emergency Override, THEN THE ShiftFlow System SHALL reject the request with HTTP `409` and keep the Shift Assignment unchanged.
-- **REQ-SCHED-06.2 (Complex):** WHILE a Weekly Schedule is in the `LOCKED` state, WHERE a Shift Manager submits an assignment change with an Emergency Override, THE ShiftFlow System SHALL process the assignment change as specified in `emergency-override`.
+- **REQ-SCHED-06.2 (Complex):** WHILE a Weekly Schedule is in the `LOCKED` state, WHERE a Shift Manager submits an assignment change with an Emergency Override, THE ShiftFlow System SHALL process the assignment change as specified in `emergency-override` (REQ-OVER-02.3, REQ-OVER-08.3).
 - **REQ-SCHED-06.3 (Unwanted):** IF a Shift Manager adds, edits or deletes a Shift Slot, performs the Open Window Action or performs the Publish Action on a Weekly Schedule in the `LOCKED` state, THEN THE ShiftFlow System SHALL reject the request with HTTP `409`.
 - **REQ-SCHED-06.4 (Event-Driven):** WHEN a Shift Assignment of a Weekly Schedule in the `LOCKED` state is changed by an approved Handoff Offer, THE ShiftFlow System SHALL NOT reject that change under REQ-SCHED-06.1, because handoffs are specified in the `HANDOFF` domain.
 - **REQ-SCHED-06.5 (Unwanted):** IF any user requests a change to a Weekly Schedule in the `COMPLETED` state, including Shift Slot changes, assignment changes, availability submissions, lifecycle actions, and assignment changes with an Emergency Override, THEN THE ShiftFlow System SHALL reject the request with HTTP `409` and keep the Weekly Schedule unchanged.
@@ -191,7 +192,7 @@ The `shift-rule-boundary-builder` skill is not yet present in the repository. Th
 - **REQ-SCHED-09.3 (Complex):** WHILE a Weekly Schedule is in the `DRAFT` or `OPEN_FOR_AVAILABILITY` state, WHEN the validation of an assignment returns no Violation, THE ShiftFlow System SHALL save the assignment and return an empty list of Validation Findings.
 - **REQ-SCHED-09.4 (Complex):** WHILE a Weekly Schedule is in the `DRAFT` or `OPEN_FOR_AVAILABILITY` state, WHEN a Shift Manager requests the Validation Findings of the Weekly Schedule, THE ShiftFlow System SHALL return the Violations of the whole-schedule validation specified in REQ-RULE-05.2 of `rule-engine`.
 - **REQ-SCHED-09.5 (Complex):** WHILE a Weekly Schedule is in the `PUBLISHED` state, IF the validation of an assignment returns Violations and the request has no Emergency Override, THEN THE ShiftFlow System SHALL reject the request with HTTP `422` as described in REQ-SCHED-16 and keep the Shift Assignment unchanged.
-- **REQ-SCHED-09.6 (Complex):** WHILE a Weekly Schedule is in the `PUBLISHED` state, WHERE a Shift Manager submits an assignment with an Emergency Override, THE ShiftFlow System SHALL process the assignment as specified in `emergency-override`.
+- **REQ-SCHED-09.6 (Complex):** WHILE a Weekly Schedule is in the `PUBLISHED` state, WHERE a Shift Manager submits an assignment with an Emergency Override, THE ShiftFlow System SHALL process the assignment as specified in `emergency-override` (REQ-OVER-02.2, REQ-OVER-08.2).
 - **REQ-SCHED-09.7 (Complex):** WHILE a Weekly Schedule is in the `PUBLISHED` state, WHEN the validation of an assignment returns no Violation, THE ShiftFlow System SHALL save the assignment.
 - **REQ-SCHED-09.8 (Complex):** WHILE a Weekly Schedule is in the `DRAFT`, `OPEN_FOR_AVAILABILITY` or `PUBLISHED` state, WHEN a Shift Manager removes the Employee assigned to a Shift Slot, THE ShiftFlow System SHALL leave that Shift Slot without an assigned Employee.
 - **REQ-SCHED-09.9 (Unwanted):** IF an Employee or an HR Admin attempts to change a Shift Assignment, THEN THE ShiftFlow System SHALL reject the request with HTTP `403`, according to the visibility matrix in `security-policies.md`.
@@ -211,7 +212,7 @@ The `shift-rule-boundary-builder` skill is not yet present in the repository. Th
 #### Acceptance Criteria
 - **REQ-SCHED-10.1 (Event-Driven):** WHEN a Shift Manager performs the Publish Action, THE ShiftFlow System SHALL validate the whole Weekly Schedule with the Rule Engine as specified in REQ-RULE-05.2 of `rule-engine`.
 - **REQ-SCHED-10.2 (Unwanted):** IF the validation at publication returns Violations and the request has no Emergency Override, THEN THE ShiftFlow System SHALL reject the request with HTTP `422` as described in REQ-SCHED-16, keep the Weekly Schedule in the `OPEN_FOR_AVAILABILITY` state and store no cap snapshot.
-- **REQ-SCHED-10.3 (Optional):** WHERE a Shift Manager submits the Publish Action with an Emergency Override, THE ShiftFlow System SHALL decide on the publication as specified in `emergency-override`.
+- **REQ-SCHED-10.3 (Optional):** WHERE a Shift Manager submits the Publish Action with an Emergency Override, THE ShiftFlow System SHALL decide on the publication as specified in `emergency-override` (REQ-OVER-02.1, REQ-OVER-08.1).
 - **REQ-SCHED-10.4 (Event-Driven):** WHEN a Shift Manager performs the Publish Action on a Weekly Schedule with Shift Slots that have no assigned Employee and the validation returns no Violation, THE ShiftFlow System SHALL publish the Weekly Schedule and show those Shift Slots as Staffing Gaps.
 - **REQ-SCHED-10.5 (Event-Driven):** WHEN a Shift Manager performs the Publish Action on a Weekly Schedule that contains assignments for which an Availability Warning exists and the validation returns no Violation, THE ShiftFlow System SHALL publish the Weekly Schedule.
 - **REQ-SCHED-10.6 (Ubiquitous):** THE ShiftFlow System SHALL commit the Lifecycle State change, the cap snapshot of REQ-SCHED-11 and the Audit Log Entry of REQ-SCHED-15.1 together, or none of them.
@@ -290,7 +291,7 @@ The `shift-rule-boundary-builder` skill is not yet present in the repository. Th
 - **REQ-SCHED-16.2 (Ubiquitous):** THE ShiftFlow System SHALL list in `detail.violations` every Violation found by the validation, with the fields defined in REQ-RULE-06 of `rule-engine`.
 - **REQ-SCHED-16.3 (Event-Driven):** WHEN a request is blocked with `RULE_VIOLATION`, THE ShiftFlow System SHALL keep the Lifecycle State and the Shift Assignments of the Weekly Schedule unchanged.
 - **REQ-SCHED-16.4 (Ubiquitous):** THE ShiftFlow System SHALL NOT include stack traces, SQL errors or internal paths in the response, according to `security-policies.md`.
-- **REQ-SCHED-16.5 (Event-Driven):** WHEN a request carries an Emergency Override that no longer matches the current Violations, THE ShiftFlow System SHALL respond as specified in `emergency-override` (`structure.md`: HTTP `409`, code `OVERRIDE_MISMATCH`).
+- **REQ-SCHED-16.5 (Event-Driven):** WHEN a request carries an Emergency Override that no longer matches the current Violations, THE ShiftFlow System SHALL respond as specified in `emergency-override` (REQ-OVER-06.5; `structure.md`: HTTP `409`, code `OVERRIDE_MISMATCH`).
 
 ### REQ-SCHED-17: Availability Submissions View for Shift Manager and HR Admin
 **Priority:** Must
@@ -321,9 +322,8 @@ The `shift-rule-boundary-builder` skill is not yet present in the repository. Th
 
 ## Open Questions
 
-These points are not defined in steering or in the request. They are listed here and not decided.
+These points are not defined in steering or in the request. They are listed here and not decided. Question numbers are kept stable; question 11 was resolved in v1.2 by the `emergency-override` spec.
 
-11. **Deferred to the `emergency-override` spec. Missing `OVER` spec:** The `OVER` spec does not exist yet. REQ-SCHED-06.2, 09.6, 10.3 and 16.5 reference it by name. Requirement IDs and the way an Emergency Override accompanies an assignment or publish request must be added to this spec once `OVER` exists.
 14. **Deferred to design.md. Findings response shape:** `structure.md` defines the format for blocked requests (`422`). The response shape for Validation Findings and Availability Warnings on successful saves is not defined and belongs to `design.md`.
 15. **Deferred to design.md. Endpoints and DTOs:** URLs, request and response shapes for all requirements above are not defined and belong to `design.md`.
 16. **Deferred to the Skill milestone. `shift-rule-boundary-builder` skill:** `.kiro/skills/` does not exist yet. The boundary tables in this document use a plain structure and should be regenerated with the skill once it exists.

@@ -1,12 +1,13 @@
 # Kiro Prompts: Requirements Phase (Milestone 14 Dec 2026)
 
-Version: 2.1
+Version: 2.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
 | 2026-12-08 | 1.0: first draft with open decisions | Prepare inputs for Kiro spec creation |
 | 2026-12-09 | 2.0: all open decisions settled by the team; steering updated so prompts and steering agree | Requirements must not contradict steering |
 | 2026-12-11 | 2.1: prompts 2-4 replaced with the exact text that was run (references to earlier specs, observable-behaviour rule, check order); review fix prompts added | Keep the prompts file identical to what Kiro received |
+| 2026-12-11 | 2.2: prompts 5 and 6 replaced with the exact text that was run (references to existing spec IDs and action names) | Keep the prompts file identical to what Kiro received |
 
 This file holds the exact prompts used to create the requirement specs in Kiro. Keep it in the
 repository (`docs/prompts/requirements-prompts.md`) as reproducible evidence of key prompts.
@@ -283,23 +284,42 @@ Take every domain rule, state, rule code, permission and status code from #busin
 #security-policies and #structure. Reference them instead of redefining them. Do not add any rule
 that is not in steering or in this prompt; if something is missing, list it under "Open
 Questions" at the end instead of deciding it. Use the glossary terms from #product. Only write
-requirements.md.
+requirements.md. Describe observable behaviour only; do not name internal modules, layers,
+libraries or database mechanisms in acceptance criteria.
+
+Existing specs that already point to this one (reference their IDs; do not restate them):
+- .kiro/specs/weekly-schedule/requirements.md: publication with an override (REQ-SCHED-10.3),
+  assignment in PUBLISHED with an override (REQ-SCHED-09.6), assignment change in LOCKED with an
+  override (REQ-SCHED-06.2), 409 OVERRIDE_MISMATCH (REQ-SCHED-16.5), no override on COMPLETED
+  (REQ-SCHED-06.5).
+- .kiro/specs/shift-handoffs/requirements.md: handoff approval with an override (REQ-HANDOFF-09),
+  SYSTEM cancellation of an active offer after an override assignment change (REQ-HANDOFF-14.2,
+  14.6).
+- .kiro/specs/rule-engine/requirements.md: validation and the violation format (REQ-RULE-05,
+  REQ-RULE-06).
+- .kiro/specs/auth-and-roles/requirements.md and #structure: authentication, CSRF, "Common error
+  codes" and "Check order".
+This spec defines the override itself: who may use it, what it must carry, how it is checked and
+what is recorded, for each of the four uses above.
 
 Scope: the Emergency Overrides section of #business-rules, including:
 - Only a Shift Manager may override; the actions that may be overridden; never for past shifts or
   COMPLETED schedules; explicit confirmation; the immutable Audit Log Entry and its contents.
 - The justification must be non-empty after trimming whitespace and at most 500 characters.
 - The override request names the rule codes it overrides. The system re-validates at that moment:
-  if the current violations differ from the named rule codes, the request is rejected with 409
-  OVERRIDE_MISMATCH and the current violations list (#structure), and nothing changes.
+  if the set of current violation rule codes differs from the named set, the request is rejected
+  with 409 OVERRIDE_MISMATCH and the current violations list (#structure), and nothing changes.
+  An urgent assignment change in LOCKED with no violations names an empty set.
 - Without an override, a blocked action returns 422 RULE_VIOLATION with the violations list.
-- The Audit Log Entry is written in the same transaction as the overridden change.
+- The Audit Log Entry and the overridden change are saved together, or nothing is saved
+  (#business-rules, "Audit Log Invariants").
 - An override that changes a slot's assignment cancels that slot's active handoff offer
-  (#business-rules, actor SYSTEM).
+  (#business-rules, actor SYSTEM; see REQ-HANDOFF-14.2).
 
 Must cover: Employee or HR Admin attempting an override (403), empty or whitespace-only
-justification (422), justification of 501 characters (422), override on a past shift or COMPLETED
-schedule (409), override named for R3 when the current violation is R4 (409 OVERRIDE_MISMATCH).
+justification (422), justification of 500 characters (accepted) and 501 characters (422), override
+on a past shift or COMPLETED schedule (409), override named for R3 when the current violation is
+R4 (409 OVERRIDE_MISMATCH), override without explicit confirmation (rejected, nothing changes).
 
 Out of scope: overrides by Employees or HR Admin, bulk overrides, undoing an override.
 ```
@@ -319,22 +339,40 @@ Take every domain rule, state, rule code, permission and status code from #busin
 #security-policies and #structure. Reference them instead of redefining them. Do not add any rule
 that is not in steering or in this prompt; if something is missing, list it under "Open
 Questions" at the end instead of deciding it. Use the glossary terms from #product. Only write
-requirements.md.
+requirements.md. Describe observable behaviour only; do not name internal modules, layers,
+libraries or database mechanisms in acceptance criteria.
+
+Existing specs already define which events write an entry and what goes in it. This spec owns
+the common rules for all entries and the audit view; reference these IDs, do not restate them:
+- SCHEDULE_PUBLISHED, SCHEDULE_LOCKED, SCHEDULE_COMPLETED: REQ-SCHED-15 in
+  .kiro/specs/weekly-schedule/requirements.md.
+- HANDOFF_APPROVED, HANDOFF_REJECTED, HANDOFF_CANCELLED, HANDOFF_EXPIRED: REQ-HANDOFF-20 in
+  .kiro/specs/shift-handoffs/requirements.md.
+- EMERGENCY_OVERRIDE: REQ-OVER-09 and REQ-OVER-10 in
+  .kiro/specs/emergency-override/requirements.md.
+- Scheduling policy update: REQ-RULE-07.7 and REQ-RULE-07.10 in
+  .kiro/specs/rule-engine/requirements.md. Its action name is SCHEDULING_POLICY_UPDATED.
+- Login events are not audited: REQ-AUTH-01.8 in .kiro/specs/auth-and-roles/requirements.md.
+Error codes and the check order come from #structure.
 
 Scope: the Audit Log Invariants of #business-rules and the audit rules of #security-policies:
-- Recording every minimum event listed in #business-rules with the required fields.
-- An entry is written in the same database transaction as the change it records: if the change
-  fails no entry is written, and if the entry cannot be written the change fails.
-- Append-only: no API, UI or service updates or deletes an entry.
+- Every minimum event listed in #business-rules produces an entry with the required fields
+  (timestamp_utc, actor, action, entity, details); the full list of action names above.
+- An entry and the change it records are saved together, or nothing is saved (#business-rules).
+- Append-only: no API, screen or workflow edits or deletes an entry; requests that try get a
+  rejection and the entry stays unchanged.
 - Entries store user IDs only. The audit view resolves IDs to display names at read time, for
-  Shift Manager and HR Admin only.
+  Shift Manager and HR Admin only; a deactivated User's ID still resolves (#security-policies).
 - Viewing with filters (date range, action, entity type) and pagination: page size 50 by default,
   at most 200, newest first.
-- Visibility: HR Admin sees all entries; Shift Manager sees all entries except scheduling policy
-  updates; Employees have no access (403).
+- Visibility: HR Admin sees all entries; Shift Manager sees all entries except
+  SCHEDULING_POLICY_UPDATED; Employees have no access (403).
 
-Must cover: an entry for each listed event type, a failed change that leaves no entry, Shift
-Manager filtering for policy updates gets none, Employee access (403), page size above 200 (422).
+Must cover: an entry for each action name above, a failed change that leaves no entry, Shift
+Manager filtering for SCHEDULING_POLICY_UPDATED gets an empty result (not an error), Employee
+access (403), page size 200 (accepted) and 201 (422), page size 0 or negative (422), a date range
+whose start is after its end (422), an attempt to edit or delete an entry (rejected, entry
+unchanged).
 
 Out of scope: exporting the audit log, deleting or archiving entries, external log shipping.
 ```
@@ -590,6 +628,48 @@ Add acceptance criteria for these team decisions (reference steering, do not res
 
 Open Questions: remove 2-11 (now decided). Keep 1 (emergency-override), 12 (design.md) and 13
 (skill), marked "Deferred".
+
+Do not change anything else. Only write requirements.md.
+```
+
+### emergency-override v1.1 (ai-review-log #18)
+
+```text
+Update .kiro/specs/emergency-override/requirements.md to Version 1.1. Add a change log row
+(2026-12-11 | Resolved open questions with team decisions | Team review of v1.0). Keep all
+existing requirement IDs; never renumber. Steering was updated: re-read #structure ("Common error
+codes" now includes INTERNAL_ERROR).
+
+Add acceptance criteria for these team decisions (reference steering, do not restate it):
+1. A missing or non-affirmative Confirmation is rejected with 422 VALIDATION_ERROR (REQ-OVER-04).
+2. Override data on an assignment in DRAFT or OPEN_FOR_AVAILABILITY: 409 CONFLICT. Override data
+   sent to an endpoint that is not a Covered Action: 422 VALIDATION_ERROR (REQ-OVER-02.6).
+3. A request that carries any override field is an Override Request; if the Confirmation, the
+   Justification or the Named Rule Code Set is missing, it is rejected with 422 VALIDATION_ERROR.
+4. The 500-character limit applies to the Justification after trimming whitespace, and the
+   trimmed text is stored.
+5. A value in the Named Rule Code Set that is not one of R1_ROLE_MATCH to R4_WEEKLY_CAP: 422
+   VALIDATION_ERROR. A code named twice counts once (it is a set).
+6. For the Publish Action, a Shift Assignment in PUBLISHED and a Handoff Offer approval: when the
+   validation returns no Violation and the Named Rule Code Set is empty, the action is carried out
+   as a normal action and no EMERGENCY_OVERRIDE Audit Log Entry is created. A non-empty set with
+   no Violation stays 409 OVERRIDE_MISMATCH (REQ-OVER-06.7).
+7. Override on the Publish Action: if any overridden Violation involves a Past Shift Slot, the
+   request is rejected with 409 CONFLICT and nothing changes.
+8. Order of the two 409 checks: the Past Shift Slot and COMPLETED checks (CONFLICT) run before the
+   validation, so they win over OVERRIDE_MISMATCH. Update the related check-order rows.
+9. Audit: the action is EMERGENCY_OVERRIDE. It is a separate entry from SCHEDULE_PUBLISHED and
+   HANDOFF_APPROVED, saved together with them. The entity is the Weekly Schedule for the Publish
+   Action, the Shift Slot for an assignment, and the Handoff Offer for an approval.
+10. For an unassignment or reassignment, details record both the previous and the new Employee
+    (user IDs).
+11. Rejected Override Requests are not written to the Audit Log.
+12. If the Audit Log Entry or the change cannot be saved: HTTP 500 with INTERNAL_ERROR (#structure),
+    no internal details, nothing saved.
+13. A concurrent change to the same Shift Slot or Handoff Offer between re-validation and save:
+    the override gets 409 CONFLICT and nothing changes (as in REQ-SCHED-09.13 and REQ-HANDOFF-22).
+
+Open Questions: remove 1-13 (now decided). Keep 14 (design.md) and 15 (skill), marked "Deferred".
 
 Do not change anything else. Only write requirements.md.
 ```

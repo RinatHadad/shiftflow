@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-11 | Linked the Emergency Override references to REQ-OVER IDs; resolved Open Question 1 | The `emergency-override` spec now exists |
 | 2026-12-11 | Resolved open questions with team decisions | Team review of v1.0 |
 | 2026-12-11 | Initial version of the Controlled One-Way Shift Handoffs requirements. | First requirements draft for the `HANDOFF` domain. |
 
@@ -18,7 +19,7 @@ Other specifications are referenced and not restated:
 - `rule-engine` (`.kiro/specs/rule-engine/requirements.md`): validation of a Claimant (REQ-RULE-05.3), complete reporting of Violations (REQ-RULE-05.4), use of the Scheduling Policy in force (REQ-RULE-05.9) and the Violation fields (REQ-RULE-06).
 - `weekly-schedule` (`.kiro/specs/weekly-schedule/requirements.md`): the Lifecycle States, the SYSTEM Transition to `LOCKED` (REQ-SCHED-15.2), handoff approvals in a `LOCKED` schedule (REQ-SCHED-06.4), the cancellation of a Handoff Offer after a direct assignment change in a `PUBLISHED` schedule (REQ-SCHED-09.16), and what an Employee sees of a Weekly Schedule (REQ-SCHED-14).
 - `auth-and-roles` (`.kiro/specs/auth-and-roles/requirements.md`): authentication (REQ-AUTH-10), CSRF (REQ-AUTH-05), role-based access control (REQ-AUTH-11) and the order of failing checks (REQ-AUTH-12).
-- `emergency-override` (`OVER` domain): approval, confirmation, justification and audit of Emergency Overrides. This spec does not exist yet. See Open Questions.
+- `emergency-override` (`.kiro/specs/emergency-override/requirements.md`): approval, confirmation, justification, re-validation and audit of Emergency Overrides (REQ-OVER-01 to REQ-OVER-14).
 
 The `shift-rule-boundary-builder` skill is not yet present in the repository. The boundary table below therefore uses a plain structure (Rule, Case, Input, Expected). See Open Questions.
 
@@ -142,7 +143,7 @@ Items that steering and the request do not decide are listed under "Open Questio
 **User Story:** As a Shift Manager, I want to approve a handoff that breaks a scheduling rule when there is an operational emergency, so that urgent coverage is possible and documented.
 
 #### Acceptance Criteria
-- **REQ-HANDOFF-09.1 (Optional):** WHERE a Shift Manager submits the approval of a Handoff Offer in the `CLAIMED` Handoff State with an Emergency Override, THE ShiftFlow System SHALL decide on the Emergency Override as specified in `emergency-override`.
+- **REQ-HANDOFF-09.1 (Optional):** WHERE a Shift Manager submits the approval of a Handoff Offer in the `CLAIMED` Handoff State with an Emergency Override, THE ShiftFlow System SHALL decide on the Emergency Override as specified in `emergency-override` (REQ-OVER-02.4, REQ-OVER-08.4).
 - **REQ-HANDOFF-09.2 (Optional):** WHERE an Emergency Override is accepted for the approval of a Handoff Offer, THE ShiftFlow System SHALL approve the Handoff Offer as specified in REQ-HANDOFF-08.1 and REQ-HANDOFF-08.2 even if the validation of REQ-HANDOFF-07.1 returns Violations.
 - **REQ-HANDOFF-09.3 (Optional):** WHERE an Emergency Override is not accepted for the approval of a Handoff Offer, THE ShiftFlow System SHALL keep the Handoff Offer in the `CLAIMED` Handoff State and keep the Shift Assignment unchanged.
 - **REQ-HANDOFF-09.4 (Unwanted):** IF a Shift Manager submits the approval of a Handoff Offer with an Emergency Override and the start time of its Shift Slot is not later than the current time, THEN THE ShiftFlow System SHALL reject the request with HTTP `409` and keep the Shift Assignment unchanged.
@@ -193,7 +194,7 @@ Items that steering and the request do not decide are listed under "Open Questio
 
 #### Acceptance Criteria
 - **REQ-HANDOFF-14.1 (Complex):** WHILE a Weekly Schedule is in the `PUBLISHED` Lifecycle State, WHEN a Shift Manager changes or removes the Shift Assignment of a Shift Slot that has a Handoff Offer in the `OPEN` or `CLAIMED` Handoff State, THE ShiftFlow System SHALL set that Handoff Offer to `CANCELLED` with the SYSTEM Actor, as stated in REQ-SCHED-09.16 of `weekly-schedule`.
-- **REQ-HANDOFF-14.2 (Complex):** WHILE a Weekly Schedule is in the `PUBLISHED` or `LOCKED` Lifecycle State, WHEN a Shift Manager assigns, unassigns or reassigns an Employee on a Shift Slot through an accepted Emergency Override and the Shift Slot has a Handoff Offer in the `OPEN` or `CLAIMED` Handoff State, THE ShiftFlow System SHALL set that Handoff Offer to `CANCELLED` with the SYSTEM Actor.
+- **REQ-HANDOFF-14.2 (Complex):** WHILE a Weekly Schedule is in the `PUBLISHED` or `LOCKED` Lifecycle State, WHEN a Shift Manager assigns, unassigns or reassigns an Employee on a Shift Slot through an accepted Emergency Override and the Shift Slot has a Handoff Offer in the `OPEN` or `CLAIMED` Handoff State, THE ShiftFlow System SHALL set that Handoff Offer to `CANCELLED` with the SYSTEM Actor, as specified in REQ-OVER-11.1 of `emergency-override`.
 - **REQ-HANDOFF-14.3 (Unwanted):** IF a Shift Manager's assignment change is rejected, THEN THE ShiftFlow System SHALL keep the Handoff Offer of that Shift Slot in its Handoff State.
 - **REQ-HANDOFF-14.4 (Ubiquitous):** THE ShiftFlow System SHALL NOT treat the transfer of a Shift Assignment by an approved Handoff Offer as a Shift Manager assignment change under REQ-HANDOFF-14.1 or REQ-HANDOFF-14.2.
 - **REQ-HANDOFF-14.5 (Event-Driven):** WHEN a Handoff Offer is set to `CANCELLED` under REQ-HANDOFF-14.1 or REQ-HANDOFF-14.2, THE ShiftFlow System SHALL keep the assignment that the Shift Manager set.
@@ -343,8 +344,7 @@ Items that steering and the request do not decide are listed under "Open Questio
 
 ## Open Questions
 
-These points are not defined in steering or in the request. They are listed here and not decided. Question numbers are kept stable; questions 2-11 of v1.0 were decided by the team and are covered by the criteria above.
+These points are not defined in steering or in the request. They are listed here and not decided. Question numbers are kept stable; questions 2-11 of v1.0 were decided by the team and are covered by the criteria above; question 1 was resolved in v1.2 by the `emergency-override` spec.
 
-1. **Deferred to the `emergency-override` spec. Missing `OVER` spec:** The `emergency-override` spec does not exist yet. Its requirement IDs, the way an Emergency Override accompanies an approval, and the audit of the override itself are not defined. REQ-HANDOFF-09 and REQ-HANDOFF-14.2 reference it by name only.
 12. **Deferred to design.md. Endpoints and DTOs:** URLs, request and response shapes, list filters and paging for all requirements above are not defined and belong to `design.md`.
 13. **Deferred to the Skill milestone. `shift-rule-boundary-builder` skill:** `.kiro/skills/` does not exist yet. The boundary table in this document uses a plain structure and should be regenerated with the skill once it exists.
