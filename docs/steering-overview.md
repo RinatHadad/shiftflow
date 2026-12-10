@@ -55,5 +55,7 @@ The steering suite was submitted on 7 Dec 2026 as the initial version. The cours
 | 2026-12-11 | `security-policies.md` | Matrix rows for viewing Availability Submissions and for Staffing Gaps and validation findings. | weekly-schedule spec referenced the matrix for access it did not list. | 15 |
 | 2026-12-11 | `security-policies.md` | Sliding lockout window (attempts while locked neither count nor extend the lock); fixed session expiry; account state and System Role read on every request. | auth-and-roles review: open questions on lockout and mid-session changes. | 16 |
 | 2026-12-11 | `structure.md` | "Common error codes" (`INVALID_CREDENTIALS`, `UNAUTHENTICATED`, `CSRF_FAILED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `VALIDATION_ERROR`). | auth-and-roles review: steering gave no `detail.code` values. | 16 |
+| 2026-12-11 | `business-rules.md` | An Audit Log Entry is saved together with the change it records, or neither is saved. | shift-handoffs review: atomicity of audit entries was undefined for every spec. | 17 |
+| 2026-12-11 | `security-policies.md` | Open Handoff Offers hide the offering Employee's identity; after a claim the two parties see each other's display name. | shift-handoffs review: name exposure between Employees was undefined. | 17 |
 
 New steering changes add a row here in the same commit as the change.

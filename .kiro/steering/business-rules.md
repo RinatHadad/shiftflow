@@ -96,6 +96,7 @@ stateDiagram-v2
 - Audit Log Entries are **append-only and immutable** (never edited or deleted through application workflows).
 - Every entry records at minimum: `timestamp_utc`, `actor` (user identifier/role or `SYSTEM`), `action`, `entity` (type and ID), and `details` (structured metadata such as overridden rule codes and justification).
 - Minimum recorded events: schedule publications, handoff approvals/rejections, `HANDOFF_CANCELLED`, `HANDOFF_EXPIRED`, emergency overrides, scheduling policy updates, and automatic time-based state transitions (`actor: SYSTEM`).
+- An Audit Log Entry is saved together with the change it records; if the entry cannot be saved, the change is not saved either.
 - Role-based visibility and privacy/PII rules are governed by `security-policies.md`.
 
 ## Operational Policy Disclaimer (Non-Legal Scope)

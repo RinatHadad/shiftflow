@@ -70,6 +70,7 @@ def list_open_handoffs(employee_id: UUID, db: Session = Depends(get_db)):
 - **Data Minimization:** Store only fields required for scheduling and auth (name, work email/identifier, password hash, System Role, Job Roles). Do not store payroll/bank details, national IDs, personal phone numbers, or GPS data.
 - **PII Boundaries:**
   - Store **user IDs only** (never names or email addresses) in Audit Log entries. Audit views may resolve IDs to display names at read time for Shift Managers and HR Admins only.
+  - Open Handoff Offers shown to coworkers carry Shift Slot details only, never the offering Employee's identity. Once an offer is claimed, the offering Employee and the Claimant see each other's display name; Shift Managers and HR Admins see both.
   - Never write passwords, JWTs, or personal contact details to application logs, error messages, or outbound external requests.
   - Outbound holiday requests send date ranges and country/region parameters only—zero employee data leaves ShiftFlow.
 - **Synthetic Data Only:** Use synthetic seed and test data exclusively across development, testing, and live demonstrations.

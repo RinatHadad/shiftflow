@@ -556,3 +556,40 @@ Changes:
 
 Do not change anything else. Only write requirements.md.
 ```
+
+### shift-handoffs v1.1 (ai-review-log #17)
+
+```text
+Update .kiro/specs/shift-handoffs/requirements.md to Version 1.1. Add a change log row
+(2026-12-11 | Resolved open questions with team decisions | Team review of v1.0). Keep all
+existing requirement IDs; never renumber. Steering was updated: re-read #business-rules ("Audit
+Log Invariants": an entry is saved together with the change it records) and #security-policies
+("PII Boundaries": names on Handoff Offers).
+
+Add acceptance criteria for these team decisions (reference steering, do not restate it):
+1. Offer on a Shift Slot of a Weekly Schedule in DRAFT: 403 (an Employee cannot see DRAFT
+   schedules, REQ-SCHED-14.1). In OPEN_FOR_AVAILABILITY or COMPLETED: 409.
+2. Audit actions: HANDOFF_APPROVED and HANDOFF_REJECTED (REQ-HANDOFF-20.1, 20.2); the rejection
+   reason, when given, is stored in the details of HANDOFF_REJECTED. Offer creation and claims
+   are not written to the Audit Log.
+3. HANDOFF_EXPIRED uses the time of evaluation as its timestamp and stores the shift start time
+   in details.
+4. Every Audit Log Entry of this spec, and the automatic cancellation of REQ-HANDOFF-14, is saved
+   together with the change it records, or nothing is saved (#business-rules).
+5. Names: the list of open Handoff Offers and an OPEN offer shown to an Eligible Coworker carry
+   no identity of the Offering Employee. Once CLAIMED, the Offering Employee sees the Claimant's
+   display name and the Claimant sees the Offering Employee's display name. Both see the
+   rejection reason and whether a cancellation was made by SYSTEM.
+6. A claim checks the Job Role only; R1_ROLE_MATCH to R4_WEEKLY_CAP run at approval.
+7. If the Claimant has been soft-deactivated (is_active = false) before approval, the approval is
+   rejected with 409 and the offer stays CLAIMED.
+8. Any two concurrent state-changing actions on the same Handoff Offer (claim, approval,
+   rejection, cancellation, SYSTEM cancellation): exactly one succeeds, the others get 409.
+9. A Shift Manager change that keeps the same assigned Employee does not cancel the offer.
+10. A rejection reason that is empty after trimming whitespace is treated as no reason.
+
+Open Questions: remove 2-11 (now decided). Keep 1 (emergency-override), 12 (design.md) and 13
+(skill), marked "Deferred".
+
+Do not change anything else. Only write requirements.md.
+```
