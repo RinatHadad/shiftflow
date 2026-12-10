@@ -31,7 +31,7 @@ Every backend endpoint (except login and health check) must enforce authenticati
 | View & claim `OPEN` handoff offers | **Matching Job Role only** (never own offer) | View all (no claiming) | Read-only |
 | Approve / reject handoffs & Emergency Overrides | **Forbidden** (never self-approve) | Allowed | Forbidden |
 | Manage Job Roles & Scheduling Policy | Forbidden | Read-only team roles | Allowed |
-| View Audit Log & compliance summaries | Forbidden | Operational scope | Full read-only |
+| View Audit Log & compliance summaries | Forbidden | Operational scope: all entries except scheduling policy updates | Full read-only |
 
 - **Object-Level Authorization:** Always scope queries to the authenticated user's `id`, `system_role`, and qualified `job_roles` on the backend. Never trust client-supplied user IDs or roles.
 - **MCP Database Boundary:** `shift-holiday-ops-mcp` connects to PostgreSQL via a dedicated **read-only database user** (`SELECT`-only on non-PII scheduling tables)—never the read/write app user and never password hashes.
@@ -65,7 +65,7 @@ def list_open_handoffs(employee_id: UUID, db: Session = Depends(get_db)):
 ## Privacy, Data Retention & Legal Boundaries
 - **Data Minimization:** Store only fields required for scheduling and auth (name, work email/identifier, password hash, System Role, Job Roles). Do not store payroll/bank details, national IDs, personal phone numbers, or GPS data.
 - **PII Boundaries:**
-  - Store **user IDs only** (never names or email addresses) in Audit Log entries.
+  - Store **user IDs only** (never names or email addresses) in Audit Log entries. Audit views may resolve IDs to display names at read time for Shift Managers and HR Admins only.
   - Never write passwords, JWTs, or personal contact details to application logs, error messages, or outbound external requests.
   - Outbound holiday requests send date ranges and country/region parameters only—zero employee data leaves ShiftFlow.
 - **Synthetic Data Only:** Use synthetic seed and test data exclusively across development, testing, and live demonstrations.

@@ -48,6 +48,8 @@ All scheduling rule checks live in `backend/app/domain/` and use these canonical
   - In `DRAFT` and `OPEN_FOR_AVAILABILITY`, assignments with rule violations may be saved and are surfaced as **validation findings** (distinct from non-blocking availability warnings) that must be resolved prior to publication.
   - Schedule publication, post-publication assignments, and shift handoff approvals are **blocked** by any violation of `R1_ROLE_MATCH`–`R4_WEEKLY_CAP` unless explicitly approved as a documented **Emergency Override**.
 - **Policy Updates:** Policy updates apply to validations performed after the change is saved. Existing schedules are not automatically revalidated or modified, but subsequent assignment changes and handoff approvals are evaluated against the updated policy.
+- **Policy Values:** All Scheduling Policy values are whole hours within the allowed ranges above; any other value is rejected.
+- **Cap Snapshot at Publication:** When a Weekly Schedule is published, the `R4_WEEKLY_CAP` value in force is stored on that schedule (`weekly_hour_cap_at_publish`). Weekly hours summaries compare against this stored value; validations still use the current policy as stated above.
 
 ## Emergency Overrides
 - Only a **Shift Manager** may approve an Emergency Override to bypass a scheduling rule violation or to make an urgent post-lock assignment change (assign, unassign, or reassign an Employee on a future Shift Slot).
@@ -61,8 +63,8 @@ All scheduling rule checks live in `backend/app/domain/` and use these canonical
 stateDiagram-v2
     [*] --> OPEN : Assigned employee offers future shift
     OPEN --> CLAIMED : Eligible coworker claims (atomic)
-    OPEN --> CANCELLED : Offering employee cancels
-    CLAIMED --> CANCELLED : Offering employee cancels
+    OPEN --> CANCELLED : Offering employee cancels, or SYSTEM after an override reassignment
+    CLAIMED --> CANCELLED : Offering employee cancels, or SYSTEM after an override reassignment
     CLAIMED --> APPROVED : Shift Manager approves (R1-R4 pass, or explicit Emergency Override)
     CLAIMED --> REJECTED : Shift Manager rejects
     OPEN --> EXPIRED : Shift start time passes (evaluated on read/mutation, SYSTEM)
@@ -79,13 +81,14 @@ stateDiagram-v2
   - At most **one active** Handoff Offer (`OPEN` or `CLAIMED`) may exist per Shift Slot at any time.
   - Open Handoff Offers are visible and claimable only by coworkers holding the Shift Slot's required Job Role (never by the offering Employee).
 - **States:** `OPEN` → `CLAIMED` → `APPROVED` or `REJECTED`, plus terminal states:
-  - `CANCELLED`: Cancelled by the offering Employee while `OPEN` or `CLAIMED` (prior to Shift Manager approval).
+  - `CANCELLED`: Cancelled by the offering Employee while `OPEN` or `CLAIMED` (prior to Shift Manager approval), or cancelled automatically (`actor: SYSTEM`) when a Shift Manager changes that Shift Slot's assignment through an Emergency Override while the offer is still `OPEN` or `CLAIMED`.
   - `EXPIRED`: Evaluated on read/mutation (no background scheduler) when the shift start time passes. Expiration applies to both `OPEN` and `CLAIMED` offers and is logged under `actor: SYSTEM`. Schedule locking alone does not expire handoff offers.
 - **Concurrency & Approval:** Claiming an `OPEN` offer must be atomic at the database level so only the first valid claim succeeds. Assignment transfers **only** upon Shift Manager approval after validating `R1_ROLE_MATCH`–`R4_WEEKLY_CAP` for the claiming Employee. Employees may never approve their own handoffs.
 
 ## Public Holiday Tagging & Fallback
 - Public holiday dates are retrieved via `shift-holiday-ops-mcp` and cached locally in PostgreSQL to flag holiday Shift Slots during planning and reporting.
-- When the external holiday provider is unavailable, ShiftFlow falls back to cached local holiday data and displays a non-blocking staleness indicator rather than blocking scheduling workflows.
+- **When Retrieved:** When a Weekly Schedule is created, holidays for the calendar year(s) that the week covers are retrieved unless a fresh cached copy exists; a Shift Manager may also trigger a manual refresh.
+- **Fallback & Staleness:** When the external holiday provider is unavailable, ShiftFlow falls back to cached local holiday data and displays a non-blocking staleness indicator rather than blocking scheduling workflows. Cached holiday data for a year is **stale** when the last retrieval attempt for that year failed or the last successful retrieval is more than 30 days old.
 
 ## Audit Log Invariants
 - Audit Log Entries are **append-only and immutable** (never edited or deleted through application workflows).

@@ -1,31 +1,75 @@
 # Kiro Prompts: Requirements Phase (Milestone 14 Dec 2026)
 
+Version: 2.0
+
+| Date | Change | Reason |
+| --- | --- | --- |
+| 2026-12-08 | 1.0: first draft with open decisions | Prepare inputs for Kiro spec creation |
+| 2026-12-09 | 2.0: all open decisions settled by the team; steering updated so prompts and steering agree | Requirements must not contradict steering |
+
 This file holds the exact prompts used to create the requirement specs in Kiro. Keep it in the
 repository (`docs/prompts/requirements-prompts.md`) as reproducible evidence of key prompts.
 
+## Before running any prompt
+Commit the steering updates from 2026-12-09 first (`business-rules.md`, `structure.md`,
+`security-policies.md`, `spec-conventions.md`, `mcp-integration.md`, `domain-class.puml`).
+The prompts below rely on them. Kiro reads steering from the repository, so an old copy would make
+it write requirements that contradict these decisions.
+
 ## How to use
-1. Before running a prompt, settle its **Open decisions**: keep the recommended answer or replace it,
-   and delete the `Recommended:` wording so the prompt states the decision as fact.
-2. In Kiro: **Specs → `+` → Feature → paste the prompt → Requirements-First**.
-3. When Kiro finishes `requirements.md`, **stop**. Do not continue to Design until the reviewer (A)
-   has gone through it with `#ai-review-checklist` and the Review button, and you have applied fixes.
+1. In Kiro: **Specs → `+` → Feature → paste the prompt → Requirements-First**.
+2. When Kiro finishes `requirements.md`, **stop**. Do not continue to Design until the reviewer (A)
+   has gone through it with `#ai-review-checklist` and the Review button, and fixes are applied.
+3. Check especially that Kiro did not invent rules: every rule must come from steering or from this
+   prompt.
 4. Log every real error Kiro made in `docs/ai-review-log.md` (date, what Kiro proposed, what was
    wrong, what you changed).
-5. Suggested order (later specs reference earlier ones):
+5. Order (later specs reference earlier ones):
    1 rule-engine → 2 weekly-schedule → 3 auth-and-roles → 4 shift-handoffs → 5 emergency-override
-   → 6 audit-log → 7 hours-summary → 8 public-holidays → 9 platform (cross-cutting NFRs).
+   → 6 audit-log → 7 hours-summary → 8 public-holidays → 9 platform.
 
-## Common header (already included at the top of every prompt below)
+## Team decisions (2026-12-09)
+Decisions that steering did not settle. Items marked "steering updated" were also written into
+steering, so the two never disagree.
+
+| # | Area | Decision | Steering |
+| --- | --- | --- | --- |
+| D1 | RULE | Validation returns all violations, never only the first. | - |
+| D2 | RULE | A Job Role can be deactivated only if no future Shift Slot requires it. | domain-class: `JobRole.is_active` |
+| D3 | RULE | Policy values are whole hours only. | business-rules updated |
+| D4 | SCHED | Shift Slots are added, edited or deleted only in `DRAFT`. | - (consistent with DRAFT meaning) |
+| D5 | SCHED | The availability window closes when the schedule is published. | - (consistent) |
+| D6 | SCHED | A schedule with zero Shift Slots cannot be opened or published. | - |
+| D7 | All | A resource outside the user's ownership or visibility returns 403; 404 only for resources that do not exist. | structure.md updated |
+| D8 | API | Rule-violation errors carry a `violations` list. | structure.md updated |
+| D9 | HANDOFF | An Emergency Override that changes a slot's assignment cancels its active offer (actor SYSTEM). | business-rules updated |
+| D10 | HANDOFF | Rejection reason optional, at most 500 characters. | - |
+| D11 | AUTH | A successful login resets the failed-attempt counter. | - |
+| D12 | AUTH | Logout clears the session cookie only (no server-side revocation list). | - |
+| D13 | OVER | Justification must be non-empty after trimming, at most 500 characters. | - (consistent with "non-empty") |
+| D14 | OVER | The override request names the rule codes it overrides; if current violations differ, 409 `OVERRIDE_MISMATCH` with the current list. | structure.md updated |
+| D15 | AUDIT | Shift Manager sees all entries except scheduling policy updates; HR Admin sees all. | security-policies updated |
+| D16 | AUDIT | Audit views show names resolved from user IDs at read time (Manager and HR only); entries store IDs only. | security-policies updated |
+| D17 | REPORT | Only `PUBLISHED`, `LOCKED` and `COMPLETED` schedules count. | - |
+| D18 | REPORT | The summary compares against the cap stored at publication. | business-rules + domain-class updated |
+| D19 | HOL | Holidays are retrieved when a Weekly Schedule is created (if no fresh cache) and on manual refresh. | business-rules updated |
+| D20 | HOL | Cached holidays are stale when the last attempt failed or the last success is over 30 days old. | business-rules updated |
+| D21 | HOL | Provider timeout 5 seconds, no retries inside one tool call. | mcp-integration updated |
+| D22 | NFR | Add NFR-PERF and NFR-ACC requirements. | spec-conventions updated (prefixes) |
+| D23 | SCHED | Employees submit availability only for Shift Slots whose required Job Role they hold. | - (follows from R1_ROLE_MATCH) |
+
+---
+
+## Common header (included at the top of every prompt below)
 ```text
-Follow #spec-conventions exactly: requirement IDs REQ-<PREFIX>-NN with acceptance criteria
-REQ-<PREFIX>-NN.M, EARS wording with "THE ShiftFlow System SHALL", a priority (Must/Should) on
-every parent requirement, and an "Out of Scope" section. Start the file with "Version: 1.0" and a
-change log table (Date | Change | Reason).
-Take every domain rule, state, rule code and permission from #business-rules and
-#security-policies. Reference them (for example R3_MIN_REST, LOCKED, Shift Manager) instead of
-redefining them, and do not contradict them. Use the glossary terms from #product.
-Use HTTP status codes and the error format from the API Error Conventions in #structure.
-Only write requirements.md. Do not write design or tasks yet.
+Follow #spec-conventions exactly: requirement IDs, EARS wording with "THE ShiftFlow System
+SHALL", a priority (Must/Should) on every parent requirement, an "Out of Scope" section, and the
+Versioning rule (start with "Version: 1.0" and a change log table).
+Take every domain rule, state, rule code, permission and status code from #business-rules,
+#security-policies and #structure. Reference them (for example R3_MIN_REST, LOCKED, Shift Manager)
+instead of redefining them. Do not add any rule that is not in steering or in this prompt; if
+something is missing, list it under "Open Questions" at the end instead of deciding it.
+Use the glossary terms from #product. Only write requirements.md. Do not write design or tasks.
 ```
 
 ---
@@ -33,42 +77,41 @@ Only write requirements.md. Do not write design or tasks yet.
 ## 1. rule-engine (prefix RULE)
 
 ```text
-Create requirements for the feature "Scheduling Rule Engine and Policy" in spec folder
+Create requirements for the feature "Scheduling Rule Engine, Policy and Job Roles" in spec folder
 .kiro/specs/rule-engine/ with requirement prefix RULE.
 
-Follow #spec-conventions exactly: requirement IDs REQ-<PREFIX>-NN with acceptance criteria
-REQ-<PREFIX>-NN.M, EARS wording with "THE ShiftFlow System SHALL", a priority (Must/Should) on
-every parent requirement, and an "Out of Scope" section. Start the file with "Version: 1.0" and a
-change log table (Date | Change | Reason).
-Take every domain rule, state, rule code and permission from #business-rules and
-#security-policies. Reference them instead of redefining them, and do not contradict them. Use the
-glossary terms from #product. Use HTTP status codes and the error format from the API Error
-Conventions in #structure. Only write requirements.md.
+Follow #spec-conventions exactly: requirement IDs, EARS wording with "THE ShiftFlow System
+SHALL", a priority (Must/Should) on every parent requirement, an "Out of Scope" section, and the
+Versioning rule (start with "Version: 1.0" and a change log table).
+Take every domain rule, state, rule code, permission and status code from #business-rules,
+#security-policies and #structure. Reference them instead of redefining them. Do not add any rule
+that is not in steering or in this prompt; if something is missing, list it under "Open
+Questions" at the end instead of deciding it. Use the glossary terms from #product. Only write
+requirements.md.
 
 Scope:
 - Validation of an assignment, a whole Weekly Schedule, and a handoff claimant against
-  R1_ROLE_MATCH, R2_NO_OVERLAP, R3_MIN_REST and R4_WEEKLY_CAP.
-- Scheduling Policy configuration by HR Admin: min rest hours, weekly hour cap, lock offset hours,
-  with the defaults and allowed ranges from #business-rules. Shift Manager has read-only access.
-- Job Role catalogue and employee qualifications (the input for R1_ROLE_MATCH), managed by HR Admin.
+  R1_ROLE_MATCH, R2_NO_OVERLAP, R3_MIN_REST and R4_WEEKLY_CAP as defined in #business-rules.
+- Validation returns ALL violations found, never only the first. Each violation carries the
+  fields of the "Rule violation details" format in #structure (rule_code, employee_id,
+  shift_slot_ids, and measured_hours / limit_hours for R3 and R4).
+- Scheduling Policy: HR Admin edits min rest hours, weekly hour cap and lock offset hours, with
+  the defaults and allowed ranges in #business-rules. Values are whole hours only; any other value
+  is rejected with 422. Access for other roles follows the visibility matrix in #security-policies.
+- A policy change applies only to validations made after it is saved (#business-rules).
+- Job Role catalogue and employee qualifications (input for R1_ROLE_MATCH), managed by HR Admin
+  per #security-policies. A Job Role can be deactivated only if no future Shift Slot requires it;
+  otherwise the request is rejected with 409.
 
-Must cover:
-- Each rule as its own requirement with boundary acceptance criteria. Use the
-  shift-rule-boundary-builder format if available; otherwise include at minimum:
-  R3 with min rest 8 h: gap 7:59 is a violation, 8:00 is allowed, 8:01 is allowed.
-  R4 with cap 42 h: total 41:59 allowed, 42:00 allowed, 42:01 is a violation.
-  R2: back-to-back shifts (A.end == B.start) do not overlap.
-- Midnight-crossing shifts and rest/overlap across week boundaries.
-- A changed policy value applies only to validations made after it is saved.
-- Invalid policy values (outside the allowed ranges, non-integers) are rejected with 422.
-- Each violation result identifies: rule code, employee ID, the Shift Slot ID(s) involved, the
-  measured value and the configured limit.
-
-Open decisions (settle before running):
-- Recommended: validation returns ALL violations found, never only the first one.
-- Recommended: for R3, "consecutive" means the nearest earlier and nearest later assigned shift of
-  the same Employee, regardless of week.
-- Recommended: deactivating a Job Role is allowed only if no future Shift Slot requires it.
+Must cover in acceptance criteria:
+- Boundaries with default policy: R3 gap 7:59 violates, 8:00 allowed, 8:01 allowed; R4 total
+  41:59 allowed, 42:00 allowed, 42:01 violates; R2 back-to-back shifts (A.end == B.start) do not
+  overlap. Use the shift-rule-boundary-builder format if it exists.
+- Midnight-crossing shifts, and R2/R3 across adjacent week boundaries (#business-rules).
+- R3 compares each assigned shift with the same Employee's nearest earlier and nearest later
+  assigned shift, in any week.
+- Policy values outside the allowed range or not whole hours (422); Employee or Shift Manager
+  trying to edit the policy (403).
 
 Out of scope: automatic schedule generation, overtime pay, statutory legal compliance.
 ```
@@ -81,42 +124,43 @@ Out of scope: automatic schedule generation, overtime pay, statutory legal compl
 Create requirements for the feature "Weekly Schedule, Shift Slots and Availability" in spec
 folder .kiro/specs/weekly-schedule/ with requirement prefix SCHED.
 
-Follow #spec-conventions exactly: requirement IDs REQ-<PREFIX>-NN with acceptance criteria
-REQ-<PREFIX>-NN.M, EARS wording with "THE ShiftFlow System SHALL", a priority (Must/Should) on
-every parent requirement, and an "Out of Scope" section. Start the file with "Version: 1.0" and a
-change log table (Date | Change | Reason).
-Take every domain rule, state, rule code and permission from #business-rules and
-#security-policies. Reference them instead of redefining them, and do not contradict them. Use the
-glossary terms from #product. Use HTTP status codes and the error format from the API Error
-Conventions in #structure. Only write requirements.md.
+Follow #spec-conventions exactly: requirement IDs, EARS wording with "THE ShiftFlow System
+SHALL", a priority (Must/Should) on every parent requirement, an "Out of Scope" section, and the
+Versioning rule (start with "Version: 1.0" and a change log table).
+Take every domain rule, state, rule code, permission and status code from #business-rules,
+#security-policies and #structure. Reference them instead of redefining them. Do not add any rule
+that is not in steering or in this prompt; if something is missing, list it under "Open
+Questions" at the end instead of deciding it. Use the glossary terms from #product. Only write
+requirements.md.
 
 Scope:
-- Shift Manager creates a Weekly Schedule for a week (Sunday to Saturday, business timezone).
-- Shift Slots: create, edit, delete; slot invariants from #business-rules (end > start, max 24 h,
-  at most one assigned Employee, midnight crossing belongs to the start day).
-- Lifecycle DRAFT -> OPEN_FOR_AVAILABILITY -> PUBLISHED -> LOCKED -> COMPLETED with the allowed
-  actions per state from #business-rules. LOCKED and COMPLETED are evaluated on read or mutation
-  (no background scheduler) and recorded as SYSTEM transitions.
-- Availability: Employees mark each Shift Slot AVAILABLE or UNAVAILABLE while the schedule is
-  OPEN_FOR_AVAILABILITY. Assigning an Employee who marked UNAVAILABLE gives a non-blocking warning.
-- Assignments by the Shift Manager, validated by the rule engine (spec rule-engine). In DRAFT and
-  OPEN_FOR_AVAILABILITY violations are saved as validation findings; publication and
-  post-publication assignments are blocked unless an Emergency Override is used (spec
-  emergency-override).
-- Staffing Gaps view for the Shift Manager.
-- Employees see only their own assigned shifts, and only from PUBLISHED onward.
+- The Shift Manager creates one Weekly Schedule per week (week runs as defined in #business-rules).
+  A second schedule for the same week is rejected with 409.
+- Shift Slots are added, edited or deleted only while the schedule is DRAFT, and must satisfy the
+  Shift Slot invariants in #business-rules (otherwise 422).
+- Lifecycle and the allowed actions per state exactly as in #business-rules. A schedule with zero
+  Shift Slots cannot be opened for availability or published (422). LOCKED and COMPLETED are
+  evaluated on read or mutation and recorded as SYSTEM transitions. A schedule published after its
+  lock deadline is LOCKED on the next read or mutation.
+- Availability: while OPEN_FOR_AVAILABILITY, an Employee sees the Shift Slots whose required Job
+  Role they hold (times and Job Role only, no other Employee's assignments) and marks each one
+  AVAILABLE or UNAVAILABLE. The window closes when the schedule is published.
+- Assignments by the Shift Manager in DRAFT, OPEN_FOR_AVAILABILITY and PUBLISHED, validated by the
+  rule engine (spec rule-engine) with the enforcement per lifecycle stage in #business-rules:
+  findings in DRAFT/OPEN_FOR_AVAILABILITY; blocking for publication and post-publication
+  assignments unless an Emergency Override is used (spec emergency-override).
+- Assigning an Employee who marked the slot UNAVAILABLE shows the non-blocking warning from
+  #business-rules.
+- Staffing Gaps view for the Shift Manager (#business-rules definition).
+- Visibility per the matrix in #security-policies: Employees never see DRAFT schedules and see
+  only their own assignments from PUBLISHED onward.
+- Publication stores the current weekly hour cap on the schedule (#business-rules, cap snapshot).
 
-Must cover failure cases: duplicate schedule for the same week, actions in the wrong state (409),
-direct assignment changes while LOCKED (409 unless Emergency Override), any change to a COMPLETED
-schedule (409), slot invariant violations (422), Employee access to a DRAFT schedule.
-
-Open decisions (settle before running):
-- Recommended: only one Weekly Schedule per week (week_start unique).
-- Recommended: adding, editing or deleting Shift Slots is allowed only in DRAFT; assignments are
-  allowed in DRAFT, OPEN_FOR_AVAILABILITY and PUBLISHED.
-- Recommended: the availability window closes when the schedule is published (no separate deadline).
-- Recommended: a schedule published after its lock deadline becomes LOCKED immediately.
-- Recommended: a schedule with zero Shift Slots cannot be opened or published.
+Must cover failure cases: actions in the wrong lifecycle state (409), direct assignment changes
+while LOCKED without an override (409), any change to a COMPLETED schedule (409), Employee access to
+a DRAFT schedule (403), availability for a slot whose Job Role the Employee does not hold (403),
+midnight-crossing slot belonging to the start day, rule-violation response format (422 with
+violations list).
 
 Out of scope: automatic schedule generation, recurring templates, copying previous weeks,
 notifications outside the app.
@@ -130,37 +174,33 @@ notifications outside the app.
 Create requirements for the feature "Authentication and Role-Based Access" in spec folder
 .kiro/specs/auth-and-roles/ with requirement prefix AUTH.
 
-Follow #spec-conventions exactly: requirement IDs REQ-<PREFIX>-NN with acceptance criteria
-REQ-<PREFIX>-NN.M, EARS wording with "THE ShiftFlow System SHALL", a priority (Must/Should) on
-every parent requirement, and an "Out of Scope" section. Start the file with "Version: 1.0" and a
-change log table (Date | Change | Reason).
-Take every domain rule, state, rule code and permission from #business-rules and
-#security-policies. Reference them instead of redefining them, and do not contradict them. Use the
-glossary terms from #product. Use HTTP status codes and the error format from the API Error
-Conventions in #structure. Only write requirements.md.
+Follow #spec-conventions exactly: requirement IDs, EARS wording with "THE ShiftFlow System
+SHALL", a priority (Must/Should) on every parent requirement, an "Out of Scope" section, and the
+Versioning rule (start with "Version: 1.0" and a change log table).
+Take every domain rule, state, rule code, permission and status code from #business-rules,
+#security-policies and #structure. Reference them instead of redefining them. Do not add any rule
+that is not in steering or in this prompt; if something is missing, list it under "Open
+Questions" at the end instead of deciding it. Use the glossary terms from #product. Only write
+requirements.md.
 
-Scope:
-- Login with seeded accounts (email and password), logout, current-user endpoint.
-- Session: signed JWT in an HttpOnly, SameSite=Lax cookie, 60-minute default expiry from env.
-- CSRF: token issued at login, X-CSRF-Token header required on POST/PUT/PATCH/DELETE.
-- Brute-force lockout: 5 failed attempts within 15 minutes lock the account for 15 minutes,
-  evaluated with the injectable clock.
-- Generic error message that does not reveal whether an account exists or is locked.
+Scope (all from #security-policies unless stated):
+- Login with seeded accounts, logout, current-user endpoint.
+- Session cookie, JWT expiry, CSRF token and header, CORS, password hashing, lockout rule and
+  generic error message exactly as in #security-policies.
+- A successful login resets the failed-attempt counter.
+- Logout clears the session cookie; there is no server-side revocation list.
+- Soft-deactivated users (is_active = false) cannot log in and get the same generic error.
 - RBAC: every endpoint except login and health requires authentication and a System Role check,
-  following the visibility matrix in #security-policies.
-- Soft-deactivated users (is_active = false) cannot log in.
-- In-app privacy notice for Employees (what managers and HR can see, what is audited).
+  per the visibility matrix in #security-policies. Never trust client-supplied user IDs or roles.
+- In-app privacy notice for Employees (#security-policies).
 
-Must cover: boundary of lockout (4th failure not locked, 5th locks; unlock exactly after 15
-minutes), expired session (401), missing or wrong CSRF token (403), wrong System Role (403),
-password never returned or logged.
-
-Open decisions (settle before running):
-- Recommended: a successful login resets the failed-attempt counter.
-- Recommended: logout clears the cookie; no server-side token blacklist.
+Must cover: lockout boundary (4th failure not locked, 5th failure locks, login allowed again
+exactly 15 minutes later, evaluated with the injectable clock), locked account gets the same
+generic 401 as wrong password, expired or missing session (401), missing or wrong CSRF token
+(403), wrong System Role (403), password and password hash never returned or logged.
 
 Out of scope: self-registration, password reset, user management screens, single sign-on,
-multi-factor authentication.
+multi-factor authentication, server-side session revocation.
 ```
 
 ---
@@ -171,41 +211,38 @@ multi-factor authentication.
 Create requirements for the feature "Controlled One-Way Shift Handoffs" in spec folder
 .kiro/specs/shift-handoffs/ with requirement prefix HANDOFF.
 
-Follow #spec-conventions exactly: requirement IDs REQ-<PREFIX>-NN with acceptance criteria
-REQ-<PREFIX>-NN.M, EARS wording with "THE ShiftFlow System SHALL", a priority (Must/Should) on
-every parent requirement, and an "Out of Scope" section. Start the file with "Version: 1.0" and a
-change log table (Date | Change | Reason).
-Take every domain rule, state, rule code and permission from #business-rules and
-#security-policies. Reference them instead of redefining them, and do not contradict them. Use the
-glossary terms from #product. Use HTTP status codes and the error format from the API Error
-Conventions in #structure. Only write requirements.md.
+Follow #spec-conventions exactly: requirement IDs, EARS wording with "THE ShiftFlow System
+SHALL", a priority (Must/Should) on every parent requirement, an "Out of Scope" section, and the
+Versioning rule (start with "Version: 1.0" and a change log table).
+Take every domain rule, state, rule code, permission and status code from #business-rules,
+#security-policies and #structure. Reference them instead of redefining them. Do not add any rule
+that is not in steering or in this prompt; if something is missing, list it under "Open
+Questions" at the end instead of deciding it. Use the glossary terms from #product. Only write
+requirements.md.
 
-Scope (the handoff state machine in #business-rules):
-- Offer: only the currently assigned Employee, only a future Shift Slot, only while the schedule is
-  PUBLISHED or LOCKED, at most one active (OPEN or CLAIMED) offer per Shift Slot.
-- Visibility: OPEN offers are listed only to Employees holding the slot's Job Role, never to the
-  offering Employee.
-- Claim: atomic at database level; the first valid claim wins, a second concurrent claim gets 409.
-- Approve or reject by the Shift Manager. On approval, re-validate R1_ROLE_MATCH to R4_WEEKLY_CAP
-  for the claimant at approval time; violations block approval unless an Emergency Override is used
+Scope: the Controlled Shift Handoffs section and state machine of #business-rules, including:
+- Offer eligibility, at most one active offer per Shift Slot, visibility only to coworkers holding
+  the slot's Job Role.
+- Atomic claim at database level: the first valid claim wins; a second claim gets 409.
+- Shift Manager approval re-validates R1_ROLE_MATCH to R4_WEEKLY_CAP for the claimant at approval
+  time; violations block approval (422 with violations list) unless an Emergency Override is used
   (spec emergency-override). Approval transfers the assignment in the same transaction.
-- Cancel by the offering Employee while OPEN or CLAIMED.
-- Expire when the shift start passes, evaluated on read or mutation, recorded with actor SYSTEM.
-- Status of own offers and claims visible in the app (no external notifications).
+- Rejection by the Shift Manager with an optional reason of at most 500 characters.
+- Cancellation by the offering Employee while OPEN or CLAIMED.
+- Automatic cancellation (actor SYSTEM) when a Shift Manager changes the slot's assignment through
+  an Emergency Override while the offer is OPEN or CLAIMED (#business-rules).
+- Expiry at shift start, evaluated on read or mutation, actor SYSTEM; schedule locking alone does
+  not expire offers.
+- There is no transition from CLAIMED back to OPEN: a claimant cannot withdraw a claim.
+- Employees see the status of their own offers and claims inside the app only.
 
-Must cover: concurrency (two simultaneous claims), approval after the claimant's schedule changed
-since the claim, offer on a past shift, offer on someone else's shift, second active offer on the
-same slot, Employee trying to approve, actions on terminal states (409).
+Must cover: two simultaneous claims (exactly one succeeds), approval after the claimant's
+schedule changed since the claim, offer on a past shift (409), offer on a shift not assigned to the
+requester (403), second active offer on the same slot (409), offering Employee claiming own offer
+(403), Employee without the slot's Job Role viewing or claiming the offer (403), Employee trying to
+approve (403), any action on a terminal state (409).
 
-Open decisions (settle before running):
-- Recommended: offering Employee claiming own offer -> 403; Employee without the slot's Job Role
-  claiming or viewing the offer -> 404 (the offer is hidden from them by RBAC scope).
-- Recommended: if a Shift Manager changes the slot's assignment through an Emergency Override while
-  an offer is active, the offer becomes CANCELLED with actor SYSTEM.
-- Recommended: a claimant cannot withdraw a claim; the offering Employee may cancel instead.
-- Recommended: a rejection reason is optional, maximum 500 characters.
-
-Out of scope: two-way (1-for-1) swaps, handoffs between businesses, notifications outside the app.
+Out of scope: two-way (1-for-1) swaps, claim withdrawal, notifications outside the app.
 ```
 
 ---
@@ -216,35 +253,30 @@ Out of scope: two-way (1-for-1) swaps, handoffs between businesses, notification
 Create requirements for the feature "Emergency Override" in spec folder
 .kiro/specs/emergency-override/ with requirement prefix OVER.
 
-Follow #spec-conventions exactly: requirement IDs REQ-<PREFIX>-NN with acceptance criteria
-REQ-<PREFIX>-NN.M, EARS wording with "THE ShiftFlow System SHALL", a priority (Must/Should) on
-every parent requirement, and an "Out of Scope" section. Start the file with "Version: 1.0" and a
-change log table (Date | Change | Reason).
-Take every domain rule, state, rule code and permission from #business-rules and
-#security-policies. Reference them instead of redefining them, and do not contradict them. Use the
-glossary terms from #product. Use HTTP status codes and the error format from the API Error
-Conventions in #structure. Only write requirements.md.
+Follow #spec-conventions exactly: requirement IDs, EARS wording with "THE ShiftFlow System
+SHALL", a priority (Must/Should) on every parent requirement, an "Out of Scope" section, and the
+Versioning rule (start with "Version: 1.0" and a change log table).
+Take every domain rule, state, rule code, permission and status code from #business-rules,
+#security-policies and #structure. Reference them instead of redefining them. Do not add any rule
+that is not in steering or in this prompt; if something is missing, list it under "Open
+Questions" at the end instead of deciding it. Use the glossary terms from #product. Only write
+requirements.md.
 
-Scope (Emergency Overrides section of #business-rules):
-- Only a Shift Manager may override.
-- Actions that may be overridden: publishing a schedule with rule violations, a post-publication
-  assignment with rule violations, approving a handoff with rule violations, and an urgent assign /
-  unassign / reassign on a future Shift Slot while the schedule is LOCKED.
-- Never allowed for past shifts or COMPLETED schedules.
-- Requires explicit confirmation and a non-empty operational justification.
-- Every override creates one immutable Audit Log Entry with actor, UTC timestamp, target Shift
-  Slot / Employee, overridden rule code(s) and justification, in the same transaction as the change.
-- Without an override, the blocked action returns 422 listing the violated rule codes.
+Scope: the Emergency Overrides section of #business-rules, including:
+- Only a Shift Manager may override; the actions that may be overridden; never for past shifts or
+  COMPLETED schedules; explicit confirmation; the immutable Audit Log Entry and its contents.
+- The justification must be non-empty after trimming whitespace and at most 500 characters.
+- The override request names the rule codes it overrides. The system re-validates at that moment:
+  if the current violations differ from the named rule codes, the request is rejected with 409
+  OVERRIDE_MISMATCH and the current violations list (#structure), and nothing changes.
+- Without an override, a blocked action returns 422 RULE_VIOLATION with the violations list.
+- The Audit Log Entry is written in the same transaction as the overridden change.
+- An override that changes a slot's assignment cancels that slot's active handoff offer
+  (#business-rules, actor SYSTEM).
 
 Must cover: Employee or HR Admin attempting an override (403), empty or whitespace-only
-justification (422), override on a past shift or COMPLETED schedule (409), override that lists
-rule codes different from the actual violations.
-
-Open decisions (settle before running):
-- Recommended: justification is trimmed, at least 10 and at most 500 characters.
-- Recommended: the override request must name the rule codes being overridden; if the current
-  violations differ (for example the schedule changed meanwhile), the request is rejected with 409
-  and the current violations are returned.
+justification (422), justification of 501 characters (422), override on a past shift or COMPLETED
+schedule (409), override named for R3 when the current violation is R4 (409 OVERRIDE_MISMATCH).
 
 Out of scope: overrides by Employees or HR Admin, bulk overrides, undoing an override.
 ```
@@ -257,32 +289,29 @@ Out of scope: overrides by Employees or HR Admin, bulk overrides, undoing an ove
 Create requirements for the feature "Append-Only Audit Log" in spec folder
 .kiro/specs/audit-log/ with requirement prefix AUDIT.
 
-Follow #spec-conventions exactly: requirement IDs REQ-<PREFIX>-NN with acceptance criteria
-REQ-<PREFIX>-NN.M, EARS wording with "THE ShiftFlow System SHALL", a priority (Must/Should) on
-every parent requirement, and an "Out of Scope" section. Start the file with "Version: 1.0" and a
-change log table (Date | Change | Reason).
-Take every domain rule, state, rule code and permission from #business-rules and
-#security-policies. Reference them instead of redefining them, and do not contradict them. Use the
-glossary terms from #product. Use HTTP status codes and the error format from the API Error
-Conventions in #structure. Only write requirements.md.
+Follow #spec-conventions exactly: requirement IDs, EARS wording with "THE ShiftFlow System
+SHALL", a priority (Must/Should) on every parent requirement, an "Out of Scope" section, and the
+Versioning rule (start with "Version: 1.0" and a change log table).
+Take every domain rule, state, rule code, permission and status code from #business-rules,
+#security-policies and #structure. Reference them instead of redefining them. Do not add any rule
+that is not in steering or in this prompt; if something is missing, list it under "Open
+Questions" at the end instead of deciding it. Use the glossary terms from #product. Only write
+requirements.md.
 
-Scope (Audit Log Invariants in #business-rules):
-- Recording every minimum event listed in #business-rules, each with timestamp_utc, actor (user ID
-  or SYSTEM), action, entity type and ID, and structured details.
-- An audit entry is written in the same database transaction as the change it records; if the
-  change fails, no entry is written, and if the entry cannot be written, the change fails.
-- Append-only: no API, UI or service may update or delete an entry.
-- Audit entries store user IDs only, never names or email addresses (#security-policies).
-- Viewing: list with filters (date range, action, entity type) and pagination for Shift Manager
-  and HR Admin; Employees have no access (403).
+Scope: the Audit Log Invariants of #business-rules and the audit rules of #security-policies:
+- Recording every minimum event listed in #business-rules with the required fields.
+- An entry is written in the same database transaction as the change it records: if the change
+  fails no entry is written, and if the entry cannot be written the change fails.
+- Append-only: no API, UI or service updates or deletes an entry.
+- Entries store user IDs only. The audit view resolves IDs to display names at read time, for
+  Shift Manager and HR Admin only.
+- Viewing with filters (date range, action, entity type) and pagination: page size 50 by default,
+  at most 200, newest first.
+- Visibility: HR Admin sees all entries; Shift Manager sees all entries except scheduling policy
+  updates; Employees have no access (403).
 
-Open decisions (settle before running):
-- Recommended: HR Admin sees all entries; Shift Manager sees schedule, assignment, handoff and
-  override entries but not scheduling-policy updates. (This defines "operational scope" from
-  #security-policies; if you choose differently, update #security-policies too.)
-- Recommended: the viewing screen shows names by joining user IDs at read time for Shift Manager and
-  HR Admin; names are never stored in the entry.
-- Recommended: default page size 50, maximum 200, newest first.
+Must cover: an entry for each listed event type, a failed change that leaves no entry, Shift
+Manager filtering for policy updates gets none, Employee access (403), page size above 200 (422).
 
 Out of scope: exporting the audit log, deleting or archiving entries, external log shipping.
 ```
@@ -295,32 +324,29 @@ Out of scope: exporting the audit log, deleting or archiving entries, external l
 Create requirements for the feature "Weekly Hours and Compliance Summary" in spec folder
 .kiro/specs/hours-summary/ with requirement prefix REPORT.
 
-Follow #spec-conventions exactly: requirement IDs REQ-<PREFIX>-NN with acceptance criteria
-REQ-<PREFIX>-NN.M, EARS wording with "THE ShiftFlow System SHALL", a priority (Must/Should) on
-every parent requirement, and an "Out of Scope" section. Start the file with "Version: 1.0" and a
-change log table (Date | Change | Reason).
-Take every domain rule, state, rule code and permission from #business-rules and
-#security-policies. Reference them instead of redefining them, and do not contradict them. Use the
-glossary terms from #product. Use HTTP status codes and the error format from the API Error
-Conventions in #structure. Only write requirements.md.
+Follow #spec-conventions exactly: requirement IDs, EARS wording with "THE ShiftFlow System
+SHALL", a priority (Must/Should) on every parent requirement, an "Out of Scope" section, and the
+Versioning rule (start with "Version: 1.0" and a change log table).
+Take every domain rule, state, rule code, permission and status code from #business-rules,
+#security-policies and #structure. Reference them instead of redefining them. Do not add any rule
+that is not in steering or in this prompt; if something is missing, list it under "Open
+Questions" at the end instead of deciding it. Use the glossary terms from #product. Only write
+requirements.md.
 
 Scope:
 - For a selected week, per Employee: total assigned hours (counted in the week each shift starts,
-  as in R4_WEEKLY_CAP), the configured weekly cap, hours remaining or exceeded, the number of
-  holiday shifts, and whether any of the hours were approved through an Emergency Override.
-- Visibility from #security-policies: an Employee sees only their own summary; Shift Manager and
-  HR Admin see all Employees.
-- The summary is read-only and calculated from current data.
+  as in R4_WEEKLY_CAP), the weekly hour cap stored on the schedule at publication
+  (#business-rules, cap snapshot), hours remaining or exceeded, the number of holiday shifts, and
+  whether any of the hours were approved through an Emergency Override.
+- Only schedules in PUBLISHED, LOCKED or COMPLETED count; DRAFT and OPEN_FOR_AVAILABILITY do not.
+- Visibility per #security-policies: an Employee sees only their own summary; Shift Manager and HR
+  Admin see all Employees.
+- Read-only, calculated from current assignments.
 
-Must cover: midnight-crossing shift that ends in the next week, a week with no assignments (zero
-hours, not an error), an Employee requesting another Employee's summary (404 or 403 per the API
-Error Conventions), hours exactly at the cap.
-
-Open decisions (settle before running):
-- Recommended: only schedules in PUBLISHED, LOCKED or COMPLETED count; DRAFT and
-  OPEN_FOR_AVAILABILITY do not.
-- Recommended: the summary compares against the current policy cap; showing the cap that was in
-  force when the week was planned is out of scope.
+Must cover: midnight-crossing shift that ends in the next week (counted in its start week), a week
+with no assignments (zero hours, not an error), hours exactly at the stored cap, cap changed after
+publication (summary still uses the stored cap), Employee requesting another Employee's summary
+(403), a week whose schedule is still DRAFT (no hours counted).
 
 Out of scope: payroll, overtime pay calculation, exporting reports, multi-week trends.
 ```
@@ -333,79 +359,71 @@ Out of scope: payroll, overtime pay calculation, exporting reports, multi-week t
 Create requirements for the feature "Public Holidays via shift-holiday-ops-mcp" in spec folder
 .kiro/specs/public-holidays/ with requirement prefix HOL.
 
-Follow #spec-conventions exactly: requirement IDs REQ-<PREFIX>-NN with acceptance criteria
-REQ-<PREFIX>-NN.M, EARS wording with "THE ShiftFlow System SHALL", a priority (Must/Should) on
-every parent requirement, and an "Out of Scope" section. Start the file with "Version: 1.0" and a
-change log table (Date | Change | Reason).
-Take every domain rule, state, rule code and permission from #business-rules,
-#security-policies and #mcp-integration. Reference them instead of redefining them, and do not
-contradict them. Use the glossary terms from #product. Use HTTP status codes and the error format
-from the API Error Conventions in #structure. Only write requirements.md.
+Follow #spec-conventions exactly: requirement IDs, EARS wording with "THE ShiftFlow System
+SHALL", a priority (Must/Should) on every parent requirement, an "Out of Scope" section, and the
+Versioning rule (start with "Version: 1.0" and a change log table).
+Take every domain rule, state, rule code, permission and status code from #business-rules,
+#security-policies, #structure and #mcp-integration. Reference them instead of redefining them. Do
+not add any rule that is not in steering or in this prompt; if something is missing, list it under
+"Open Questions" at the end instead of deciding it. Use the glossary terms from #product. Only
+write requirements.md.
 
 Scope:
-A. Runtime holiday flow (backend as MCP client):
-- The backend retrieves public holiday dates through the shift-holiday-ops-mcp server (never
-  directly from the provider), stores them in PostgreSQL, and flags each Shift Slot whose start date
-  (business timezone) is a public holiday.
-- If the MCP server or the provider is unavailable, use the stored holidays and show a non-blocking
-  staleness indicator to the Shift Manager; never block scheduling.
-- Outbound requests carry only date ranges and country/region parameters, never employee data.
-B. MCP server tools (all read-only, token-authenticated, input-validated):
-- Public holiday lookup (used by the backend and by Kiro).
-- Staffing-gap check for a Weekly Schedule (used by Kiro during development and testing).
+A. Runtime holiday flow (backend as MCP client), per the Public Holiday section of #business-rules:
+- Retrieval through shift-holiday-ops-mcp only (never directly from the provider), when a Weekly
+  Schedule is created (for the calendar year(s) the week covers, unless a fresh cache exists) and
+  when the Shift Manager triggers a manual refresh.
+- Caching in PostgreSQL; each Shift Slot whose start date in the business timezone is a public
+  holiday is flagged.
+- Fallback to cached data with the non-blocking staleness indicator; "stale" exactly as defined in
+  #business-rules (last attempt failed, or last success older than 30 days). Scheduling is never
+  blocked.
+- Outbound requests carry only date ranges and country/region parameters.
+B. MCP server tools, per #mcp-integration (read-only, token-authenticated, input-validated,
+   untrusted output, employee IDs only):
+- Public holiday lookup (used by the backend and by Kiro), provider timeout 5 seconds, no retries.
+- Staffing-gap check for a Weekly Schedule (used by Kiro).
 - Rule-violation check for a Weekly Schedule, reusing the domain rule engine (used by Kiro).
-- Diagnostic tools return employee IDs only.
-- Invalid input returns a structured error; provider responses are validated before use; tool
-  output is treated as untrusted data.
 
-Must cover: provider timeout, provider returns malformed data, request without a valid token,
-invalid year or date range, a week that crosses two calendar years, no holidays stored and provider
-down.
-
-Open decisions (settle before running):
-- Recommended: holidays are fetched for the schedule's year when a Weekly Schedule is created, and
-  the Shift Manager can trigger a manual refresh.
-- Recommended: "stale" means the last successful fetch for that year failed or is older than 30 days.
-- Recommended: provider timeout 5 seconds, no retries inside a single tool call.
+Must cover: provider timeout, provider returns malformed data (rejected, cache kept), request
+without a valid token, invalid year or date range, a week that spans two calendar years, no cache
+and provider down (warning, scheduling continues), diagnostic output containing no names or emails.
 
 Out of scope: write operations through MCP, holiday-based pay rules, holidays for other countries.
 ```
 
 ---
 
-## 9. platform (prefix NFR-*)
+## 9. platform (prefixes NFR-*)
 
 ```text
-Create requirements for the cross-cutting non-functional requirements of ShiftFlow in spec folder
-.kiro/specs/platform/, using only the NFR prefixes from #spec-conventions: NFR-SEC, NFR-PRIV,
-NFR-CONC, NFR-REL, NFR-AUD.
+Create the cross-cutting non-functional requirements of ShiftFlow in spec folder
+.kiro/specs/platform/, using only the NFR prefixes in #spec-conventions: NFR-SEC, NFR-PRIV,
+NFR-CONC, NFR-REL, NFR-AUD, NFR-PERF, NFR-ACC.
 
-Follow #spec-conventions exactly: IDs NFR-<CATEGORY>-NN with acceptance criteria
-NFR-<CATEGORY>-NN.M, EARS wording with "THE ShiftFlow System SHALL" where suitable, a priority
-(Must/Should) on every parent requirement, and an "Out of Scope" section. Start the file with
-"Version: 1.0" and a change log table (Date | Change | Reason).
-Take every rule from #security-policies, #business-rules, #tech and #mcp-integration. Reference
-them instead of redefining them. Every NFR must be measurable or objectively testable. Do not
-repeat feature behaviour already specified in the feature specs (rule-engine, weekly-schedule,
-auth-and-roles, shift-handoffs, emergency-override, audit-log, hours-summary, public-holidays).
+Follow #spec-conventions exactly: IDs, EARS wording with "THE ShiftFlow System SHALL" where
+suitable, a priority (Must/Should) on every parent requirement, an "Out of Scope" section, and the
+Versioning rule (start with "Version: 1.0" and a change log table).
+Take every rule from #security-policies, #business-rules, #tech, #structure and #mcp-integration.
+Reference them instead of redefining them. Every NFR must be measurable or objectively testable.
+Do not repeat behaviour already specified in the feature specs (rule-engine, weekly-schedule,
+auth-and-roles, shift-handoffs, emergency-override, audit-log, hours-summary, public-holidays);
+reference their IDs where relevant. If something is missing, list it under "Open Questions".
 Only write requirements.md.
 
 Cover:
 - NFR-SEC: password hashing, cookie flags, CSRF, CORS limited to configured origins, no secrets in
-  the repository, no stack traces or SQL in responses, dependency audits before milestones.
-- NFR-PRIV: data minimisation, IDs only in audit entries and logs, synthetic data only, Employee
-  privacy boundaries.
+  the repository, no stack traces or SQL in responses, pip-audit and npm audit before milestones.
+- NFR-PRIV: data minimisation, user IDs only in audit entries and logs, synthetic data only,
+  Employee privacy boundaries.
 - NFR-CONC: database-enforced atomic handoff claims, no in-memory locks.
-- NFR-REL: external holiday provider timeout and fallback, deterministic time handling through the
-  injectable clock, the whole system starts with one Docker Compose command from a fresh clone.
-- NFR-AUD: audit completeness and immutability, audit entry in the same transaction as the change.
-
-Open decisions (settle before running):
-- Recommended performance target: validating a Weekly Schedule of up to 200 Shift Slots and 30
-  Employees returns within 2 seconds on a developer laptop. (Adding a performance NFR needs an
-  NFR-PERF prefix: add it to #spec-conventions first, or drop this item.)
-- Recommended accessibility target: all forms usable by keyboard only and every input has a label.
-  (Same note: needs an NFR-ACC prefix in #spec-conventions.)
+- NFR-REL: holiday provider timeout and cached fallback, deterministic time through the injectable
+  clock, the whole system starts with one Docker Compose command from a fresh clone.
+- NFR-AUD: audit completeness and immutability, entry written in the same transaction as the change.
+- NFR-PERF: validating a Weekly Schedule of up to 200 Shift Slots and 30 Employees returns within
+  2 seconds on a developer laptop running the Docker Compose setup.
+- NFR-ACC: every form and action is usable with the keyboard only, and every input has a visible
+  label.
 
 Out of scope: high availability, horizontal scaling, production deployment, penetration testing.
 ```

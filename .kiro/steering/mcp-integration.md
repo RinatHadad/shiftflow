@@ -27,4 +27,5 @@ ShiftFlow uses a custom MCP server (`shift-holiday-ops-mcp`) to support two dist
   - Never commit tokens or secrets to Git; document required variables in `.env.example` and add a sanitized `.kiro/settings/mcp.json.example` template during MCP setup (keeping `.kiro/settings/mcp.json` gitignored).
 
 ## Planned Expansion
-Detailed tool input/output schemas, port/URL bindings, timeout/retry thresholds, and verified Kiro MCP client setup instructions will be added during the Design and MCP implementation milestones.
+- **Provider Timeout:** Each call to the external holiday provider times out after **5 seconds**, with no retries inside a single tool call; the caller then uses the cached fallback.
+- Detailed tool input/output schemas, port/URL bindings, and verified Kiro MCP client setup instructions will be added during the Design and MCP implementation milestones.

@@ -87,10 +87,18 @@ shiftflow/
 ## API Error Conventions
 All REST API endpoints normalize errors (via centralized FastAPI exception handlers for both `HTTPException` and `RequestValidationError`) into a consistent JSON payload (`{"detail": {"code": "<ERROR_CODE>", "message": "<human-readable message>"}}`) using standard HTTP status codes:
 - `401 Unauthorized`: Missing, invalid, or expired authentication session cookie.
-- `403 Forbidden`: Authenticated user lacks the required System Role or resource ownership, or the request has a missing or invalid `X-CSRF-Token`.
-- `404 Not Found`: Target resource does not exist (or is hidden by RBAC scope).
+- `403 Forbidden`: Authenticated user lacks the required System Role or resource ownership, the resource lies outside the user's visibility scope (for example a handoff offer for a Job Role the Employee does not hold), or the request has a missing or invalid `X-CSRF-Token`.
+- `404 Not Found`: Target resource does not exist.
 - `409 Conflict`: Resource state or concurrency conflict (e.g., editing a `LOCKED`/`COMPLETED` schedule, claiming an already-claimed handoff offer, or duplicate unique key).
 - `422 Unprocessable Entity`: Request schema validation failure or scheduling rule violation (`R1_ROLE_MATCH`–`R4_WEEKLY_CAP`) without an approved Emergency Override.
+
+**Rule violation details:** When a request is blocked by scheduling rules (`422`, code `RULE_VIOLATION`), or an Emergency Override no longer matches the current violations (`409`, code `OVERRIDE_MISMATCH`), `detail` also carries a `violations` list so the UI can show each problem:
+```json
+{"detail": {"code": "RULE_VIOLATION", "message": "Publishing breaks 1 scheduling rule.",
+  "violations": [{"rule_code": "R3_MIN_REST", "employee_id": "<uuid>", "shift_slot_ids": ["<uuid>", "<uuid>"],
+                  "measured_hours": 7.5, "limit_hours": 8}]}}
+```
+`measured_hours` and `limit_hours` are present for `R3_MIN_REST` and `R4_WEEKLY_CAP` only.
 
 ## Naming Conventions
 

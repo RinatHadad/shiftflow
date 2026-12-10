@@ -37,7 +37,7 @@ Every parent requirement and acceptance criterion must carry a unique, stable id
 | --- | --- |
 | `AUTH` | Login, session cookies, CSRF validation, RBAC role guards, login lockout |
 | `SCHED` | Weekly schedule creation, shift slots, availability window, staffing gaps, lifecycle transitions |
-| `RULE` | Scheduling policy configuration and `R1_ROLE_MATCH`–`R4_WEEKLY_CAP` validation |
+| `RULE` | Scheduling policy configuration, Job Role catalogue and employee qualifications, and `R1_ROLE_MATCH`–`R4_WEEKLY_CAP` validation |
 | `HANDOFF` | One-way shift handoff offers, atomic claiming, manager approval/rejection, cancellation, expiration |
 | `OVER` | Shift Manager emergency overrides and mandatory operational justifications |
 | `HOL` | Public holiday retrieval, local PostgreSQL caching, and fallback via `shift-holiday-ops-mcp` |
@@ -48,6 +48,13 @@ Every parent requirement and acceptance criterion must carry a unique, stable id
 | `NFR-CONC` | Atomic operations and concurrency safety |
 | `NFR-REL` | Reliability, graceful degradation, and external dependency fallback |
 | `NFR-AUD` | Audit completeness, immutability, and traceability |
+| `NFR-PERF` | Measurable response-time targets for validation and key screens |
+| `NFR-ACC` | Accessibility of the web UI (keyboard operation, labels) |
+
+## Versioning
+- Every `requirements.md`, `design.md`, and `tasks.md` starts with `Version: x.y` and a change log table (`Date | Change | Reason`).
+- Once a spec file is approved and submitted, change it only by adding a change log line and raising the version; never silently rewrite approved requirements or reuse their IDs.
+- Each submitted milestone is tagged in Git (`m-requirements`, `m-design`, `m-skill`, `m-beta`, `m-final`).
 
 ## EARS Notation & Acceptance Criteria Standards
 Write functional requirements and behavioral acceptance criteria using **EARS (Easy Approach to Requirements Syntax)** with `THE ShiftFlow System SHALL`, covering the five basic patterns and complex combinations:
@@ -75,8 +82,7 @@ Write functional requirements and behavioral acceptance criteria using **EARS (E
 #### Acceptance Criteria
 - **REQ-HANDOFF-01.1 (Complex):** WHILE a Weekly Schedule is in `PUBLISHED` or `LOCKED` state and a Handoff Offer for a future Shift Slot is in `OPEN` state, WHEN an eligible coworker holding the required Job Role submits a claim request, THE ShiftFlow System SHALL atomically transition the Handoff Offer to `CLAIMED` and record the claiming Employee's user ID.
 - **REQ-HANDOFF-01.2 (Unwanted / Concurrency):** IF two Employees submit claim requests for the same `OPEN` Handoff Offer concurrently, THEN THE ShiftFlow System SHALL commit only the first valid claim and reject the second request with HTTP `409`.
-- **REQ-HANDOFF-01.3 (Unwanted / Authorization):** IF the offering Employee attempts to claim their own Handoff Offer, THEN THE ShiftFlow System SHALL reject the request with HTTP `403`.
-- **REQ-HANDOFF-01.4 (Unwanted / Visibility Scope):** IF an Employee lacking the Shift Slot's required Job Role attempts to claim the Handoff Offer, THEN THE ShiftFlow System SHALL reject the request with HTTP `404`.
+- **REQ-HANDOFF-01.3 (Unwanted / Authorization):** IF the offering Employee or an Employee lacking the Shift Slot's required Job Role attempts to claim the Handoff Offer, THEN THE ShiftFlow System SHALL reject the request with HTTP `403`.
 ```
 
 ### Anti-Pattern (Avoid)
