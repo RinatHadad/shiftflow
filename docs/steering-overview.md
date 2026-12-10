@@ -34,4 +34,26 @@ In addition, `.kiro/steering/business-rules.md` embeds two inline Mermaid state 
 
 ## Planned Expansion
 - **File-Scoped Implementation Standards (`fileMatch`):** As implementation progresses, detailed conventions currently summarized in `structure.md` and `tech.md` may be split into dedicated `fileMatch` files (such as `api-standards.md`, `code-conventions.md`, or `testing-approach.md`) only if recurring AI drift justifies the extra modularity.
-- **Upcoming Kiro Artifacts:** Subsequent milestones will populate `.kiro/specs/` (EARS requirements, designs, tasks), `.kiro/skills/shift-rule-boundary-builder/`, `.kiro/hooks/`, `docs/decisions/` (ADRs & licensing), and `docs/ai-review-log.md`.
+- **Upcoming Kiro Artifacts:** Subsequent milestones will populate `.kiro/specs/` design and task files, `.kiro/skills/shift-rule-boundary-builder/`, `.kiro/hooks/` and `docs/decisions/` (ADRs & licensing). Requirements specs under `.kiro/specs/` and `docs/ai-review-log.md` were started in the Requirements milestone.
+
+## Steering Changes Since Submission (7 Dec 2026)
+The steering suite was submitted on 7 Dec 2026 as the initial version. The course guidelines allow changes to submitted material until 11 Jan 2027. Every change below came from reviewing AI output or from a team decision while writing requirements. The `Log #` column points to the matching row in `docs/ai-review-log.md`; Git history holds the exact diffs.
+
+| Date | File | Change | Reason | Log # |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 | `business-rules.md` | Policy Values are whole hours; cap snapshot at publication (`weekly_hour_cap_at_publish`); SYSTEM may cancel a Handoff Offer after an override reassignment; when holidays are retrieved; definition of stale holiday data (failed last attempt or older than 30 days). | Team decisions D1–D23 taken before running the requirements prompts; steering had to state them so specs would not contradict it. | 12 |
+| 2026-12-09 | `structure.md` | `403` also covers "outside visibility scope", `404` only a missing resource; "Rule violation details" format with a `violations` list; `409 OVERRIDE_MISMATCH`. | Fix a `403`/`404` contradiction with `spec-conventions.md` and give all specs one violation format. | 11, 12 |
+| 2026-12-09 | `security-policies.md` | Shift Manager audit scope excludes scheduling policy updates; names resolved at read time for Shift Managers and HR Admins only. | Team decisions D15–D16. | 12 |
+| 2026-12-09 | `spec-conventions.md` | `RULE` scope includes Job Roles and Qualifications; `NFR-PERF` and `NFR-ACC` added; Versioning section added; handoff example uses `403`. | Team decisions D7, D22; versioning required by the Requirements milestone. | 11, 12 |
+| 2026-12-09 | `mcp-integration.md` | Holiday provider timeout 5 seconds, no retries. | Team decision D21. | 12 |
+| 2026-12-09 | `docs/diagrams/domain-class.puml` | Added `JobRole.is_active` and `WeeklySchedule.weekly_hour_cap_at_publish`. | Keep the class diagram in sync with the decisions above. | 12 |
+| 2026-12-10 | `security-policies.md` | New matrix row "View own Job Roles (Qualifications)"; Shift Manager is read-only for the Job Role catalogue and Scheduling Policy. | Gaps raised as open questions by Kiro in the rule-engine spec. | 14 |
+| 2026-12-10 | `structure.md` | Violation hours rounded to 2 decimals; for `R4_WEEKLY_CAP`, `shift_slot_ids` lists all counted Shift Slots. | Same review. | 14 |
+| 2026-12-10 | `business-rules.md` | "Overlap vs. Rest" (an overlapping pair reports only `R2_NO_OVERLAP`); "Measuring Time" (elapsed UTC time). | Same review. | 14 |
+| 2026-12-11 | `business-rules.md` | A Shift Manager's direct assignment change in `PUBLISHED` also cancels an active Handoff Offer (SYSTEM); lock deadline uses the lock offset in force at evaluation; removed a duplicated heading. | weekly-schedule review: an active offer could point at an Employee no longer assigned. | 15 |
+| 2026-12-11 | `structure.md` | "Check order" for requests that fail several checks. | weekly-schedule review; applies to every spec. | 15 |
+| 2026-12-11 | `security-policies.md` | Matrix rows for viewing Availability Submissions and for Staffing Gaps and validation findings. | weekly-schedule spec referenced the matrix for access it did not list. | 15 |
+| 2026-12-11 | `security-policies.md` | Sliding lockout window (attempts while locked neither count nor extend the lock); fixed session expiry; account state and System Role read on every request. | auth-and-roles review: open questions on lockout and mid-session changes. | 16 |
+| 2026-12-11 | `structure.md` | "Common error codes" (`INVALID_CREDENTIALS`, `UNAUTHENTICATED`, `CSRF_FAILED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `VALIDATION_ERROR`). | auth-and-roles review: steering gave no `detail.code` values. | 16 |
+
+New steering changes add a row here in the same commit as the change.

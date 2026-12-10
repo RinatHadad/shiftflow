@@ -1,11 +1,12 @@
 # Kiro Prompts: Requirements Phase (Milestone 14 Dec 2026)
 
-Version: 2.0
+Version: 2.1
 
 | Date | Change | Reason |
 | --- | --- | --- |
 | 2026-12-08 | 1.0: first draft with open decisions | Prepare inputs for Kiro spec creation |
 | 2026-12-09 | 2.0: all open decisions settled by the team; steering updated so prompts and steering agree | Requirements must not contradict steering |
+| 2026-12-11 | 2.1: prompts 2-4 replaced with the exact text that was run (references to earlier specs, observable-behaviour rule, check order); review fix prompts added | Keep the prompts file identical to what Kiro received |
 
 This file holds the exact prompts used to create the requirement specs in Kiro. Keep it in the
 repository (`docs/prompts/requirements-prompts.md`) as reproducible evidence of key prompts.
@@ -133,6 +134,11 @@ that is not in steering or in this prompt; if something is missing, list it unde
 Questions" at the end instead of deciding it. Use the glossary terms from #product. Only write
 requirements.md.
 
+NEW: Rules about Job Roles (including deactivated Job Roles on Shift Slots) and the rule engine
+itself (R1-R4 evaluation, violation format) are defined in
+.kiro/specs/rule-engine/requirements.md (for example REQ-RULE-11.5). Reference those
+requirement IDs; do not restate them.
+
 Scope:
 - The Shift Manager creates one Weekly Schedule per week (week runs as defined in #business-rules).
   A second schedule for the same week is rejected with 409.
@@ -156,7 +162,7 @@ Scope:
   only their own assignments from PUBLISHED onward.
 - Publication stores the current weekly hour cap on the schedule (#business-rules, cap snapshot).
 
-Must cover failure cases: actions in the wrong lifecycle state (409), direct assignment changes
+Must cover: actions in the wrong lifecycle state (409), direct assignment changes
 while LOCKED without an override (409), any change to a COMPLETED schedule (409), Employee access to
 a DRAFT schedule (403), availability for a slot whose Job Role the Employee does not hold (403),
 midnight-crossing slot belonging to the start day, rule-violation response format (422 with
@@ -181,7 +187,8 @@ Take every domain rule, state, rule code, permission and status code from #busin
 #security-policies and #structure. Reference them instead of redefining them. Do not add any rule
 that is not in steering or in this prompt; if something is missing, list it under "Open
 Questions" at the end instead of deciding it. Use the glossary terms from #product. Only write
-requirements.md.
+requirements.md. Describe observable behaviour only; do not name internal modules, layers or
+libraries in acceptance criteria.
 
 Scope (all from #security-policies unless stated):
 - Login with seeded accounts, logout, current-user endpoint.
@@ -192,10 +199,11 @@ Scope (all from #security-policies unless stated):
 - Soft-deactivated users (is_active = false) cannot log in and get the same generic error.
 - RBAC: every endpoint except login and health requires authentication and a System Role check,
   per the visibility matrix in #security-policies. Never trust client-supplied user IDs or roles.
+  When a request fails several checks, follow "Check order" in #structure.
 - In-app privacy notice for Employees (#security-policies).
 
 Must cover: lockout boundary (4th failure not locked, 5th failure locks, login allowed again
-exactly 15 minutes later, evaluated with the injectable clock), locked account gets the same
+exactly 15 minutes later, measured against the current time), locked account gets the same
 generic 401 as wrong password, expired or missing session (401), missing or wrong CSRF token
 (403), wrong System Role (403), password and password hash never returned or logged.
 
@@ -218,29 +226,44 @@ Take every domain rule, state, rule code, permission and status code from #busin
 #security-policies and #structure. Reference them instead of redefining them. Do not add any rule
 that is not in steering or in this prompt; if something is missing, list it under "Open
 Questions" at the end instead of deciding it. Use the glossary terms from #product. Only write
-requirements.md.
+requirements.md. Describe observable behaviour only; do not name internal modules, layers,
+libraries or database mechanisms in acceptance criteria.
+
+Existing specs: rule validation (R1-R4, violation format) is in
+.kiro/specs/rule-engine/requirements.md (for example REQ-RULE-05.1, REQ-RULE-06), and the
+schedule lifecycle, visibility and the SYSTEM cancellation on a manager's assignment change are
+in .kiro/specs/weekly-schedule/requirements.md (for example REQ-SCHED-09.16). Authentication,
+CSRF, error codes and the check order are in .kiro/specs/auth-and-roles/requirements.md and
+#structure ("Common error codes", "Check order"). Reference those IDs; do not restate them.
 
 Scope: the Controlled Shift Handoffs section and state machine of #business-rules, including:
-- Offer eligibility, at most one active offer per Shift Slot, visibility only to coworkers holding
-  the slot's Job Role.
-- Atomic claim at database level: the first valid claim wins; a second claim gets 409.
+- Offer eligibility (only the assigned Employee, only a future Shift Slot of a PUBLISHED or LOCKED
+  schedule), at most one active offer per Shift Slot, visibility only to coworkers holding the
+  slot's Job Role.
+- Atomic claim: when several Employees claim the same OPEN offer, exactly one claim succeeds and
+  every other claim gets 409.
 - Shift Manager approval re-validates R1_ROLE_MATCH to R4_WEEKLY_CAP for the claimant at approval
   time; violations block approval (422 with violations list) unless an Emergency Override is used
-  (spec emergency-override). Approval transfers the assignment in the same transaction.
+  (spec emergency-override). On approval, the assignment moves to the claimant and the offer
+  becomes APPROVED together, or neither happens.
 - Rejection by the Shift Manager with an optional reason of at most 500 characters.
 - Cancellation by the offering Employee while OPEN or CLAIMED.
-- Automatic cancellation (actor SYSTEM) when a Shift Manager changes the slot's assignment through
-  an Emergency Override while the offer is OPEN or CLAIMED (#business-rules).
+- Automatic cancellation (actor SYSTEM) when a Shift Manager changes the slot's assignment,
+  directly while PUBLISHED or through an Emergency Override, while the offer is OPEN or CLAIMED
+  (#business-rules; reference REQ-SCHED-09.16 for the direct case).
 - Expiry at shift start, evaluated on read or mutation, actor SYSTEM; schedule locking alone does
   not expire offers.
 - There is no transition from CLAIMED back to OPEN: a claimant cannot withdraw a claim.
 - Employees see the status of their own offers and claims inside the app only.
+- Audit Log Entries for approvals, rejections, HANDOFF_CANCELLED and HANDOFF_EXPIRED as listed in
+  #business-rules (user IDs only, #security-policies).
 
 Must cover: two simultaneous claims (exactly one succeeds), approval after the claimant's
 schedule changed since the claim, offer on a past shift (409), offer on a shift not assigned to the
 requester (403), second active offer on the same slot (409), offering Employee claiming own offer
 (403), Employee without the slot's Job Role viewing or claiming the offer (403), Employee trying to
-approve (403), any action on a terminal state (409).
+approve (403), any action on a terminal state (409), boundary at shift start (offer still active
+one second before start, EXPIRED at start).
 
 Out of scope: two-way (1-for-1) swaps, claim withdrawal, notifications outside the app.
 ```
@@ -426,4 +449,110 @@ Cover:
   label.
 
 Out of scope: high availability, horizontal scaling, production deployment, penetration testing.
+```
+
+---
+
+## Review fix prompts
+
+After each spec was reviewed (see `docs/ai-review-log.md`), the team's decisions were sent to Kiro
+in the same session with these prompts.
+
+### weekly-schedule v1.1 (ai-review-log #15)
+
+```text
+Update .kiro/specs/weekly-schedule/requirements.md to Version 1.1. Add a change log row
+(2026-12-11 | Resolved open questions with team decisions; added Shift Manager availability view;
+removed implementation details | Team review of v1.0). Keep all existing requirement IDs; never
+renumber. Steering was updated: re-read #business-rules and #structure (handoff auto-cancel on
+manager reassignment, lock offset evaluation, error check order).
+
+Changes:
+1. NEW requirement REQ-SCHED-17 (Must): Shift Manager views Availability Submissions per Shift
+   Slot (each Employee's AVAILABLE / UNAVAILABLE / no mark) in OPEN_FOR_AVAILABILITY and later
+   states; HR Admin read-only; Employee 403.
+2. Remove implementation details, keep observable behaviour:
+   - REQ-SCHED-05.1: replace "the injectable clock in core/" with "the current time".
+   - REQ-SCHED-05.6: reword as "SHALL evaluate LOCKED and COMPLETED on read or mutation"
+     without restating the scheduler constraint from tech.md.
+   - REQ-SCHED-15.3: delete the "same transaction" wording; mark it as superseded by 10.6 and
+     15.5 (keep the ID, text: "Superseded by REQ-SCHED-10.6 and REQ-SCHED-15.5 in v1.1.").
+3. Priorities: REQ-SCHED-12 and REQ-SCHED-13 are Must.
+4. Glossary: define "Held Job Role" as a Job Role linked to the Employee by a Qualification
+   (term "Qualification" from rule-engine).
+5. Reword REQ-SCHED-03.6: a Shift Slot that starts on Saturday and ends after Saturday 23:59
+   belongs to the Weekly Schedule of its start day.
+6. Add a boundary row to the REQ-SCHED-03 table: a Shift Slot of 08:00 to 08:00 next day on a
+   daylight-saving change day is measured as elapsed UTC time (#business-rules); it is 23 or 25
+   hours, so 25 hours is rejected with 422.
+7. Add acceptance criteria for these team decisions:
+   - Creation: the Work Week is identified by its start date, which must be a Sunday; a date
+     that is not a Sunday, or a Work Week that has already started, is rejected with 422.
+   - A Shift Slot whose start time is outside its Weekly Schedule's Work Week is rejected with 422.
+   - Deleting a Shift Slot in DRAFT also deletes its Shift Assignment and Availability Submissions.
+   - Assigning an Employee to a Shift Slot that already has one replaces the assignment (same
+     validation). Two concurrent assignment changes to the same Shift Slot: one succeeds, the
+     other gets 409.
+   - While OPEN_FOR_AVAILABILITY, an Employee may change an Availability Mark; the last mark
+     counts, and the availability view shows the Employee's own current mark.
+   - HR Admin has read-only access to Staffing Gaps, Validation Findings and Availability
+     Submissions.
+   - Assigning a soft-deactivated Employee (is_active = false) is rejected with 409. Assignment
+     changes only apply to Shift Slots whose start time is in the future; otherwise 409.
+   - When a Shift Manager changes or removes the assignment of a Shift Slot in PUBLISHED that has
+     an OPEN or CLAIMED Handoff Offer, the offer becomes CANCELLED with actor SYSTEM
+     (#business-rules); reference the HANDOFF spec by name.
+   - The Lock Deadline uses the lock offset in force when the transition is evaluated
+     (#business-rules).
+   - Weekly Schedule creation succeeds even when public holiday retrieval fails (#business-rules
+     fallback); details belong to the HOL spec.
+   - Audit actions: SCHEDULE_PUBLISHED (details include weekly_hour_cap_at_publish),
+     SCHEDULE_LOCKED and SCHEDULE_COMPLETED (details: previous and new state).
+   - When a request fails several checks, the response follows the check order in #structure.
+8. Open Questions: remove 1-10, 12 and 13 (now decided). Keep 11 (emergency-override), 14 and 15
+   (design.md) and 16 (skill), marked "Deferred".
+
+Do not change anything else. Only write requirements.md.
+```
+
+### auth-and-roles v1.1 (ai-review-log #16)
+
+```text
+Update .kiro/specs/auth-and-roles/requirements.md to Version 1.1. Add a change log row
+(2026-12-11 | Resolved open questions with team decisions; removed untestable and internal
+criteria | Team review of v1.0). Keep all existing requirement IDs; never renumber. Steering was
+updated: re-read #security-policies (lockout window, account state per request, fixed expiry) and
+#structure ("Common error codes").
+
+Changes:
+1. REQ-AUTH-01.3: mark as superseded ("Superseded in v1.1: not testable; covered by REQ-AUTH-01.4
+   and REQ-AUTH-01.5.").
+2. REQ-AUTH-04.5: replace with: WHEN the configured Session Expiry is changed, THE ShiftFlow System
+   SHALL issue new session tokens with the new expiry.
+3. Add acceptance criteria for these team decisions (reference steering, do not restate it):
+   - Error codes from "Common error codes" in #structure: the Generic Login Error uses
+     INVALID_CREDENTIALS; missing, invalid or expired session uses UNAUTHENTICATED; CSRF failure
+     uses CSRF_FAILED; wrong System Role or visibility scope uses FORBIDDEN.
+   - Lockout: the 15-minute window is sliding; attempts while the account is locked neither count
+     as failures nor extend the lock (#security-policies). Add boundary rows: failures at 10:00,
+     10:05, 10:10, 10:14 and 10:16 do not lock (the 10:00 failure is outside the window);
+     a failed attempt at T + 5 minutes during a lock does not move the unlock time from T + 15.
+   - Failed attempts are tracked per existing account only; a Login Identifier that matches no
+     account is not tracked, and attempts against a Deactivated User do not count.
+   - The Login Identifier is compared case-insensitively after trimming leading and trailing
+     whitespace.
+   - Session Expiry is fixed from login with no renewal; a token is expired from its expiry time
+     onward (add a boundary row: request at expiry - 1 second accepted, at expiry 401).
+   - On every Authenticated Request, the current account state and System Role are used: a User
+     deactivated during a valid session gets 401 UNAUTHENTICATED on the next request; a System
+     Role change applies from the next request.
+   - The login request does not require a CSRF Token; logout does. Requests with GET are not
+     CSRF-checked and any X-CSRF-Token header on them is ignored.
+   - A cross-origin request from a non-listed origin receives no CORS allow headers.
+   - Login, failed login and lockout are not written to the Audit Log.
+   - The Privacy Notice is reachable from every screen for all System Roles; REQ-AUTH-13 stays Must.
+4. Open Questions: remove 1, 4-11, 13, 15 and 16 (now decided). Keep 2, 3 and 12 marked
+   "Deferred to design.md", and 14 reduced to "exact wording and layout, deferred to design.md".
+
+Do not change anything else. Only write requirements.md.
 ```

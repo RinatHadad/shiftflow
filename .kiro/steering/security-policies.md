@@ -12,10 +12,11 @@ ShiftFlow manages weekly schedules, shift handoffs, and audit records for a sing
 ## Authentication, Sessions & Transport Security
 - **Account Provisioning Scope:** No self-registration or self-service password reset. Accounts are provisioned via synthetic seed data (`backend/seeds/`). *(If HR Admin user management is later enabled, it is limited to account creation and soft deactivation—no self-service password reset.)*
 - **Password Hashing:** Hash all passwords with `argon2-cffi` (Argon2id defaults). Never store plaintext passwords, and never log or return passwords or password hashes.
-- **Session Transport:** Issue signed JWTs via `PyJWT` (environment-provided secret, **60-minute default expiry**, configurable via env—single source of truth) stored in cookies with `HttpOnly`, `SameSite=Lax`, and `Secure` (enabled over HTTPS; configurable via env for local HTTP development).
+- **Session Transport:** Issue signed JWTs via `PyJWT` (environment-provided secret, **60-minute default expiry**, configurable via env—single source of truth) stored in cookies with `HttpOnly`, `SameSite=Lax`, and `Secure` (enabled over HTTPS; configurable via env for local HTTP development). Session expiry is fixed from login (no sliding renewal); a token is expired from its expiry time onward.
+- **Account State per Request:** The session token identifies the User only. On every authenticated request the backend reads the User's current `is_active` flag and System Role: a deactivated User gets `401`, and a System Role change applies to the next request.
 - **CSRF Protection:** Generate a cryptographically random CSRF token on login and validate the `X-CSRF-Token` header server-side against the expected session-bound/cookie token on all state-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`).
 - **CORS:** Allow cross-origin requests strictly from the configured frontend origin(s) in environment settings; never use wildcard `*` with credentials.
-- **Brute-Force Lockout:** Lock an account for **15 minutes** after **5 failed login attempts within 15 minutes**, evaluated using the injectable clock from `core/`.
+- **Brute-Force Lockout:** Lock an account for **15 minutes** after **5 failed login attempts within 15 minutes**, evaluated using the injectable clock from `core/`. The 15-minute window is sliding (only failures in the last 15 minutes count). Login attempts made while the account is locked do not count as failures and do not extend the lock. A successful login resets the failure count.
 - **Generic Auth Errors:** Return generic failure messages (e.g., `"Invalid credentials"`) without revealing whether an account exists or is locked.
 
 ## Authorization (RBAC) & Visibility Matrix
