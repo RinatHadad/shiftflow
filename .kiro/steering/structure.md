@@ -98,7 +98,7 @@ All REST API endpoints normalize errors (via centralized FastAPI exception handl
   "violations": [{"rule_code": "R3_MIN_REST", "employee_id": "<uuid>", "shift_slot_ids": ["<uuid>", "<uuid>"],
                   "measured_hours": 7.5, "limit_hours": 8}]}}
 ```
-`measured_hours` and `limit_hours` are present for `R3_MIN_REST` and `R4_WEEKLY_CAP` only.
+`measured_hours` and `limit_hours` are present for `R3_MIN_REST` and `R4_WEEKLY_CAP` only. Values are rounded to 2 decimal places. For `R4_WEEKLY_CAP`, `shift_slot_ids` lists all of the Employee's Shift Slots counted in that Weekly Schedule.
 
 ## Naming Conventions
 

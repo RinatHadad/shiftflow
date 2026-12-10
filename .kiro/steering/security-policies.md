@@ -26,11 +26,12 @@ Every backend endpoint (except login and health check) must enforce authenticati
 | View `DRAFT` schedules | Forbidden | Allowed | Read-only |
 | Submit availability (`OPEN_FOR_AVAILABILITY`) | Own only | Forbidden | Forbidden |
 | View assigned shifts & weekly hours | **Own only** | All team members | All team members |
+| View own Job Roles (Qualifications) | **Own only** | All team members | All team members |
 | Create/publish schedules & manage assignments | Forbidden | Allowed | Forbidden |
 | Offer own future shift / cancel before approval | **Own assigned shift only** | Forbidden | Forbidden |
 | View & claim `OPEN` handoff offers | **Matching Job Role only** (never own offer) | View all (no claiming) | Read-only |
 | Approve / reject handoffs & Emergency Overrides | **Forbidden** (never self-approve) | Allowed | Forbidden |
-| Manage Job Roles & Scheduling Policy | Forbidden | Read-only team roles | Allowed |
+| Manage Job Roles & Scheduling Policy | Forbidden | Read-only (Job Role catalogue and Scheduling Policy) | Allowed |
 | View Audit Log & compliance summaries | Forbidden | Operational scope: all entries except scheduling policy updates | Full read-only |
 
 - **Object-Level Authorization:** Always scope queries to the authenticated user's `id`, `system_role`, and qualified `job_roles` on the backend. Never trust client-supplied user IDs or roles.

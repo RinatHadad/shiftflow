@@ -44,6 +44,9 @@ All scheduling rule checks live in `backend/app/domain/` and use these canonical
 | `R3_MIN_REST` | Minimum Rest Period | Default **8 hours** (HR Admin configurable, `0–24` hours) | The gap between the end of one assigned shift and the start of the next must be `>=` the configured threshold (evaluated across midnight and week boundaries). |
 | `R4_WEEKLY_CAP` | Weekly Hour Cap | Default **42 hours** (HR Admin configurable, `1–80` hours) | Total assigned shift hours for an Employee within a single Weekly Schedule (counted in the week each shift starts) must be `<=` the configured cap. |
 
+- **Overlap vs. Rest:** When two shifts overlap, only `R2_NO_OVERLAP` is reported for that pair; `R3_MIN_REST` is not evaluated for it.
+- **Measuring Time:** Durations and rest gaps are measured as elapsed time between UTC timestamps.
+
 - **Enforcement by Lifecycle Stage:**
   - In `DRAFT` and `OPEN_FOR_AVAILABILITY`, assignments with rule violations may be saved and are surfaced as **validation findings** (distinct from non-blocking availability warnings) that must be resolved prior to publication.
   - Schedule publication, post-publication assignments, and shift handoff approvals are **blocked** by any violation of `R1_ROLE_MATCH`–`R4_WEEKLY_CAP` unless explicitly approved as a documented **Emergency Override**.
