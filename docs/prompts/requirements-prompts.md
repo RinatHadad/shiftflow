@@ -29,6 +29,8 @@ it write requirements that contradict these decisions.
 5. Order (later specs reference earlier ones):
    1 rule-engine → 2 weekly-schedule → 3 auth-and-roles → 4 shift-handoffs → 5 emergency-override
    → 6 audit-log → 7 hours-summary → 8 public-holidays → 9 platform.
+   Run order actually used: 8 public-holidays before 7 hours-summary, so the summary can
+   reference the HOL requirement IDs for holiday shifts.
 
 ## Team decisions (2026-12-09)
 Decisions that steering did not settle. Items marked "steering updated" were also written into
@@ -427,28 +429,41 @@ Take every domain rule, state, rule code, permission and status code from #busin
 #security-policies, #structure and #mcp-integration. Reference them instead of redefining them. Do
 not add any rule that is not in steering or in this prompt; if something is missing, list it under
 "Open Questions" at the end instead of deciding it. Use the glossary terms from #product. Only
-write requirements.md.
+write requirements.md. Describe observable behaviour only; do not name internal modules, layers,
+libraries or database mechanisms in acceptance criteria (the MCP tools are an interface and may
+be named).
+
+Existing specs (reference their IDs; do not restate them):
+- .kiro/specs/weekly-schedule/requirements.md: schedule creation succeeds even when holiday
+  retrieval fails (REQ-SCHED-01.9); Staffing Gap definition and view (REQ-SCHED-13); visibility
+  of schedules (REQ-SCHED-14).
+- .kiro/specs/rule-engine/requirements.md: whole-schedule validation and the violation format
+  (REQ-RULE-05.2, REQ-RULE-06).
+- .kiro/specs/auth-and-roles/requirements.md and #structure: authentication, CSRF, "Common error
+  codes" and "Check order" for the backend API.
 
 Scope:
 A. Runtime holiday flow (backend as MCP client), per the Public Holiday section of #business-rules:
 - Retrieval through shift-holiday-ops-mcp only (never directly from the provider), when a Weekly
   Schedule is created (for the calendar year(s) the week covers, unless a fresh cache exists) and
   when the Shift Manager triggers a manual refresh.
-- Caching in PostgreSQL; each Shift Slot whose start date in the business timezone is a public
-  holiday is flagged.
-- Fallback to cached data with the non-blocking staleness indicator; "stale" exactly as defined in
+- Holiday dates are stored locally; each Shift Slot whose start date in the business timezone is
+  a public holiday is flagged as a holiday shift wherever the Shift Slot is shown.
+- Fallback to stored data with the non-blocking staleness indicator; "stale" exactly as defined in
   #business-rules (last attempt failed, or last success older than 30 days). Scheduling is never
   blocked.
 - Outbound requests carry only date ranges and country/region parameters.
 B. MCP server tools, per #mcp-integration (read-only, token-authenticated, input-validated,
    untrusted output, employee IDs only):
 - Public holiday lookup (used by the backend and by Kiro), provider timeout 5 seconds, no retries.
-- Staffing-gap check for a Weekly Schedule (used by Kiro).
-- Rule-violation check for a Weekly Schedule, reusing the domain rule engine (used by Kiro).
+- Staffing-gap check for a Weekly Schedule (used by Kiro), same result as REQ-SCHED-13.
+- Rule-violation check for a Weekly Schedule, same result as REQ-RULE-05.2 (used by Kiro).
 
-Must cover: provider timeout, provider returns malformed data (rejected, cache kept), request
-without a valid token, invalid year or date range, a week that spans two calendar years, no cache
-and provider down (warning, scheduling continues), diagnostic output containing no names or emails.
+Must cover: provider timeout, provider returns malformed data (rejected, stored data kept), request
+without a valid token, invalid year or date range, a week that spans two calendar years, no stored
+data and provider down (warning, scheduling continues), staleness boundary (last success exactly
+30 days ago versus 30 days and one second), diagnostic output containing no names or emails, an
+attempt to change data through an MCP tool (rejected, nothing changes).
 
 Out of scope: write operations through MCP, holiday-based pay rules, holidays for other countries.
 ```
@@ -670,6 +685,55 @@ Add acceptance criteria for these team decisions (reference steering, do not res
     the override gets 409 CONFLICT and nothing changes (as in REQ-SCHED-09.13 and REQ-HANDOFF-22).
 
 Open Questions: remove 1-13 (now decided). Keep 14 (design.md) and 15 (skill), marked "Deferred".
+
+Do not change anything else. Only write requirements.md.
+```
+
+### audit-log v1.1 (ai-review-log #19)
+
+```text
+Update .kiro/specs/audit-log/requirements.md to Version 1.1. Add a change log row
+(2026-12-11 | Resolved open questions with team decisions | Team review of v1.0). Keep all
+existing requirement IDs; never renumber. Steering was updated: re-read #structure ("Common error
+codes" now includes METHOD_NOT_ALLOWED).
+
+Add acceptance criteria for these team decisions (reference steering, do not restate it):
+1. The API offers no edit or delete operation on Audit Log Entries; a PUT, PATCH or DELETE request
+   to an entry gets HTTP 405 METHOD_NOT_ALLOWED and the entry is unchanged (REQ-AUDIT-05.3, 05.4).
+2. Entity Type values: WEEKLY_SCHEDULE, SHIFT_SLOT, HANDOFF_OFFER, SCHEDULING_POLICY (the last one
+   for SCHEDULING_POLICY_UPDATED). The Entity Type filter accepts only these values.
+3. Date Range: two calendar dates read in the business timezone (#business-rules), both
+   inclusive; start equal to end is valid and means one day.
+4. An Action Name or Entity Type filter that is not a known value gets 422 VALIDATION_ERROR.
+5. Pagination: pages are numbered from 1; the response carries the total number of entries the
+   User may see after filters (for a Shift Manager, hidden SCHEDULING_POLICY_UPDATED entries are
+   not counted); a page beyond the last page returns 200 with an empty list; a page number below
+   1 gets 422. Parameter names belong to design.md.
+6. Entries with the same timestamp_utc are ordered by entry ID, newest first, so the order is
+   stable between pages.
+7. User IDs inside details are also returned with their Display Name, for Shift Managers and HR
+   Admins only, resolved at read time; nothing is written back into the entry.
+8. The Audit View is a list only; there is no request for a single entry in this version.
+9. Reading the Audit View is not written to the Audit Log.
+10. Only the nine Action Names of REQ-AUDIT-02 are audited in this version.
+
+Open Questions: remove 1-10 (now decided). Keep 11 (design.md), marked "Deferred".
+
+Do not change anything else. Only write requirements.md.
+```
+
+### audit-log v1.1 follow-up (ai-review-log #19)
+
+```text
+Small follow-up to .kiro/specs/audit-log/requirements.md, still Version 1.1 (extend the existing
+1.1 change log row with "; edit/delete and single-entry responses settled"). Keep all IDs.
+
+1. REQ-AUDIT-05.5: every System Role, including Employee, gets HTTP 405 METHOD_NOT_ALLOWED for an
+   edit or delete attempt, because the operation does not exist for anyone; only the 401 and CSRF
+   403 of REQ-AUDIT-05.8 come before it.
+2. Add a criterion under REQ-AUDIT-07: a GET request for a single Audit Log Entry gets HTTP 405
+   METHOD_NOT_ALLOWED (after the 401 and CSRF checks), and no entry data is returned.
+3. Add both cases to the boundary table.
 
 Do not change anything else. Only write requirements.md.
 ```
