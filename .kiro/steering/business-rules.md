@@ -30,7 +30,7 @@ stateDiagram-v2
   - `PUBLISHED`: Validated schedule is visible to Employees; controlled one-way handoffs are allowed.
   - `LOCKED`: Regular schedule edits and direct assignment changes are disallowed. Controlled one-way shift handoffs remain allowed, subject to Shift Manager approval and scheduling-rule validation. Other urgent assignment changes require an Emergency Override.
   - `COMPLETED`: Reached only after the work week has ended (`Saturday 23:59` in the business timezone) **and** all Shift Slots belonging to that Weekly Schedule have ended, including shifts crossing into the following week. The schedule is then read-only and retained for hours/audit summaries.
-- **Time-Based Transitions:** Lock deadline defaults to **24 hours before the work week starts** (HR Admin configurable, allowed range `0–168` hours). Both `LOCKED` and `COMPLETED` are evaluated on read or mutation with no background scheduler (per `tech.md`).
+- **Time-Based Transitions:** Lock deadline defaults to **24 hours before the work week starts** (HR Admin configurable, allowed range `0–168` hours). Both `LOCKED` and `COMPLETED` are evaluated on read or mutation with no background scheduler (per `tech.md`). The lock deadline is computed from the lock offset in force when the transition is evaluated; it is not stored at publication.
 - **Staffing Gaps:** A Shift Slot in a `PUBLISHED` or `LOCKED` Weekly Schedule with no assigned Employee is a **Staffing Gap**. Unfilled slots do not block publication; they are surfaced as Staffing Gaps.
 - **Availability Warning:** Assigning an Employee who marked a Shift Slot `UNAVAILABLE` surfaces a non-blocking warning to the Shift Manager.
 
@@ -61,13 +61,12 @@ All scheduling rule checks live in `backend/app/domain/` and use these canonical
 - Every Emergency Override creates an immutable Audit Log Entry capturing the actor, UTC timestamp, target Shift Slot / Employee, overridden rule code(s) (if applicable), and justification.
 
 ## Controlled Shift Handoffs (One-Way)
-## Controlled Shift Handoffs (One-Way)
 ```mermaid
 stateDiagram-v2
     [*] --> OPEN : Assigned employee offers future shift
     OPEN --> CLAIMED : Eligible coworker claims (atomic)
-    OPEN --> CANCELLED : Offering employee cancels, or SYSTEM after an override reassignment
-    CLAIMED --> CANCELLED : Offering employee cancels, or SYSTEM after an override reassignment
+    OPEN --> CANCELLED : Offering employee cancels, or SYSTEM after a manager assignment change
+    CLAIMED --> CANCELLED : Offering employee cancels, or SYSTEM after a manager assignment change
     CLAIMED --> APPROVED : Shift Manager approves (R1-R4 pass, or explicit Emergency Override)
     CLAIMED --> REJECTED : Shift Manager rejects
     OPEN --> EXPIRED : Shift start time passes (evaluated on read/mutation, SYSTEM)
@@ -84,7 +83,7 @@ stateDiagram-v2
   - At most **one active** Handoff Offer (`OPEN` or `CLAIMED`) may exist per Shift Slot at any time.
   - Open Handoff Offers are visible and claimable only by coworkers holding the Shift Slot's required Job Role (never by the offering Employee).
 - **States:** `OPEN` → `CLAIMED` → `APPROVED` or `REJECTED`, plus terminal states:
-  - `CANCELLED`: Cancelled by the offering Employee while `OPEN` or `CLAIMED` (prior to Shift Manager approval), or cancelled automatically (`actor: SYSTEM`) when a Shift Manager changes that Shift Slot's assignment through an Emergency Override while the offer is still `OPEN` or `CLAIMED`.
+  - `CANCELLED`: Cancelled by the offering Employee while `OPEN` or `CLAIMED` (prior to Shift Manager approval), or cancelled automatically (`actor: SYSTEM`) when a Shift Manager changes that Shift Slot's assignment (directly while the schedule is `PUBLISHED`, or through an Emergency Override) while the offer is still `OPEN` or `CLAIMED`.
   - `EXPIRED`: Evaluated on read/mutation (no background scheduler) when the shift start time passes. Expiration applies to both `OPEN` and `CLAIMED` offers and is logged under `actor: SYSTEM`. Schedule locking alone does not expire handoff offers.
 - **Concurrency & Approval:** Claiming an `OPEN` offer must be atomic at the database level so only the first valid claim succeeds. Assignment transfers **only** upon Shift Manager approval after validating `R1_ROLE_MATCH`–`R4_WEEKLY_CAP` for the claiming Employee. Employees may never approve their own handoffs.
 

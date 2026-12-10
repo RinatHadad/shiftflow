@@ -92,6 +92,8 @@ All REST API endpoints normalize errors (via centralized FastAPI exception handl
 - `409 Conflict`: Resource state or concurrency conflict (e.g., editing a `LOCKED`/`COMPLETED` schedule, claiming an already-claimed handoff offer, or duplicate unique key).
 - `422 Unprocessable Entity`: Request schema validation failure or scheduling rule violation (`R1_ROLE_MATCH`–`R4_WEEKLY_CAP`) without an approved Emergency Override.
 
+**Check order:** When a request fails more than one check, the first failing check in this order sets the response: `401` → `403` (System Role or CSRF) → `404` → `403` (visibility scope) → `409` → `422`.
+
 **Rule violation details:** When a request is blocked by scheduling rules (`422`, code `RULE_VIOLATION`), or an Emergency Override no longer matches the current violations (`409`, code `OVERRIDE_MISMATCH`), `detail` also carries a `violations` list so the UI can show each problem:
 ```json
 {"detail": {"code": "RULE_VIOLATION", "message": "Publishing breaks 1 scheduling rule.",
