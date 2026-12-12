@@ -394,22 +394,39 @@ Take every domain rule, state, rule code, permission and status code from #busin
 #security-policies and #structure. Reference them instead of redefining them. Do not add any rule
 that is not in steering or in this prompt; if something is missing, list it under "Open
 Questions" at the end instead of deciding it. Use the glossary terms from #product. Only write
-requirements.md.
+requirements.md. Describe observable behaviour only; do not name internal modules, layers,
+libraries or database mechanisms in acceptance criteria.
+
+Existing specs (reference their IDs; do not restate them):
+- .kiro/specs/weekly-schedule/requirements.md: the Work Week is identified by its Sunday start
+  date (REQ-SCHED-01.6); the cap snapshot weekly_hour_cap_at_publish (REQ-SCHED-11); visibility
+  of schedules and assignments (REQ-SCHED-14).
+- .kiro/specs/rule-engine/requirements.md: how hours count toward R4_WEEKLY_CAP (week of the
+  shift start, elapsed UTC time, 2-decimal rounding) and REQ-RULE-06.
+- .kiro/specs/public-holidays/requirements.md: Holiday Shift flagging (REQ-HOL-04).
+- .kiro/specs/emergency-override/requirements.md: accepted Emergency Overrides (REQ-OVER-08,
+  REQ-OVER-09).
+- .kiro/specs/auth-and-roles/requirements.md and #structure: authentication, "Common error codes"
+  and "Check order".
 
 Scope:
-- For a selected week, per Employee: total assigned hours (counted in the week each shift starts,
-  as in R4_WEEKLY_CAP), the weekly hour cap stored on the schedule at publication
-  (#business-rules, cap snapshot), hours remaining or exceeded, the number of holiday shifts, and
-  whether any of the hours were approved through an Emergency Override.
-- Only schedules in PUBLISHED, LOCKED or COMPLETED count; DRAFT and OPEN_FOR_AVAILABILITY do not.
-- Visibility per #security-policies: an Employee sees only their own summary; Shift Manager and HR
-  Admin see all Employees.
-- Read-only, calculated from current assignments.
+- For a selected Work Week, per Employee: total assigned hours (counted as for R4_WEEKLY_CAP), the
+  weekly hour cap stored on the schedule at publication (REQ-SCHED-11), hours remaining or
+  exceeded, the number of Holiday Shifts (REQ-HOL-04), and whether any of that Employee's Shift
+  Assignments in the week was saved through an accepted Emergency Override (REQ-OVER-08).
+- Only a Weekly Schedule in PUBLISHED, LOCKED or COMPLETED counts; DRAFT and OPEN_FOR_AVAILABILITY
+  do not.
+- Visibility per #security-policies: an Employee sees only their own row (matrix row "View
+  assigned shifts & weekly hours: Own only"); the summary of all Employees is the "compliance
+  summary" of the matrix, for Shift Manager and HR Admin only.
+- Read-only, calculated from the Shift Assignments stored at the time of the request.
 
 Must cover: midnight-crossing shift that ends in the next week (counted in its start week), a week
-with no assignments (zero hours, not an error), hours exactly at the stored cap, cap changed after
-publication (summary still uses the stored cap), Employee requesting another Employee's summary
-(403), a week whose schedule is still DRAFT (no hours counted).
+with no Weekly Schedule or no assignments (zero hours, not an error), hours exactly at the stored
+cap, cap changed after publication (summary still uses the stored cap), Employee requesting another
+Employee's row or the full summary (403), a week whose schedule is still DRAFT (no hours counted),
+a start date that is not a Sunday (422), a handoff approved after publication (hours move to the
+claimant).
 
 Out of scope: payroll, overtime pay calculation, exporting reports, multi-week trends.
 ```
@@ -734,6 +751,44 @@ Small follow-up to .kiro/specs/audit-log/requirements.md, still Version 1.1 (ext
 2. Add a criterion under REQ-AUDIT-07: a GET request for a single Audit Log Entry gets HTTP 405
    METHOD_NOT_ALLOWED (after the 401 and CSRF checks), and no entry data is returned.
 3. Add both cases to the boundary table.
+
+Do not change anything else. Only write requirements.md.
+```
+
+### public-holidays v1.1 (ai-review-log #20)
+
+```text
+Update .kiro/specs/public-holidays/requirements.md to Version 1.1. Add a change log row
+(2026-12-11 | Resolved open questions with team decisions | Team review of v1.0). Keep all
+existing requirement IDs; never renumber. Steering was updated: re-read #mcp-integration ("Runtime
+Rules") and #security-policies (matrix row for holiday refresh and staleness warnings).
+
+Changes:
+1. Priorities: REQ-HOL-12 and REQ-HOL-13 are Must.
+2. Add acceptance criteria for these team decisions (reference steering, do not restate it):
+   - Fresh Holiday Data means at least one successful retrieval and not Stale; a year never
+     retrieved is not fresh. A result rejected by validation is a Failed Retrieval Attempt.
+     Remove the "See Open Question" notes from the glossary.
+   - Valid calendar years are 2000 to 2100. A date range is at most 366 days; start equal to end
+     is valid; start after end is invalid. Israel only, no region parameter.
+   - The Holiday Lookup Tool returns each holiday's date and English name.
+   - MCP errors as in #mcp-integration: a missing or wrong MCP Token gets HTTP 401 before any tool
+     runs; tool errors use VALIDATION_ERROR, NOT_FOUND or PROVIDER_ERROR.
+   - A provider response that has not arrived before 5 seconds counts as a timeout. The backend's
+     call to the MCP Server times out after 8 seconds and counts as a Failed Retrieval Attempt.
+   - A Manual Refresh whose Retrieval Attempt fails returns 200 with a failed outcome (the
+     request itself is valid; scheduling is never blocked).
+   - Only a Shift Manager may trigger a Manual Refresh. Shift Managers and HR Admins see the
+     Staleness Indicator and the No-Data Warning; Employees see only the Holiday Shift flag.
+   - A Manual Refresh is not written to the Audit Log.
+   - A successful retrieval replaces all stored Holiday Dates of that calendar year.
+   - The Staffing Gap Check Tool and the Rule Violation Check Tool use the Lifecycle State that is
+     due at the time of the call, without saving it (REQ-HOL-09.6); the Rule Violation Check Tool
+     accepts a Weekly Schedule in any Lifecycle State.
+   - Two Retrieval Attempts for the same calendar year may run at the same time; the one that
+     finishes last decides the stored data, and neither returns an error to the user.
+3. Open Questions: remove 1-13 (now decided). Keep 14 (design.md) and 15 (skill), marked
+   "Deferred".
 
 Do not change anything else. Only write requirements.md.
 ```

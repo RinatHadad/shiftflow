@@ -59,5 +59,7 @@ The steering suite was submitted on 7 Dec 2026 as the initial version. The cours
 | 2026-12-11 | `security-policies.md` | Open Handoff Offers hide the offering Employee's identity; after a claim the two parties see each other's display name. | shift-handoffs review: name exposure between Employees was undefined. | 17 |
 | 2026-12-11 | `structure.md` | Added `INTERNAL_ERROR` (`500`) to "Common error codes". | emergency-override review: no code for a failed save of a change and its Audit Log Entry. | 18 |
 | 2026-12-11 | `structure.md` | Added `METHOD_NOT_ALLOWED` (`405`) to "Common error codes". | audit-log review: no status for an edit or delete attempt on an append-only entry. | 19 |
+| 2026-12-11 | `mcp-integration.md` | New "Runtime Rules": timeout boundary, 8-second backend call limit, Israel-only scope, MCP error results, diagnostics evaluate the due lifecycle state without saving it. | public-holidays review: MCP contract details were undefined. | 20 |
+| 2026-12-11 | `security-policies.md` | Matrix row for refreshing public holidays and seeing staleness warnings. | public-holidays review: no row for holiday data. | 20 |
 
 New steering changes add a row here in the same commit as the change.

@@ -28,6 +28,7 @@ Every backend endpoint (except login and health check) must enforce authenticati
 | Submit availability (`OPEN_FOR_AVAILABILITY`) | Own only | Forbidden | Forbidden |
 | View Availability Submissions | Own marks only | All team members | Read-only (all team members) |
 | View Staffing Gaps & validation findings | Forbidden | Allowed | Read-only |
+| Refresh public holidays & see holiday staleness warnings | Forbidden (sees holiday flags only) | Allowed | Read-only (sees warnings, no refresh) |
 | View assigned shifts & weekly hours | **Own only** | All team members | All team members |
 | View own Job Roles (Qualifications) | **Own only** | All team members | All team members |
 | Create/publish schedules & manage assignments | Forbidden | Allowed | Forbidden |

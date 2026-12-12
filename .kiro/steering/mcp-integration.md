@@ -26,6 +26,12 @@ ShiftFlow uses a custom MCP server (`shift-holiday-ops-mcp`) to support two dist
   - Schedule diagnostic tools must return **employee IDs only**, never employee names, email addresses, or other personal contact details.
   - Never commit tokens or secrets to Git; document required variables in `.env.example` and add a sanitized `.kiro/settings/mcp.json.example` template during MCP setup (keeping `.kiro/settings/mcp.json` gitignored).
 
+## Runtime Rules
+- **Provider Timeout:** Each call to the external holiday provider times out after **5 seconds**, with no retries inside a single tool call; the caller then uses the cached fallback. A response that has not arrived before the 5 seconds end counts as a timeout.
+- **Backend Call Timeout:** The backend's call to `shift-holiday-ops-mcp` times out after **8 seconds** (provider limit plus margin) and then counts as a failed retrieval attempt.
+- **Holiday Scope:** Israel only (Hebcal `i=on`), no region parameter. The lookup tool returns each holiday's date and English name.
+- **Error Results:** A missing or wrong token is rejected with HTTP `401` before any tool runs. Tool errors return an error result with the code `VALIDATION_ERROR`, `NOT_FOUND` or `PROVIDER_ERROR`, and no internal details.
+- **Lifecycle State in Diagnostics:** Diagnostic tools evaluate the lifecycle state that is due at the current time (for example `LOCKED` once the lock deadline has passed) without saving it, because the server is read-only.
+
 ## Planned Expansion
-- **Provider Timeout:** Each call to the external holiday provider times out after **5 seconds**, with no retries inside a single tool call; the caller then uses the cached fallback.
 - Detailed tool input/output schemas, port/URL bindings, and verified Kiro MCP client setup instructions will be added during the Design and MCP implementation milestones.
