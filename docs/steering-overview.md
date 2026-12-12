@@ -64,5 +64,6 @@ The steering suite was submitted on 7 Dec 2026 as the initial version. The cours
 | 2026-12-12 | `structure.md` | Added `docs/verification/` for Verification Records per milestone tag. | platform review: NFR manual checks need a fixed place for written results. | 23 |
 | 2026-12-12 | `security-policies.md` | "Audit Log Database Protection": no `UPDATE`/`DELETE` privilege on the Audit Log table for the application user. | platform review: immutability was enforced by application workflows only. | 23 |
 | 2026-12-12 | `structure.md` | Added `docs/requirements-overview.md` and `docs/prompts/` to the repository layout. | Keep the layout consistent with the repository at the Requirements milestone. | — |
+| 2026-12-12 | `tech.md`, `mcp-integration.md`, `business-rules.md` | The backend, not the MCP server, stores retrieved holiday dates. | Design kickoff: steering said the MCP server caches holidays, but its database user is read-only and REQ-HOL-03.2 has the backend store them. | 24 |
 
 New steering changes add a row here in the same commit as the change.

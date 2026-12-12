@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "shift-holiday-ops-mcp": {
+      "url": "http://localhost:8001/mcp",
+      "headers": {
+        "Authorization": "Bearer replace_with_local_mcp_token"
+      },
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}

@@ -88,7 +88,7 @@ stateDiagram-v2
 - **Concurrency & Approval:** Claiming an `OPEN` offer must be atomic at the database level so only the first valid claim succeeds. Assignment transfers **only** upon Shift Manager approval after validating `R1_ROLE_MATCH`–`R4_WEEKLY_CAP` for the claiming Employee. Employees may never approve their own handoffs.
 
 ## Public Holiday Tagging & Fallback
-- Public holiday dates are retrieved via `shift-holiday-ops-mcp` and cached locally in PostgreSQL to flag holiday Shift Slots during planning and reporting.
+- Public holiday dates are retrieved via `shift-holiday-ops-mcp` and cached locally in PostgreSQL by the backend to flag holiday Shift Slots during planning and reporting.
 - **When Retrieved:** When a Weekly Schedule is created, holidays for the calendar year(s) that the week covers are retrieved unless a fresh cached copy exists; a Shift Manager may also trigger a manual refresh.
 - **Fallback & Staleness:** When the external holiday provider is unavailable, ShiftFlow falls back to cached local holiday data and displays a non-blocking staleness indicator rather than blocking scheduling workflows. Cached holiday data for a year is **stale** when the last retrieval attempt for that year failed or the last successful retrieval is more than 30 days old.
 

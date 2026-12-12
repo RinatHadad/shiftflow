@@ -1,0 +1,94 @@
+@startuml component
+
+left to right direction
+skinparam shadowing false
+
+' Visual styling matching deployment.puml
+skinparam node {
+  BackgroundColor #F5F8FC
+  BorderColor #2F5597
+}
+
+skinparam package {
+  BackgroundColor #F5F8FC
+  BorderColor #2F5597
+}
+
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #2F5597
+  ArrowColor #2F5597
+}
+
+skinparam database {
+  BackgroundColor #F5F8FC
+  BorderColor #2F5597
+}
+
+node "Web Browser" <<execution environment>> as browser {
+  component "ShiftFlow SPA\n(React, TypeScript,\nTanStack Query, typed API client)" as spa
+}
+
+node "Kiro IDE" <<execution environment>> as kiro {
+  component "MCP client\n(.kiro/settings/mcp.json)" as kiro_client
+}
+
+package "backend container (Uvicorn + FastAPI)" as backend {
+  component "api/\nShiftFlowRouter, route guards\n(authn, CSRF, System Role)" as api
+  component "services/\nuse cases, UnitOfWork,\nlazy transitions, audit writes" as services
+  component "domain/\npure rules R1-R4, lifecycle,\nhandoff, override, holiday, hours" as domain
+  component "repositories/\nSQLAlchemy queries, row locks" as repositories
+  component "models/\nORM tables" as models
+  component "schemas/\nPydantic DTOs" as schemas
+  component "integrations/\nMCP client (anti-corruption layer)" as integrations
+  component "core/\nsettings, clock, security,\nerrors, logging, UnitOfWork" as core
+}
+
+package "mcp container (shift-holiday-ops-mcp)" as mcp {
+  component "mcp_server/\nFastMCP tools, Bearer token middleware" as mcp_server
+}
+
+database "db container: PostgreSQL 16" as db {
+  component "shiftflow_db\n(application tables, audit_log_entries,\nholiday cache)" as pg_main
+  component "shiftflow_test\n(integration tests)" as pg_test
+}
+
+node "External Holiday Provider" <<external system>> as hebcal_node {
+  component "Hebcal REST API\n(i=on, CC BY 4.0)" as hebcal
+}
+
+' Browser and developer tooling
+spa --> api : HTTPS REST /api/v1\n(HttpOnly JWT cookie,\nX-CSRF-Token)
+kiro_client --> mcp_server : MCP Streamable HTTP\n(Authorization: Bearer)
+
+' Backend layers (import direction, structure.md)
+api --> services
+api --> schemas
+api --> core
+services --> domain
+services --> repositories
+services --> integrations
+services --> models
+services --> schemas
+services --> core
+repositories --> models
+repositories --> core
+integrations --> schemas
+integrations --> core
+
+' MCP server reuses the same domain engine and read-only repositories
+mcp_server --> domain : same rule engine
+mcp_server --> repositories : read-only use
+mcp_server --> schemas
+mcp_server --> core
+
+' Cross-container calls
+integrations --> mcp_server : MCP Streamable HTTP\n(Bearer token, 8 s limit)
+mcp_server --> hebcal : HTTPS GET\n(date range only, 5 s limit)
+
+' Database access
+repositories --> pg_main : app user\n(read/write; audit INSERT+SELECT only)
+mcp_server ..> pg_main : read-only user\n(SELECT on scheduling tables)
+repositories ..> pg_test : tests only
+
+@enduml

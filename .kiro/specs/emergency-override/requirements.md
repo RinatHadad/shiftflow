@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-12 | REQ-OVER-12.6 no longer lists an invalid Rule Code as a `422` failure that loses to `409`; new REQ-OVER-12.8 checks the Named Rule Code Set before the set comparison; two check-order cases added. | Platform design review (Q-03): an unknown Rule Code always makes the sets differ, so under the old 12.6 the `422` of REQ-OVER-06.10 and boundary rows "Unknown value" could never be returned. |
 | 2026-12-11 | Resolved open questions with team decisions | Team review of v1.0 |
 | 2026-12-11 | Initial version of the Emergency Override requirements. | First requirements draft for the `OVER` domain. |
 
@@ -247,8 +248,9 @@ Items that steering and the request do not decide are listed under "Open Questio
 - **REQ-OVER-12.3 (Unwanted):** IF an Override Request has a missing or invalid `X-CSRF-Token` header, THEN THE ShiftFlow System SHALL respond with HTTP `403` and the error code `CSRF_FAILED`, keep the Lifecycle State, the Shift Assignments and the Handoff Offers unchanged and create no Audit Log Entry.
 - **REQ-OVER-12.4 (Unwanted):** IF an Override Request fails more than one check, THEN THE ShiftFlow System SHALL respond according to the first failing check in the Check Order.
 - **REQ-OVER-12.5 (Unwanted):** IF the Shift Slot, Weekly Schedule or Handoff Offer of an Override Request does not exist, THEN THE ShiftFlow System SHALL respond with HTTP `404` and the error code `NOT_FOUND`, keep the data unchanged and create no Audit Log Entry.
-- **REQ-OVER-12.6 (Unwanted):** IF an Override Request from a Shift Manager fails a `409` check of this specification (Past Shift Slot, `COMPLETED` Weekly Schedule, a Weekly Schedule in the `DRAFT` or `OPEN_FOR_AVAILABILITY` state, or `OVERRIDE_MISMATCH`) and also has a `422` failure (an invalid Justification, a missing or non-affirmative Confirmation, or an invalid Rule Code in the Named Rule Code Set), THEN THE ShiftFlow System SHALL respond with HTTP `409`, because `409` precedes `422` in the Check Order.
+- **REQ-OVER-12.6 (Unwanted):** IF an Override Request from a Shift Manager fails a `409` check of this specification (Past Shift Slot, `COMPLETED` Weekly Schedule, a Weekly Schedule in the `DRAFT` or `OPEN_FOR_AVAILABILITY` state, or `OVERRIDE_MISMATCH`) and also has a `422` failure (an invalid Justification, or a missing or non-affirmative Confirmation), THEN THE ShiftFlow System SHALL respond with HTTP `409`, because `409` precedes `422` in the Check Order.
 - **REQ-OVER-12.7 (Unwanted):** IF an Override Request from a Shift Manager fails both the Past Shift Slot check or the `COMPLETED` check of REQ-OVER-03 and the `OVERRIDE_MISMATCH` check, THEN THE ShiftFlow System SHALL respond with HTTP `409` and the error code `CONFLICT`.
+- **REQ-OVER-12.8 (Ubiquitous):** THE ShiftFlow System SHALL check that every value of the Named Rule Code Set is a known Rule Code (REQ-OVER-06.10) before it compares the Named Rule Code Set with the Current Violation Code Set (REQ-OVER-06.5), so that a request with an unknown Rule Code receives HTTP `422` and the error code `VALIDATION_ERROR` instead of `OVERRIDE_MISMATCH`; the checks of REQ-OVER-12.6 that end in `409` `CONFLICT` (Past Shift Slot, `COMPLETED`, `DRAFT` or `OPEN_FOR_AVAILABILITY` Weekly Schedule) still take precedence over this `422`.
 
 **Check-order cases (each Override Request fails the listed checks only):**
 
@@ -264,6 +266,8 @@ Items that steering and the request do not decide are listed under "Open Questio
 | Check order | Mismatch with 501-character Justification | Shift Manager, Future Shift Slot, Named `{R3_MIN_REST}`, current `{R4_WEEKLY_CAP}`, Justification of 501 characters | HTTP `409` `OVERRIDE_MISMATCH` |
 | Check order | `DRAFT` assignment with missing Confirmation | Shift Manager, Weekly Schedule in `DRAFT`, no Confirmation | HTTP `409` `CONFLICT` |
 | Check order | Unknown Shift Slot with empty Justification | Shift Manager, Shift Slot does not exist, Justification `""` | HTTP `404` |
+| Check order | Unknown Rule Code next to a mismatch | Shift Manager, Future Shift Slot, Named `{R9_UNKNOWN}`, current `{R4_WEEKLY_CAP}` | HTTP `422` `VALIDATION_ERROR` |
+| Check order | Past shift with unknown Rule Code | Shift Manager, Past Shift Slot, Named `{R9_UNKNOWN}` | HTTP `409` `CONFLICT` |
 
 ### REQ-OVER-13: Recognition and Completeness of an Override Request
 **Priority:** Must

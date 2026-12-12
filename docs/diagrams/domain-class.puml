@@ -38,12 +38,24 @@ enum HandoffStatus {
   EXPIRED
 }
 
+enum CancellationSource {
+  EMPLOYEE
+  SYSTEM
+}
+
 class User {
   +id : UUID
   +full_name : String
   +email : String
   +system_role : SystemRole
   +is_active : Boolean
+  +password_hash : String
+  +locked_until : DateTime [0..1]
+}
+
+class FailedLogin {
+  +id : UUID
+  +attempted_at : DateTime
 }
 
 class JobRole {
@@ -64,6 +76,7 @@ class ShiftSlot {
   +id : UUID
   +start_time : DateTime
   +end_time : DateTime
+  +assigned_via_override : Boolean
 }
 
 class AvailabilitySubmission {
@@ -78,6 +91,7 @@ class HandoffOffer {
   +created_at : DateTime
   +resolved_at : DateTime
   +rejection_reason : String [0..1]
+  +cancellation_source : CancellationSource [0..1]
 }
 
 class SchedulingPolicy {
@@ -95,8 +109,16 @@ class PublicHoliday {
   +fetched_at : DateTime
 }
 
+class HolidayRetrieval {
+  +calendar_year : Integer
+  +last_attempt_at : DateTime
+  +last_attempt_succeeded : Boolean
+  +last_success_at : DateTime [0..1]
+}
+
 class AuditLogEntry {
   +id : UUID
+  +seq : Long
   +timestamp_utc : DateTime
   +actor_type : String
   +action : String
@@ -109,6 +131,12 @@ note right of WeeklySchedule
   The lock deadline is not stored: it is computed
   from SchedulingPolicy.lock_offset_hours
   in force at evaluation time.
+end note
+
+note bottom of HolidayRetrieval
+  One row per calendar year: status of the latest
+  retrieval through shift-holiday-ops-mcp
+  (staleness and no-data warnings).
 end note
 
 ' Domain relationships & multiplicities
@@ -129,5 +157,9 @@ ShiftSlot "0..*" ..> "0..1" PublicHoliday : matches start date >
 SchedulingPolicy "1" ..> "0..*" WeeklySchedule : governs >
 SchedulingPolicy "0..*" --> "0..1" User : updated by (HR Admin) >
 AuditLogEntry "0..*" --> "0..1" User : actor\n(null if SYSTEM) >
+
+User "1" *-- "0..*" FailedLogin : failed attempts\n(last 15 min) >
+WeeklySchedule "0..*" -- "0..*" User : publication override\nnamed Employee >
+HolidayRetrieval "1" ..> "0..*" PublicHoliday : status of year >
 
 @enduml

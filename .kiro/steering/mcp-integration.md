@@ -14,7 +14,7 @@ ShiftFlow uses a custom MCP server (`shift-holiday-ops-mcp`) to support two dist
 - **Dev/Test Consumer (Kiro IDE):** Connects to the same MCP server during development and verification to inspect schedules without modifying database state.
 
 ## Core Capabilities & Fallback Behavior
-- **Public Holiday Retrieval & Caching:** Fetches public holiday dates from the Hebcal REST API (`i=on`, to be attributed under **CC BY 4.0** in `THIRD_PARTY_NOTICES.md` upon integration) using explicit HTTP timeouts and caches results in PostgreSQL. If the external provider is unavailable, ShiftFlow falls back to cached local holiday data and surfaces a non-blocking staleness indicator.
+- **Public Holiday Retrieval & Caching:** Fetches public holiday dates from the Hebcal REST API (`i=on`, to be attributed under **CC BY 4.0** in `THIRD_PARTY_NOTICES.md` upon integration) using explicit HTTP timeouts and returns them to the caller. The backend (not the MCP server) validates and stores the result in PostgreSQL, because the MCP server's database user is read-only. If the external provider is unavailable, ShiftFlow falls back to cached local holiday data and surfaces a non-blocking staleness indicator.
 - **Read-Only Schedule Diagnostics:** Exposes read-only inspection tools (such as staffing-gap detection and rule-violation checks) that reuse the pure validation engine in `backend/app/domain/`—never duplicate scheduling rules inside `mcp_server/`.
 
 ## Security, Trust Boundaries & Data Hygiene

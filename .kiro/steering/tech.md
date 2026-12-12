@@ -19,7 +19,7 @@ ShiftFlow is a single-location weekly shift scheduling and handoff web applicati
 - **Synchronous Backend Only:** Use synchronous SQLAlchemy sessions and FastAPI endpoints consistently. Do not mix `async` DB sessions with sync ORM calls.
 - **No Background Scheduler:** Evaluate time-dependent state transitions (such as `LOCKED`, `COMPLETED`, and any other time-based transitions defined in `business-rules.md`) on read or mutation. `services/` obtains the current time from the injectable clock in `core/` and passes an explicit `now: datetime` value to `domain/`, keeping `domain/` free of `core/` or system-clock dependencies.
 - **Database-Enforced Concurrency:** Prevent duplicate shift handoff claims inside PostgreSQL transactions (e.g., row-level `SELECT ... FOR UPDATE` or conditional atomic updates), never via in-memory locks.
-- **Deterministic External Fallback:** `shift-holiday-ops-mcp` retrieves public holiday dates via `httpx` from the Hebcal REST API (`i=on`) and caches them in PostgreSQL. Scheduling flows must fall back cleanly to cached data when the external provider is unavailable.
+- **Deterministic External Fallback:** `shift-holiday-ops-mcp` retrieves public holiday dates via `httpx` from the Hebcal REST API (`i=on`) and returns them to the backend; the backend validates and caches them in PostgreSQL with the application database user (the MCP server never writes). Scheduling flows must fall back cleanly to cached data when the external provider is unavailable.
 - **Zero Secrets in Codebase:** Load all runtime configuration and credentials from environment variables documented in `.env.example`; never commit secrets, API keys, or real PII.
 
 ## Testing, Linting & Quality Standards

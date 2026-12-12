@@ -10,12 +10,12 @@ Index of the feature specifications for the Requirements milestone (tag `m-requi
 | 2 | [weekly-schedule](../.kiro/specs/weekly-schedule/requirements.md) | `SCHED` | 1.2 | 17 | 137 | #15 |
 | 3 | [auth-and-roles](../.kiro/specs/auth-and-roles/requirements.md) | `AUTH` | 1.1 | 13 | 89 | #16 |
 | 4 | [shift-handoffs](../.kiro/specs/shift-handoffs/requirements.md) | `HANDOFF` | 1.2 | 22 | 120 | #17 |
-| 5 | [emergency-override](../.kiro/specs/emergency-override/requirements.md) | `OVER` | 1.1 | 14 | 86 | #18 |
+| 5 | [emergency-override](../.kiro/specs/emergency-override/requirements.md) | `OVER` | 1.2 | 14 | 87 | #18, #26 |
 | 6 | [audit-log](../.kiro/specs/audit-log/requirements.md) | `AUDIT` | 1.1 | 12 | 90 | #19, #21 |
 | 7 | [public-holidays](../.kiro/specs/public-holidays/requirements.md) | `HOL` | 1.1 | 14 | 117 | #20 |
 | 8 | [hours-summary](../.kiro/specs/hours-summary/requirements.md) | `REPORT` | 1.1 | 11 | 70 | #22 |
 | 9 | [platform](../.kiro/specs/platform/requirements.md) (non-functional) | `NFR-SEC`, `NFR-PRIV`, `NFR-CONC`, `NFR-REL`, `NFR-AUD`, `NFR-PERF`, `NFR-ACC` | 1.1 | 23 | 89 | #23 |
-| | **Total** | | | **138** | **882** | |
+| | **Total** | | | **138** | **883** | |
 
 "Review log" points to rows of [`ai-review-log.md`](ai-review-log.md). The prompts that produced and corrected each spec are in [`prompts/requirements-prompts.md`](prompts/requirements-prompts.md).
 
