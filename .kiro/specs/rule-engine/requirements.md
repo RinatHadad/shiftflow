@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-12 | REQ-RULE-07.5: `8.0` added to the examples of a value that is rejected; a Policy Value must be a JSON integer. | rule-engine design review: `8.0` is a whole number mathematically, so the old wording left its result open. |
 | 2026-12-10 | Resolved open questions 2-13 with team decisions; reworded REQ-RULE-05.8 and REQ-RULE-06.4 | Team review of v1.0 |
 | 2026-12-10 | Initial version of the Scheduling Rule Engine, Policy and Job Roles requirements. | First requirements draft for the `RULE` domain. |
 
@@ -149,7 +150,7 @@ The `shift-rule-boundary-builder` skill is not yet present in the repository (`.
 - **REQ-RULE-07.2 (Ubiquitous):** THE ShiftFlow System SHALL use the defaults from `business-rules.md` until an HR Admin changes them: minimum rest 8 hours, weekly hour cap 42 hours, lock offset 24 hours before the work week starts.
 - **REQ-RULE-07.3 (Event-Driven):** WHEN an HR Admin submits Policy Values that are whole hours and within the allowed ranges, THE ShiftFlow System SHALL save them. The allowed ranges are minimum rest `0–24`, weekly hour cap `1–80`, lock offset `0–168`, as defined in `business-rules.md`.
 - **REQ-RULE-07.4 (Unwanted):** IF a submitted Policy Value is outside its allowed range, THEN THE ShiftFlow System SHALL reject the request with HTTP `422` and keep the saved Scheduling Policy unchanged.
-- **REQ-RULE-07.5 (Unwanted):** IF a submitted Policy Value is not a whole number of hours (for example `7.5`, `8.0001`, a string, or null), THEN THE ShiftFlow System SHALL reject the request with HTTP `422` and keep the saved Scheduling Policy unchanged.
+- **REQ-RULE-07.5 (Unwanted):** IF a submitted Policy Value is not a JSON integer number of hours (for example `7.5`, `8.0`, `8.0001`, a string, or null), THEN THE ShiftFlow System SHALL reject the request with HTTP `422` and keep the saved Scheduling Policy unchanged.
 - **REQ-RULE-07.6 (Unwanted):** IF any Policy Value in a request is invalid, THEN THE ShiftFlow System SHALL save none of the Policy Values in that request.
 - **REQ-RULE-07.7 (Event-Driven):** WHEN a Scheduling Policy update is saved, THE ShiftFlow System SHALL create an Audit Log Entry for the policy update, as required by `business-rules.md`.
 - **REQ-RULE-07.8 (Event-Driven):** WHEN an HR Admin updates the Scheduling Policy, THE ShiftFlow System SHALL set all three Policy Values together in one update.

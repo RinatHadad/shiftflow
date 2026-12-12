@@ -1,9 +1,11 @@
 # Design Prompts - ShiftFlow
 
-Version: 1.1
+Version: 1.3
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-12 | Outcome of prompt 2b (rule-engine design v1.1 accepted); prompt 3 (auth-and-roles) | Next spec in the run order |
+| 2026-12-12 | Outcome of prompt 2 and fix prompt 2b (rule-engine design v1.1); note for prompt 7 | rule-engine design review (ai-review-log #27) |
 | 2026-12-12 | Outcome of prompt 1 and team decisions on the platform design; prompt 2 (rule-engine) with the common rules for every feature design | Platform design v1.1 accepted |
 | 2026-12-12 | Initial version: design kickoff decisions and prompt 1 (platform architecture) | Design milestone (21 Dec 2026) |
 
@@ -204,4 +206,119 @@ Required sections of design.md:
 11. Testing: unit boundary tests per rule (the tables of requirements.md), integration tests for
     the routes and locks, and the NFR-PERF-01 timing test; test names carry the REQ IDs.
 12. Open Questions: only what this document cannot decide.
+```
+
+### Outcome of prompt 2
+
+Kiro wrote `rule-engine/design.md` v1.0 (525 lines). Review: ai-review-log #27. Team decisions:
+
+| Point | Decision |
+| --- | --- |
+| Policy value `8.0` | Rejected with `422`; only JSON integers. REQ-RULE-07.5 example updated (rule-engine requirements v1.2) |
+| Employee's own Qualifications (REQ-RULE-12.9) | "My Job Roles" panel on SCR-10 (platform design v1.2, 8.8) |
+| Design open question 1 (MCP loading, `ViolationRead` omission) | Both exceptions written into platform design v1.2 (2.4 and 6.1) |
+| Design open question 3 (`SCHEDULING_POLICY_UPDATED` details) | Passed to prompt 7 (audit-log) |
+| Kiro's own choices (R3 neighbours, R4 week of local start date, same-value update audited, idempotent deactivate and reactivate, `409` for a duplicate Qualification, `404` for removing a missing one, MCP parity test) | Accepted |
+| Missing SCR-27 | Claude's prompt omitted it; added by prompt 2b |
+
+**Note for prompt 7 (audit-log):** the `details` of `SCHEDULING_POLICY_UPDATED` is `{"old": {...}, "new": {...}}`, each with `min_rest_hours`, `weekly_hour_cap` and `lock_offset_hours` (rule-engine design, Scheduling Policy).
+
+### 2b. rule-engine fix (same session or a new one)
+
+```text
+Update .kiro/specs/rule-engine/design.md from Version 1.0 to 1.1 with a change log line. Change
+only this file. Read first: .kiro/specs/rule-engine/requirements.md v1.2 and
+.kiro/specs/platform/design.md v1.2 (change log, 2.4, 6.1, 8.8).
+
+Team decisions on the review of v1.0:
+1. Policy values: keep StrictInt. REQ-RULE-07.5 v1.2 now lists `8.0` as rejected; cite it in 7.1
+   and in the Policy test row.
+2. Add section 9.3 for screen SCR-27 `/staff/job-roles` (routes R3 to R7; REQ-RULE-10, 11), in the
+   same table format as 9.1 and 9.2: table of Job Roles with status, HR Admin actions (create,
+   rename, deactivate, reactivate), read-only view for the Shift Manager, the 409 guard message
+   of R6 ("Job Role is required by N future Shift Slots."), duplicate-name 409, 422 field errors,
+   success messages, query keys to invalidate (`['job-roles']`, `['employees']`), code files.
+3. Add section 9.4 for the "My Job Roles" panel on SCR-10 `/employee/schedule` (platform 8.8 v1.2):
+   read-only list of the Employee's own Job Roles from R9 with the Employee's own id from the
+   current user (A4), inactive roles marked "(inactive)", empty state text, loading and error
+   states, no edit controls (REQ-RULE-12.9, 12.11).
+4. Open Question 1 is closed by platform design v1.2 (2.4 and 6.1): remove it from Open
+   Questions and change the sentence in 7.3 that refers to it.
+5. Open Question 2 is closed by the panel of item 3: remove it.
+6. Open Question 3 stays, marked "Passed to audit-log design (design-prompts.md, prompt 7)".
+7. Update 1.3 (Requirement coverage) and the Testing Strategy for the two screens (one
+   Playwright check that an Employee sees own Job Roles and no other Employee's).
+
+Rules: do not change anything else; keep every REQ ID reference; keep the document under about
+560 lines. Do not write tasks.md.
+```
+
+### Outcome of prompt 2b
+
+`rule-engine/design.md` v1.1 (548 lines) accepted without changes. Kiro added SCR-27 (9.3) and the "My Job Roles" panel (9.4, query key `['qualifications', userId]`), closed open questions 1 and 2, updated the baseline versions in 1.1 and added a Playwright check for SCR-27 that was not asked for (kept).
+
+## 3. auth-and-roles
+
+Platform design already decides most of this spec (3.1, 3.2, 3.4, 3.5, 3.6, 4.2 L16, 5.3, 8.2, 8.4, 8.7), so this design is expected to be short.
+
+```text
+This is the DESIGN phase of the existing spec .kiro/specs/auth-and-roles/. Its requirements.md
+(v1.1) is already approved. Write .kiro/specs/auth-and-roles/design.md only. Do not change
+requirements.md, steering or any other file.
+
+Inputs (read all of them first):
+- .kiro/specs/auth-and-roles/requirements.md (REQ-AUTH-01 to REQ-AUTH-13).
+- .kiro/specs/platform/design.md v1.2 - the architecture baseline. Especially: 2.3 core/security.py,
+  2.4 module map (auth-and-roles row), 3.1 and 3.2 check stages and how the order is enforced,
+  3.4 authentication, session and CSRF (it already closes requirements open questions 2, 3 and
+  12), 3.5 CORS, 3.6 error handling, 3.8 application log, 4.2 lock L16, 5.3 tables users and
+  failed_logins, 5.7 seed data, 6.4 routes A1 to A4, 8.2 routing per System Role, 8.4 API client
+  and CSRF header, 8.7 privacy notice, 8.8 screens SCR-01 to SCR-04, 14.2 Q-07, Appendix A.
+- .kiro/specs/rule-engine/design.md v1.1 as an example of the expected format and length.
+- Steering: #security-policies, #structure, #tech, #product, #spec-conventions.
+
+Rules:
+- Start with "Version: 1.0" and a change log table (#spec-conventions, Versioning).
+- Platform design v1.2 is the baseline: refer to it by section number and do not repeat or
+  redefine it. In particular, do not restate 3.4; add only what it leaves open. Do not add a
+  table, column, route, role, environment variable, dependency or error code that platform design
+  does not list; if one is needed, put it under Open Questions as "Team decision needed".
+- Every design element names the REQ-AUTH / NFR IDs it implements.
+- Do not contradict steering or any requirement. Where a requirement of this spec says
+  "Deferred to design.md", decide it here and name the requirement or open question you close.
+- Diagrams in Mermaid inside design.md.
+- Keep the document short: target about 250 to 400 lines.
+- Do not add a property-based testing library; verify correctness properties with parametrized
+  pytest tests. Do not write tasks.md.
+
+Required sections of design.md:
+1. Overview: what this spec owns, what platform design already decides (with section numbers),
+   and a requirement coverage table (REQ-AUTH-01 to 13 -> section).
+2. Components: domain/lockout.py, services/auth_service.py, the repositories, api/auth.py and
+   api/health.py, and how the System Role guard of every route uses this spec's current-user
+   dependency. Public functions with typed signatures; domain/ receives "now" as an argument.
+3. Lockout algorithm (REQ-AUTH-03): the sliding window and lock duration from
+   #security-policies, exact equality cases (attempt exactly at the window edge, exactly at
+   locked_until), what is stored and deleted in failed_logins and users.locked_until, behaviour
+   for unknown, deactivated and locked accounts, concurrency under L16. A small worked timeline.
+4. Login, logout and current user: one sequence diagram each for successful login, failed login
+   that triggers the lock, and a state-changing request with CSRF check; the generic failure
+   message and equal response time (REQ-AUTH-02).
+5. Account state on every request (REQ-AUTH-10): deactivation or System Role change during a
+   session, and what the next request returns.
+6. Seed accounts (REQ-AUTH-01): which demo accounts exist per System Role (synthetic names,
+   example.com emails), how SEED_ACCOUNT_PASSWORD is used, idempotent seeding on restart.
+7. Screens: SCR-01 login (fields, generic error, lockout message without revealing whether the
+   account exists, redirect per role), SCR-02 privacy notice with the final English wording and
+   layout (closes requirements open question 14 and platform Q-07; base the text on
+   #security-policies and #product: which personal data is stored, why, who sees it, retention,
+   no real PII in seeds), SCR-03 redirect, SCR-04 not found, and the session-expired behaviour of
+   the SPA (platform 8.4).
+8. Correctness properties (for example: the order of failing checks matches REQ-AUTH-12 for every
+   combination; an attempt during a lock never extends it) with requirement IDs.
+9. Testing: unit tests for the lockout timeline with the fake clock (1 second before, at and after
+   each limit), integration tests for login, logout, me, CSRF, CORS, RBAC matrix against the
+   route table, timing comparison for REQ-AUTH-02, and Playwright journeys for login per role and
+   the privacy link. Test names carry REQ IDs.
+10. Open Questions: only what this document cannot decide.
 ```

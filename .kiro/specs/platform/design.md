@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-12 | 2.4: the MCP tool `check_rule_violations` reads with the same repository methods and calls the same domain function as `validation_service`. 6.1: `ViolationRead` is the one DTO that omits fields (hours for R1 and R2, as `structure.md` requires). 8.8: SCR-10 shows the Employee's own Job Roles (R9, REQ-RULE-12.9). | rule-engine design review (rule-engine design open questions 1 and 2). |
 | 2026-12-12 | Team decisions on open questions Q-01, Q-02, Q-03, Q-06, Q-08 and Q-09 recorded in 14.2; ADR-009 (`tzdata`) added to section 11; 5.4 and 9.2 updated because `domain-class.puml`, `.env.example` and `.kiro/settings/mcp.json.example` now carry the additions. | Team review of design v1.0. |
 | 2026-12-12 | Initial system-level design: architecture, request pipeline, transactions and time, data model, API conventions, MCP integration, frontend architecture, deployment, NFR design, ADR-001 to ADR-008, risks, testing strategy. | Design milestone for the `platform` specification (requirements v1.1). |
 
@@ -104,7 +105,7 @@ Each feature owns the modules listed in its row, under `backend/app/`. A dash me
 
 The `mcp_server/` package (owner `public-holidays`, REQ-HOL-08 to REQ-HOL-14) contains `server.py` (FastMCP app), `auth.py` (token middleware), `tools/holidays.py`, `tools/diagnostics.py`, `provider.py` (Hebcal call with `httpx`), `db.py` (read-only engine) and `__main__.py`.
 
-`validation_service.py` (owner `rule-engine`) is the one place that loads shifts, qualifications and policy, calls `domain/rules.py` and returns `Violation` objects. `weekly-schedule`, `shift-handoffs` and `emergency-override` call it for the three scopes of REQ-RULE-05.1 to REQ-RULE-05.3.
+`validation_service.py` (owner `rule-engine`) is the one place that loads shifts, qualifications and policy, calls `domain/rules.py` and returns `Violation` objects. `weekly-schedule`, `shift-handoffs` and `emergency-override` call it for the three scopes of REQ-RULE-05.1 to REQ-RULE-05.3. The one exception is the MCP tool `check_rule_violations`: `mcp_server/` may not import `services/` (2.2), so it calls the same read methods of `repositories/` and the same function `domain/rules.evaluate_scope`; a parity test proves equal results (REQ-RULE-05.8).
 
 `lifecycle_service.py` (owner `weekly-schedule`) provides `settle_schedule(schedule_id)`. `handoff_service.py` provides `settle_offers(...)`. Every service that touches a schedule or an offer calls them first (section 4.5). `audit_service.AuditWriter.record(session, ...)` is the only way to write an audit entry.
 
@@ -857,7 +858,7 @@ The seed loader in `backend/seeds/` is the only source of initial and demonstrat
 | --- | --- | --- |
 | Base path and version | All routes are under `/api/v1`. | `structure.md` |
 | Paths | Plural nouns in `kebab-case`; action sub-resources for state transitions (`/publish`, `/claim`). A path ID that is not a valid UUID is treated like an unknown ID (`404 NOT_FOUND`). A nested ID that does not belong to its parent (a slot under another schedule) gives `404`. | REQ-SCHED-08.9, 17.5 |
-| Format | `application/json`. Field names are `snake_case`. Enumerations are the upper-case names of the domain (`PUBLISHED`, `R3_MIN_REST`). Every field of a DTO is always present; an absent value is `null`. | - |
+| Format | `application/json`. Field names are `snake_case`. Enumerations are the upper-case names of the domain (`PUBLISHED`, `R3_MIN_REST`). Every field of a DTO is always present; an absent value is `null`. One exception: `ViolationRead` omits `measured_hours` and `limit_hours` for `R1_ROLE_MATCH` and `R2_NO_OVERLAP`, as `structure.md` ("Rule violation details") requires. | REQ-RULE-06.3 |
 | Identifiers | UUID in canonical lower-case text. The client never supplies the acting user or role (REQ-AUTH-11.5, 11.6): `/auth/me`, `/handoff-offers/mine`, `/hours-summaries/me` use the session. | REQ-AUTH-11 |
 | Timestamps | Output: ISO 8601 in UTC with `Z`, whole seconds, for example `2026-12-13T05:00:00Z`. Input: ISO 8601 with `Z` or an offset, converted to UTC; a value without offset gives `422`. | REQ-SCHED-03.7, NFR-REL-03 |
 | Dates | `YYYY-MM-DD`, local calendar dates of the business time zone (`week_start_date`, `week_start`, holiday dates, audit date range). | REQ-SCHED-01.6, REQ-AUDIT-10.12 |
@@ -1193,7 +1194,7 @@ IDs are used by the feature designs and by the Playwright journeys. Endpoint IDs
 | SCR-02 | `/privacy` | public, all roles | Privacy Notice | none | REQ-AUTH-13, NFR-PRIV-06 |
 | SCR-03 | `/` | all | Redirect to the home route of the role | A4 | REQ-AUTH-08 |
 | SCR-04 | `*` | public, all roles | Not found page with Privacy link | none | NFR-PRIV-06 |
-| SCR-10 | `/employee/schedule` | Employee | Own weeks and own shifts, holiday flags, offer a future shift | S1, S3, H1 | REQ-SCHED-14, REQ-HANDOFF-01, REQ-HOL-04 |
+| SCR-10 | `/employee/schedule` | Employee | Own weeks and own shifts, holiday flags, offer a future shift; "My Job Roles" panel (own Qualifications, read-only) | S1, S3, H1, R9 | REQ-SCHED-14, REQ-HANDOFF-01, REQ-HOL-04, REQ-RULE-12.9 |
 | SCR-11 | `/employee/availability/:scheduleId` | Employee | See qualified slots of an open window and mark `AVAILABLE` or `UNAVAILABLE` | S12, S13 | REQ-SCHED-07, 08 |
 | SCR-12 | `/employee/handoffs/open` | Employee | Open offers for own Job Roles, claim | H3, H7 | REQ-HANDOFF-04, 05, 06 |
 | SCR-13 | `/employee/handoffs` | Employee | Own offers and claims in every state, cancel own offer | H4, H5, H6, H10 | REQ-HANDOFF-13, 18 |
