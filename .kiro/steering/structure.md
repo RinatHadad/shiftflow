@@ -47,6 +47,7 @@ shiftflow/
 │   ├── steering-overview.md      # Steering map and inclusion-mode rationale
 │   ├── diagrams/                 # Editable UML sources (.puml/.mmd) and rendered PNG/SVG
 │   ├── decisions/                # Architecture Decision Records (ADRs)
+│   ├── verification/             # Verification Records per milestone tag (e.g. m-beta.md)
 │   └── ai-review-log.md          # Record of reviewed AI proposals and corrections
 ├── docker-compose.yml            # Local orchestration of application services
 ├── .env.example                  # Required environment variable names (no real secrets)

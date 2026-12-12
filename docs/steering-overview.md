@@ -61,5 +61,7 @@ The steering suite was submitted on 7 Dec 2026 as the initial version. The cours
 | 2026-12-11 | `structure.md` | Added `METHOD_NOT_ALLOWED` (`405`) to "Common error codes". | audit-log review: no status for an edit or delete attempt on an append-only entry. | 19 |
 | 2026-12-11 | `mcp-integration.md` | New "Runtime Rules": timeout boundary, 8-second backend call limit, Israel-only scope, MCP error results, diagnostics evaluate the due lifecycle state without saving it. | public-holidays review: MCP contract details were undefined. | 20 |
 | 2026-12-11 | `security-policies.md` | Matrix row for refreshing public holidays and seeing staleness warnings. | public-holidays review: no row for holiday data. | 20 |
+| 2026-12-12 | `structure.md` | Added `docs/verification/` for Verification Records per milestone tag. | platform review: NFR manual checks need a fixed place for written results. | 23 |
+| 2026-12-12 | `security-policies.md` | "Audit Log Database Protection": no `UPDATE`/`DELETE` privilege on the Audit Log table for the application user. | platform review: immutability was enforced by application workflows only. | 23 |
 
 New steering changes add a row here in the same commit as the change.

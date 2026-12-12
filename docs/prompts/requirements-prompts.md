@@ -860,3 +860,36 @@ existing 1.1 change log row with "; tie order and own-row access settled"). Keep
 
 Do not change anything else. Only write requirements.md.
 ```
+
+### platform v1.1 (ai-review-log #23)
+
+```text
+Update .kiro/specs/platform/requirements.md to Version 1.1. Add a change log row
+(2026-12-12 | Resolved open questions with team decisions; four NFRs lowered to Should | Team
+review of v1.0). Keep all existing IDs; never renumber. Steering was updated: re-read #structure
+(docs/verification/) and #security-policies ("Audit Log Database Protection").
+
+Changes:
+1. Priorities: NFR-CONC-02, NFR-PRIV-01, NFR-REL-02 and NFR-ACC-03 are Should. All others stay Must.
+2. Team decisions (add or adjust criteria, reference steering, do not restate it):
+   - Verification Records are stored in docs/verification/, one file per Milestone Tag (for
+     example docs/verification/m-beta.md), using the content defined in the Glossary.
+   - NFR-PERF-01 records the actual laptop configuration; no minimum configuration is required.
+   - NFR-REL-04.2: 300 seconds with images already built; build time is not counted.
+   - NFR-SEC-04: a high or critical finding without an available fix may be accepted only with an
+     ADR in docs/decisions/ that names the finding and the reason.
+   - NFR-SEC-02.4: the secret scan uses gitleaks run through Docker (an ADR records this choice).
+   - NFR-CONC-02: 4 Worker Processes is a test value, not a deployment default.
+   - NFR-PRIV-04.1: synthetic emails use the reserved domain example.com.
+   - NFR-AUD-03: add a criterion that the application's database user has no UPDATE or DELETE
+     privilege on the Audit Log table (#security-policies), verified by an automated test.
+   - NFR-REL-01.2: the 1-second processing margin is accepted.
+   - NFR-REL-04: seed data loads automatically on first start when the database is empty, so the
+     one-command start gives a usable demo.
+   - End-to-end tests run in Chromium only. The contrast check of NFR-ACC-03.2 is manual with the
+     browser developer tools; no accessibility library is added.
+3. Open Questions: remove 1-6, 8, 11-13 and 14-15 (now decided; 15 has no further targets).
+   Keep 7, 9 and 10, marked "Deferred to design.md".
+
+Do not change anything else. Only write requirements.md.
+```
