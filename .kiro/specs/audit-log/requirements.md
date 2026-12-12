@@ -2,7 +2,7 @@ Version: 1.1
 
 | Date | Change | Reason |
 | --- | --- | --- |
-| 2026-12-11 | Resolved open questions with team decisions | Team review of v1.0 |
+| 2026-12-11 | Resolved open questions with team decisions; edit/delete and single-entry responses settled | Team review of v1.0 |
 | 2026-12-11 | Initial version of the Append-Only Audit Log requirements. | First requirements draft for the `AUDIT` domain. |
 
 # Requirements Document
@@ -105,7 +105,7 @@ Items that steering and the request do not decide are listed under "Open Questio
 - **REQ-AUDIT-05.2 (Ubiquitous):** THE ShiftFlow System SHALL NOT provide any API operation, screen or workflow that deletes an Audit Log Entry.
 - **REQ-AUDIT-05.3 (Unwanted):** IF a `PUT` or `PATCH` request is sent to an Audit Log Entry, THEN THE ShiftFlow System SHALL respond with HTTP `405` and the error code `METHOD_NOT_ALLOWED` and keep every field of the entry unchanged.
 - **REQ-AUDIT-05.4 (Unwanted):** IF a `DELETE` request is sent to an Audit Log Entry, THEN THE ShiftFlow System SHALL respond with HTTP `405` and the error code `METHOD_NOT_ALLOWED` and keep the entry in the Audit Log.
-- **REQ-AUDIT-05.5 (Unwanted):** IF an HR Admin, a Shift Manager or an Employee attempts to edit or delete an Audit Log Entry, THEN THE ShiftFlow System SHALL reject the request for every System Role, including the HR Admin.
+- **REQ-AUDIT-05.5 (Unwanted):** IF an HR Admin, a Shift Manager or an Employee attempts to edit or delete an Audit Log Entry, THEN THE ShiftFlow System SHALL respond with HTTP `405` and the error code `METHOD_NOT_ALLOWED` for every System Role, including the Employee and the HR Admin, and SHALL keep the entry unchanged, because the operation does not exist for any User. Only the failing checks of REQ-AUDIT-05.8 come before this response.
 - **REQ-AUDIT-05.6 (Ubiquitous):** THE ShiftFlow System SHALL return the fields `timestamp_utc`, `actor`, `action`, `entity` and `details` of an Audit Log Entry with the same stored values in every later Audit View.
 - **REQ-AUDIT-05.7 (Ubiquitous):** THE ShiftFlow System SHALL NOT edit or delete an Audit Log Entry through any application workflow, as required by "Audit Log Invariants" in `business-rules.md`.
 - **REQ-AUDIT-05.8 (Unwanted):** IF a request of REQ-AUDIT-05.3 or REQ-AUDIT-05.4 fails the authentication check or the CSRF check, THEN THE ShiftFlow System SHALL respond according to the Check Order with HTTP `401` or HTTP `403` and SHALL keep the entry unchanged.
@@ -131,6 +131,7 @@ Items that steering and the request do not decide are listed under "Open Questio
 - **REQ-AUDIT-07.5 (Unwanted):** IF an Employee requests the Audit View with a filter or a Page Size that is invalid, THEN THE ShiftFlow System SHALL respond with HTTP `403` and the error code `FORBIDDEN`.
 - **REQ-AUDIT-07.6 (Ubiquitous):** THE ShiftFlow System SHALL use the current System Role and account state of the User on every request for the Audit View, as required by `security-policies.md`.
 - **REQ-AUDIT-07.7 (Ubiquitous):** THE ShiftFlow System SHALL offer the Audit View as a list only, and SHALL NOT offer a request that returns a single Audit Log Entry in this version.
+- **REQ-AUDIT-07.8 (Unwanted):** IF a `GET` request asks for a single Audit Log Entry, THEN THE ShiftFlow System SHALL respond with HTTP `405` and the error code `METHOD_NOT_ALLOWED` and SHALL return no entry data. Only a failing authentication check (HTTP `401`) comes before this response, and a `GET` request has no CSRF check, as specified in REQ-AUTH-05.8 of `auth-and-roles`.
 
 ### REQ-AUDIT-08: Visibility of Entries by System Role
 **Priority:** Must
@@ -213,6 +214,8 @@ Items that steering and the request do not decide are listed under "Open Questio
 | Visibility | Employee, Page Size `201` | Page Size `201` | HTTP `403`, `FORBIDDEN` |
 | Append-only | Edit attempt | `PUT` or `PATCH` to an entry | HTTP `405`, `METHOD_NOT_ALLOWED`, entry unchanged |
 | Append-only | Delete attempt | `DELETE` to an entry | HTTP `405`, `METHOD_NOT_ALLOWED`, entry still present |
+| Append-only | Edit or delete attempt by an Employee | `PUT`, `PATCH` or `DELETE` to an entry, System Role Employee | HTTP `405`, `METHOD_NOT_ALLOWED`, entry unchanged |
+| Single entry | Read one entry | `GET` for a single entry | HTTP `405`, `METHOD_NOT_ALLOWED`, no entry data |
 | Date Range | Start equals end | Same date for start and end | Accepted, entries of that one day |
 | Date Range | Inclusive ends | Entry on the start date and entry on the end date | Both returned |
 | Entity Type | Known value | `SCHEDULING_POLICY` | Accepted |
