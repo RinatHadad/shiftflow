@@ -498,25 +498,41 @@ Follow #spec-conventions exactly: IDs, EARS wording with "THE ShiftFlow System S
 suitable, a priority (Must/Should) on every parent requirement, an "Out of Scope" section, and the
 Versioning rule (start with "Version: 1.0" and a change log table).
 Take every rule from #security-policies, #business-rules, #tech, #structure and #mcp-integration.
-Reference them instead of redefining them. Every NFR must be measurable or objectively testable.
-Do not repeat behaviour already specified in the feature specs (rule-engine, weekly-schedule,
-auth-and-roles, shift-handoffs, emergency-override, audit-log, hours-summary, public-holidays);
-reference their IDs where relevant. If something is missing, list it under "Open Questions".
-Only write requirements.md.
+Reference them instead of redefining them. Every NFR must be measurable or objectively testable,
+and each NFR says how it is verified (automated test, audit tool run, or manual check with a
+written result). An NFR may name a technical constraint only when steering requires it.
+Only write requirements.md. If something is missing, list it under "Open Questions".
+
+The eight feature specs already specify most behaviour. Do not repeat it: an NFR states the
+system-wide quality and lists the REQ IDs that implement it. Main references:
+- Security: REQ-AUTH-03 (lockout), 04 (session cookie), 05 (CSRF), 06 (CORS), 09 (password
+  protection), 10, 11, 12; REQ-HOL-08, REQ-HOL-09 (MCP token and read-only).
+- Privacy: REQ-AUTH-13 (privacy notice), REQ-AUDIT-06 (user IDs only), REQ-HOL-07 and REQ-HOL-14
+  (no employee data outbound or in diagnostics), REQ-HANDOFF-18 (names on offers).
+- Concurrency: REQ-HANDOFF-05 and REQ-HANDOFF-22, REQ-SCHED-09.13, REQ-OVER-14.
+- Reliability: REQ-HOL-05, REQ-HOL-06, REQ-HOL-10 (timeouts and fallback).
+- Audit: REQ-AUDIT-01 to REQ-AUDIT-05.
+- Performance: REQ-RULE-05.2 (whole-schedule validation).
 
 Cover:
-- NFR-SEC: password hashing, cookie flags, CSRF, CORS limited to configured origins, no secrets in
-  the repository, no stack traces or SQL in responses, pip-audit and npm audit before milestones.
-- NFR-PRIV: data minimisation, user IDs only in audit entries and logs, synthetic data only,
-  Employee privacy boundaries.
-- NFR-CONC: database-enforced atomic handoff claims, no in-memory locks.
-- NFR-REL: holiday provider timeout and cached fallback, deterministic time through the injectable
-  clock, the whole system starts with one Docker Compose command from a fresh clone.
-- NFR-AUD: audit completeness and immutability, entry written in the same transaction as the change.
+- NFR-SEC: the security controls above apply to every endpoint; no secrets in the repository
+  (only .env.example and mcp.json.example are committed); no stack traces, SQL errors or internal
+  paths in any response (INTERNAL_ERROR, #structure); pip-audit and npm audit run with no
+  unresolved high or critical findings before each milestone tag.
+- NFR-PRIV: data minimisation; user IDs only in audit entries and application logs; passwords,
+  tokens and personal contact details never logged; synthetic seed data only; Employee privacy
+  boundaries of the visibility matrix.
+- NFR-CONC: every concurrent conflicting change has exactly one winner and the others get 409,
+  also when the backend runs more than one worker process (no locks held only in memory).
+- NFR-REL: holiday provider and MCP failures never block scheduling; time-dependent behaviour is
+  testable with a controllable clock; the whole system starts with one Docker Compose command from
+  a fresh clone plus a copied .env.example.
+- NFR-AUD: audit completeness and immutability across all specs; an entry is saved together with
+  the change it records (#business-rules).
 - NFR-PERF: validating a Weekly Schedule of up to 200 Shift Slots and 30 Employees returns within
-  2 seconds on a developer laptop running the Docker Compose setup.
-- NFR-ACC: every form and action is usable with the keyboard only, and every input has a visible
-  label.
+  2 seconds on a developer laptop running the Docker Compose setup (state how it is measured).
+- NFR-ACC: every form and action is usable with the keyboard only, every input has a visible
+  label, and focus is visible.
 
 Out of scope: high availability, horizontal scaling, production deployment, penetration testing.
 ```
@@ -789,6 +805,58 @@ Changes:
      finishes last decides the stored data, and neither returns an error to the user.
 3. Open Questions: remove 1-13 (now decided). Keep 14 (design.md) and 15 (skill), marked
    "Deferred".
+
+Do not change anything else. Only write requirements.md.
+```
+
+### hours-summary v1.1 (ai-review-log #22)
+
+```text
+Update .kiro/specs/hours-summary/requirements.md to Version 1.1. Add a change log row
+(2026-12-12 | Resolved open questions with team decisions | Team review of v1.0). Keep all
+existing requirement IDs; never renumber.
+
+Changes:
+1. REQ-REPORT-08.1: the Compliance Summary lists every active Employee (with zero hours when the
+   Employee has no Counted Shift Slot) and every soft-deactivated Employee (is_active = false) who
+   has at least one Counted Shift Slot in the Work Week. A soft-deactivated Employee's row is
+   marked as deactivated. Update REQ-REPORT-08.4 to match (an empty list only when there are no
+   such Employees).
+2. Add acceptance criteria for these team decisions:
+   - Each Employee Row carries the user ID and the Display Name, resolved at read time.
+   - The request for an Employee Row by user ID is a Shift Manager and HR Admin operation. An
+     Employee gets their own row through a separate "own row" request. An Employee who uses the
+     by-ID request gets 403 FORBIDDEN (System Role check, before 404 in the Check Order), whether
+     or not the requested user exists. Update REQ-REPORT-07 and REQ-REPORT-09.2 to match.
+   - A Shift Manager or HR Admin who requests the row of an existing user whose System Role is not
+     Employee gets 404 NOT_FOUND.
+   - Hours Remaining and Hours Exceeded compare the unrounded Total Assigned Hours with the Stored
+     Weekly Cap, as R4_WEEKLY_CAP does (REQ-RULE-04.3, 04.4); only the shown values are rounded.
+     Add a boundary row: 42:00:10 against a cap of 42 is exceeded, shown as 0.00 exceeded hours
+     rounded.
+   - Publication with an accepted Emergency Override (REQ-OVER-08.1): every Employee named in an
+     overridden Violation gets the Override Indicator yes for that Work Week.
+   - The Override Indicator follows the current Shift Assignments only (keep REQ-REPORT-06.4).
+   - An Employee sees the Override Indicator in their own row (never the Justification or rule
+     codes, REQ-REPORT-06.5).
+   - Rows of the Compliance Summary are ordered by Display Name, A to Z.
+3. Open Questions: remove 1-10 (now decided). Keep 11 (design.md) and 12 (skill), marked
+   "Deferred".
+
+Do not change anything else. Only write requirements.md.
+```
+
+### hours-summary v1.1 follow-up (ai-review-log #22)
+
+```text
+Small follow-up to .kiro/specs/hours-summary/requirements.md, still Version 1.1 (extend the
+existing 1.1 change log row with "; tie order and own-row access settled"). Keep all IDs.
+
+1. Confirmed: REQ-REPORT-06.7 shows the indicator only while the named Employee still holds at
+   least one Counted Shift Slot in that Work Week. No change needed.
+2. Rows with the same Display Name are ordered by user ID, ascending (add to REQ-REPORT-08.8).
+3. The own-row request is an Employee operation: a Shift Manager or HR Admin who sends it gets
+   403 FORBIDDEN (System Role check). Add a criterion under REQ-REPORT-09 and a boundary row.
 
 Do not change anything else. Only write requirements.md.
 ```
