@@ -45,6 +45,8 @@ shiftflow/
 │   └── e2e/                      # End-to-end user-journey tests
 ├── docs/
 │   ├── steering-overview.md      # Steering map and inclusion-mode rationale
+│   ├── requirements-overview.md  # Index of feature specs and requirement traceability
+│   ├── prompts/                  # Key prompts used with Kiro, per milestone
 │   ├── diagrams/                 # Editable UML sources (.puml/.mmd) and rendered PNG/SVG
 │   ├── decisions/                # Architecture Decision Records (ADRs)
 │   ├── verification/             # Verification Records per milestone tag (e.g. m-beta.md)

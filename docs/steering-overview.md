@@ -63,5 +63,6 @@ The steering suite was submitted on 7 Dec 2026 as the initial version. The cours
 | 2026-12-11 | `security-policies.md` | Matrix row for refreshing public holidays and seeing staleness warnings. | public-holidays review: no row for holiday data. | 20 |
 | 2026-12-12 | `structure.md` | Added `docs/verification/` for Verification Records per milestone tag. | platform review: NFR manual checks need a fixed place for written results. | 23 |
 | 2026-12-12 | `security-policies.md` | "Audit Log Database Protection": no `UPDATE`/`DELETE` privilege on the Audit Log table for the application user. | platform review: immutability was enforced by application workflows only. | 23 |
+| 2026-12-12 | `structure.md` | Added `docs/requirements-overview.md` and `docs/prompts/` to the repository layout. | Keep the layout consistent with the repository at the Requirements milestone. | — |
 
 New steering changes add a row here in the same commit as the change.

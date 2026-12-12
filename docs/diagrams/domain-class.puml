@@ -56,7 +56,6 @@ class WeeklySchedule {
   +id : UUID
   +week_start_date : Date
   +status : ScheduleStatus
-  +lock_deadline : DateTime
   +published_at : DateTime
   +weekly_hour_cap_at_publish : Integer
 }
@@ -78,6 +77,7 @@ class HandoffOffer {
   +status : HandoffStatus
   +created_at : DateTime
   +resolved_at : DateTime
+  +rejection_reason : String [0..1]
 }
 
 class SchedulingPolicy {
@@ -104,6 +104,12 @@ class AuditLogEntry {
   +entity_id : UUID
   +details : JSON
 }
+
+note right of WeeklySchedule
+  The lock deadline is not stored: it is computed
+  from SchedulingPolicy.lock_offset_hours
+  in force at evaluation time.
+end note
 
 ' Domain relationships & multiplicities
 User "0..*" -- "0..*" JobRole : qualified for\n(Employees) >

@@ -6,7 +6,7 @@ ShiftFlow is a single-tenant, web-based weekly shift scheduling and controlled o
 **Team:** Rinat Hadad, Daniela Grouz, Shay Shalom
 
 ## Project Status
-Currently at the **Steering & Architecture** milestone: Kiro steering documents and UML diagrams are finalized. Feature specifications (EARS), implementation, and local runtime setup will be added in upcoming milestones.
+Requirements milestone (tag `m-requirements`): 9 versioned feature specifications with EARS requirements, acceptance criteria and non-functional requirements are in [`.kiro/specs/`](.kiro/specs/). Design, implementation and local runtime setup follow in the next milestones.
 
 ## Key Documentation & Diagrams
 - **Steering Suite Overview:** [`docs/steering-overview.md`](docs/steering-overview.md) — inclusion-mode mapping and rationale for all 8 steering files in [`.kiro/steering/`](.kiro/steering/).
@@ -14,6 +14,9 @@ Currently at the **Steering & Architecture** milestone: Kiro steering documents 
 - **Domain & Business Rules:** [`business-rules.md`](.kiro/steering/business-rules.md) — single source of truth for timezone/work-week boundaries, schedule lifecycle, canonical rules (`R1`–`R4`), one-way handoffs, and emergency overrides.
 - **Specification Conventions:** [`spec-conventions.md`](.kiro/steering/spec-conventions.md) — standards for feature specifications, including EARS requirements, requirement IDs, acceptance criteria, and traceability across requirements, design, tasks, and tests.
 - **Original Project Proposal:** [Project Proposal](docs/project/project-proposal.md)
+- **Requirements Overview:** [`docs/requirements-overview.md`](docs/requirements-overview.md) — index of the 9 feature specs (prefixes, versions, counts) and the traceability table to be extended with design, tasks and tests.
+- **AI Review Log:** [`docs/ai-review-log.md`](docs/ai-review-log.md) — AI-generated proposals the team reviewed, the problems found and the decisions taken.
+- **Prompts:** [`docs/prompts/requirements-prompts.md`](docs/prompts/requirements-prompts.md) — the exact prompts used to generate and correct each requirements spec in Kiro.
 - **Security, MCP & AI Oversight:** [`security-policies.md`](.kiro/steering/security-policies.md), [`mcp-integration.md`](.kiro/steering/mcp-integration.md), and [`ai-review-checklist.md`](.kiro/steering/ai-review-checklist.md).
 - **UML Diagrams:**
   - Use Case Diagram: [Source (`use-case.puml`)](docs/diagrams/use-case.puml) | [Rendered (`use-case.png`)](docs/diagrams/use-case.png)
