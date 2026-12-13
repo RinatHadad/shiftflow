@@ -1,7 +1,8 @@
-Version: 1.3
+Version: 1.4
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | 4.2: L06 also takes the `scheduling_policy` row `GUARD_SHARE` (last), so the cap that validation reads and the cap stored as `weekly_hour_cap_at_publish` are the same; `GUARD_SHARE` now covers `scheduling_policy`. 14.2: Q-04 closed by weekly-schedule design 3.3, Q-07 closed by auth-and-roles design 7.2. | weekly-schedule design review: a policy update between validation and the snapshot could store a cap that validation did not use. |
 | 2026-12-12 | 2.2: `core/routing.py` and `core/security.py` may import `domain/enums.py`. 3.5: `X-Request-ID` is an exposed header. 3.6: a lock timeout on the login route gives the generic `401`, not `409`. | auth-and-roles design review (its open questions 1 to 3). |
 | 2026-12-12 | 2.4: the MCP tool `check_rule_violations` reads with the same repository methods and calls the same domain function as `validation_service`. 6.1: `ViolationRead` is the one DTO that omits fields (hours for R1 and R2, as `structure.md` requires). 8.8: SCR-10 shows the Employee's own Job Roles (R9, REQ-RULE-12.9). | rule-engine design review (rule-engine design open questions 1 and 2). |
 | 2026-12-12 | Team decisions on open questions Q-01, Q-02, Q-03, Q-06, Q-08 and Q-09 recorded in 14.2; ADR-009 (`tzdata`) added to section 11; 5.4 and 9.2 updated because `domain-class.puml`, `.env.example` and `.kiro/settings/mcp.json.example` now carry the additions. | Team review of design v1.0. |
@@ -379,7 +380,7 @@ Implements: NFR-AUD-02, NFR-AUD-01.4, NFR-CONC-01.4, ADR-006.
 | Mode | SQL | Used for | If not available |
 | --- | --- | --- | --- |
 | `CONTESTED` | `FOR UPDATE NOWAIT` | The Shift Slot or Handoff Offer that the request wants to change | At once `55P03`, mapped to `409 CONFLICT` |
-| `GUARD_SHARE` | `FOR SHARE` | `weekly_schedules` or `job_roles` row that must not change its state while the request runs | Waits up to `lock_timeout`, then `409 CONFLICT` |
+| `GUARD_SHARE` | `FOR SHARE` | `weekly_schedules`, `job_roles` or `scheduling_policy` row that must not change while the request runs | Waits up to `lock_timeout`, then `409 CONFLICT` |
 | `GUARD_EXCLUSIVE` | `FOR UPDATE` on `weekly_schedules`; `FOR NO KEY UPDATE` on `users` and `job_roles` | A lifecycle change, or the Employee whose rules R2 to R4 depend on the saved assignments | Waits up to `lock_timeout`, then `409 CONFLICT` |
 | `SETTLE` | `FOR UPDATE` | The row of a due SYSTEM transition, in its own transaction | Waits; the due check is repeated after the lock |
 | `LEAF` | `FOR UPDATE` | `scheduling_policy` (update) and `holiday_retrievals` (replace) | Waits up to `lock_timeout` |
@@ -397,7 +398,7 @@ Implements: NFR-AUD-02, NFR-AUD-01.4, NFR-CONC-01.4, ADR-006.
 | L03 | Open availability (S8) | Schedule `GUARD_EXCLUSIVE` | No slot or assignment change while the state changes | `409` | REQ-SCHED-04 |
 | L04 | Submit availability (S13) | Schedule `GUARD_SHARE`; upsert on `uq_availability_submissions_employee_slot` | Window closes at publication; last mark counts | `409` | REQ-SCHED-08.6, 08.10 |
 | L05 | Assignment change, also with Emergency Override (S7) | Schedule `GUARD_SHARE`; Employees (previous and new) `GUARD_EXCLUSIVE`; slot `CONTESTED`; the active offer of the slot `CONTESTED` (cancelled in the same transaction) | One writer per slot and per Employee; offer and assignment change together | `409 CONFLICT` | REQ-SCHED-09.13, REQ-HANDOFF-14, 22.2, REQ-OVER-14.1, 14.3 |
-| L06 | Publish, also with override (S9) | Schedule `GUARD_EXCLUSIVE`; every assigned Employee `GUARD_EXCLUSIVE` | The validated assignments are the ones published, also across week boundaries | `409` | REQ-SCHED-10, REQ-OVER-14 |
+| L06 | Publish, also with override (S9) | Schedule `GUARD_EXCLUSIVE`; every assigned Employee `GUARD_EXCLUSIVE`; `scheduling_policy` row `GUARD_SHARE` (last, leaf) | The validated assignments are the ones published, also across week boundaries; the cap used by validation is the cap stored as snapshot (REQ-SCHED-11.1) | `409` | REQ-SCHED-10, REQ-OVER-14 |
 | L07 | Create Handoff Offer (H1) | Schedule `GUARD_SHARE`; slot `CONTESTED`; unique index `uq_handoff_offers_active_slot` | One active offer per slot; assignee unchanged while the offer is created | `409` | REQ-HANDOFF-03.1, 03.2 |
 | L08 | Claim (H7) | Offer `CONTESTED` | One Claimant | `409 CONFLICT` | REQ-HANDOFF-05.2 to 05.5, 22.1 |
 | L09 | Approve, also with override (H8) | Schedule `GUARD_SHARE`; offering Employee and Claimant `GUARD_EXCLUSIVE`; slot `CONTESTED`; offer `CONTESTED` | Re-validation of the Claimant and the transfer see the same data | `409 CONFLICT` | REQ-HANDOFF-07, 08.2, 22, REQ-OVER-14.2 |
@@ -1456,10 +1457,10 @@ For every Action Name and every injected failure of the audit insert or of the c
 | Q-01 | After `cp .env.example .env` the placeholder values must give a working system (NFR-REL-04.1, 04.3), but NFR-SEC-02.3 says that no placeholder is a working credential of the test database or the MCP server. Recommended reading: placeholders work only when `APP_ENV=development`, are refused when `APP_ENV=production`, and the test database and the MCP server of the test run use generated values. | Closed (team, 2026-12-12): recommended reading accepted. |
 | Q-02 | Add the `tzdata` Python package (Windows laptops and minimal images have no time zone database). It is a new dependency under the change control of `tech.md`. | Closed (team, 2026-12-12): added, ADR-009. |
 | Q-03 | Order of the Emergency Override checks inside stage 5, and the case of an unknown rule code next to a mismatch: REQ-OVER-12.6 says `409` wins over `422` for an invalid rule code, while the boundary table of REQ-OVER-06 shows `422` for a named set with an unknown value. | Closed (team, 2026-12-12): an unknown Rule Code is checked before the set comparison and always gives `422` `VALIDATION_ERROR`; the `409` `CONFLICT` checks still win. REQ-OVER-12.6 amended and REQ-OVER-12.8 added (emergency-override v1.2). The order inside stage 5 stays with emergency-override design.md. |
-| Q-04 | Exact end instant of a Work Week for `COMPLETED` (Saturday 23:59:00, or the following Sunday 00:00) and the equality case "exactly at". | Deferred to weekly-schedule design.md |
+| Q-04 | Exact end instant of a Work Week for `COMPLETED` (Saturday 23:59:00, or the following Sunday 00:00) and the equality case "exactly at". | Closed (2026-12-13) by weekly-schedule design 3.3: the Work Week ends at the next Sunday `00:00` local (half-open); `COMPLETED` needs `now >` that instant and `now >` the end of every slot. |
 | Q-05 | Which Hebcal event categories count as public holidays, and how two events on one date are stored (the table keeps one row per date, REQ-HOL-03.5). | Deferred to public-holidays design.md |
 | Q-06 | `.env.example` needs the nine additional variables of 9.2, and `.kiro/settings/mcp.json.example` must be created. This design does not write them. | Closed (team, 2026-12-12): variables added, `mcp.json.example` created (9.2). |
-| Q-07 | Wording and layout of the Privacy Notice. | Deferred to auth-and-roles design.md |
+| Q-07 | Wording and layout of the Privacy Notice. | Closed (2026-12-12) by auth-and-roles design 7.2 (final wording and layout). |
 | Q-08 | `domain-class.puml` additions of 5.4 and the PNG export of `component.puml`. | Closed (team, 2026-12-12): `domain-class.puml` updated (5.4); PNG exports of `domain-class` and `component` are made by the team. |
 | Q-09 | Route R8 (`GET /employees`) is derived from the visibility matrix and not named by one requirement. Confirm it as part of `rule-engine`. | Closed (team, 2026-12-12): R8 confirmed as part of `rule-engine`. |
 | Q-10 | Field-level request and response DTOs of every route. | Deferred to the feature design.md files |

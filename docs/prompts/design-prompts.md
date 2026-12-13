@@ -1,9 +1,11 @@
 # Design Prompts - ShiftFlow
 
-Version: 1.5
+Version: 1.7
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | Outcome of prompt 4b (weekly-schedule design v1.1 accepted); prompt 5 (shift-handoffs) | Next spec in the run order |
+| 2026-12-13 | Outcome of prompt 4 and fix prompt 4b (weekly-schedule design v1.1); hook notes for prompts 5, 6, 8 | weekly-schedule design review (ai-review-log #29) |
 | 2026-12-13 | Outcome of prompt 3b (auth-and-roles design v1.1 accepted); prompt 4 (weekly-schedule) | Next spec in the run order |
 | 2026-12-12 | Outcome of prompt 3 and fix prompt 3b (auth-and-roles design v1.1) | auth-and-roles design review (ai-review-log #28) |
 | 2026-12-12 | Outcome of prompt 2b (rule-engine design v1.1 accepted); prompt 3 (auth-and-roles) | Next spec in the run order |
@@ -454,5 +456,137 @@ Required sections of design.md:
     at and after each deadline), integration tests for every route, every lock of L01 to L07 and the
     settle step, the NFR-PERF-01 timing test, and Playwright journeys for create, add slots, open
     availability, submit availability, assign and publish. Test names carry REQ IDs.
+16. Open Questions: only what this document cannot decide.
+```
+
+### Outcome of prompt 4
+
+Kiro wrote `weekly-schedule/design.md` v1.0 (644 lines). Review: ai-review-log #29.
+
+| Point | Decision |
+| --- | --- |
+| Platform Q-04, end of a Work Week | Accepted: next Sunday `00:00` local, half-open; `COMPLETED` at `now >` that instant and `now >` every slot end. Platform 14.2 updated (v1.4) |
+| Requirements open questions 14 and 15 | Closed by design sections 10 and 11 |
+| Cap changed between validation and snapshot (noted by Kiro) | L06 also takes the policy row `GUARD_SHARE` (platform design v1.4) |
+| `availability_service` used rule-engine's repository | Through `qualification_service.employees_holding` (rule-engine design v1.2) |
+| S10 in every state; Employee gets header and no slots from S3 in `OPEN_FOR_AVAILABILITY`; S11 empty outside `PUBLISHED`/`LOCKED`; zero slots `422 VALIDATION_ERROR`; `business_timezone` and `start_date` in DTOs | Accepted |
+
+**Hook notes for the next prompts.** weekly-schedule design 2.5 calls these functions. Each callee design adopts them or proposes a change:
+- Prompt 5 (shift-handoffs): `handoff_service.lock_active_offer_for_slot`, `cancel_for_assignment_change`, `settle_offers`.
+- Prompt 6 (emergency-override): `override_service.decide` and `apply`, `OverrideOutcome` (`NOT_REQUESTED`, `NORMAL_ACTION`, `ACCEPTED`).
+- Prompt 8 (public-holidays): `holiday_service.ensure_years`, `holiday_dates`, `status_for_years`.
+
+### 4b. weekly-schedule fix (same session or a new one)
+
+```text
+Update .kiro/specs/weekly-schedule/design.md from Version 1.0 to 1.1 with a change log line.
+Change only this file. Read first: the change logs of .kiro/specs/platform/design.md v1.4 and
+.kiro/specs/rule-engine/design.md v1.2, platform 4.2 (L06, GUARD_SHARE) and the
+qualification_service row of rule-engine design 2.
+
+Team decisions on the review of v1.0:
+1. Snapshot race: platform design v1.4 adds the scheduling_policy row GUARD_SHARE, taken last, to
+   L06. Add it to step 2 of 6.1 and to 6.3, and replace the sentence in 6.2 about HR Admin changing
+   the cap between the two reads: validation and the snapshot now read the same cap, because a
+   policy update (L13) waits for the publication to commit. Add a concurrency test: policy update
+   started between validation and snapshot waits, and the snapshot equals the cap validation used.
+2. Section 2.5 and 7.3: replace qualification_repository.employees_holding with
+   qualification_service.employees_holding(session, job_role_id) of rule-engine design v1.2
+   (platform 2.2: another feature only through its services).
+3. Open Question 1: the rule-engine part is closed by rule-engine design v1.2. The rest stays, marked
+   "Passed to the shift-handoffs, emergency-override and public-holidays designs
+   (design-prompts.md, prompts 5, 6 and 8)".
+4. Change the baseline references from platform design v1.3 to v1.4 and from rule-engine design
+   v1.1 to v1.2 (not in the v1.0 change log row).
+
+Rules: do not change anything else; keep every REQ ID reference. Do not write tasks.md.
+```
+
+### Outcome of prompt 4b
+
+`weekly-schedule/design.md` v1.1 (646 lines) accepted without changes: policy row `GUARD_SHARE` in L06 with a concurrency test, `qualification_service.employees_holding`, Open Question 1 passed to prompts 5, 6 and 8, baselines platform v1.4 and rule-engine v1.2. Backticks checked after Kiro's PowerShell repair: balanced on every line.
+
+## 5. shift-handoffs
+
+```text
+This is the DESIGN phase of the existing spec .kiro/specs/shift-handoffs/. Its requirements.md
+(v1.2) is already approved. Write .kiro/specs/shift-handoffs/design.md only. Do not change
+requirements.md, steering or any other file.
+
+Inputs (read all of them first):
+- .kiro/specs/shift-handoffs/requirements.md (REQ-HANDOFF-01 to REQ-HANDOFF-22).
+- .kiro/specs/platform/design.md v1.4 - the architecture baseline. Especially: 2.4 module map
+  (shift-handoffs row), 3.1 check stages, 3.7 privacy by DTO, 4.1 unit of work, 4.2 locks L07 to
+  L10 and L12, 4.3 constraints (uq_handoff_offers_active_slot), 4.5 lazy transitions (settle),
+  5.3 table handoff_offers, 6.1 paging, 6.3 Emergency Override request shape, 6.4 routes H1 to H10,
+  8.8 screens SCR-12, SCR-13, SCR-23, Appendix A.
+- .kiro/specs/weekly-schedule/design.md v1.1: section 2.5 (hooks this spec must provide:
+  handoff_service.lock_active_offer_for_slot, cancel_for_assignment_change, settle_offers), 3.4
+  (settle of schedules), 5.2 (where S7 calls the hooks).
+- .kiro/specs/rule-engine/design.md v1.2: the Claimant validation scope (REQ-RULE-05.3).
+- The requirements of emergency-override (override on approval, REQ-OVER-02.4) and audit-log
+  (HANDOFF_APPROVED, HANDOFF_REJECTED, HANDOFF_CANCELLED, HANDOFF_EXPIRED).
+- .kiro/specs/weekly-schedule/design.md v1.1 as an example of the expected format.
+- Steering: #business-rules, #security-policies, #structure, #tech, #spec-conventions.
+
+Rules:
+- Start with "Version: 1.0" and a change log table (#spec-conventions, Versioning).
+- Platform design v1.4 is the baseline: refer to it by section number and do not repeat or
+  redefine it. Do not add a table, column, route, role, environment variable, dependency or error
+  code that platform design does not list; if one is needed, put it under Open Questions as
+  "Team decision needed".
+- Adopt the three hook signatures of weekly-schedule design 2.5 as written. If one must change,
+  keep it and list the change under Open Questions as "Team decision needed: change to
+  weekly-schedule design 2.5".
+- The override part of H8 belongs to emergency-override: design here only the hook, as
+  weekly-schedule design 5.2 does for S7 (override_service.decide and apply).
+- Every design element names the REQ-HANDOFF / NFR IDs it implements.
+- Do not contradict steering or any requirement. Where a requirement says "Deferred to
+  design.md", decide it here and name the requirement or open question you close.
+- Diagrams in Mermaid inside design.md.
+- Keep the document explainable by every team member: target about 400 to 600 lines.
+- Do not add a property-based testing library; verify correctness properties with parametrized
+  pytest tests. Do not write tasks.md.
+
+Required sections of design.md:
+1. Overview: what this spec owns and what it delegates (rule-engine, emergency-override,
+   weekly-schedule, audit-log), and a requirement coverage table (REQ-HANDOFF-01 to 22 -> section).
+2. Components: domain/handoff.py, handoff_service.py, handoff_repository.py, api module and
+   schemas of the module map, plus the hooks provided to weekly-schedule. Public functions with
+   typed signatures; domain/ receives "now" as an argument.
+3. Offer lifecycle: Mermaid state diagram OPEN -> CLAIMED -> APPROVED, with REJECTED, CANCELLED
+   (cancellation_source EMPLOYEE or SYSTEM) and EXPIRED; actor and guard of every transition;
+   terminal states and no return to OPEN (REQ-HANDOFF-17); a table of what each action does in
+   each state.
+4. Creating and claiming (REQ-HANDOFF-01 to 06): eligibility checks in check order, one active
+   offer per slot, visibility of open offers by Job Role (never the offerer's identity before a
+   claim), the atomic claim (L08).
+5. Approval (REQ-HANDOFF-07 to 10): Claimant re-validation scope, transfer of the assignment in
+   one transaction with the audit entry, the override hook, lock L09 and the order of steps.
+6. Rejection, cancellation and automatic cancellation (REQ-HANDOFF-11 to 14): reason rules, who may
+   cancel, and the SYSTEM cancellation called by weekly-schedule S7 (the hooks of section 2).
+7. Expiry (REQ-HANDOFF-15, 16): the exact instant (shift start, equality case), the settle step of
+   offers (L12) and when it runs (H routes, weekly-schedule S7 and S9, reads), why locking a
+   schedule does not expire offers.
+8. Views (REQ-HANDOFF-18, 19): one DTO per audience (platform 3.7); what an Employee sees before and
+   after a claim; Shift Manager and HR Admin lists with filters and paging (closes requirements open
+   question 12 together with section 9).
+9. API details for H1 to H10: request and response DTOs (field names and types), success status,
+   and the error cases per route in the platform check order.
+10. Audit entries (REQ-HANDOFF-20): action, actor, entity and details for each of the four actions;
+    same transaction as the change.
+11. Concurrency (REQ-HANDOFF-22): every pair of competing actions on one offer (claim vs claim,
+    claim vs cancel, approve vs reject, approve vs expiry, cancel vs assignment change) and who wins.
+12. Sequence diagrams (Mermaid): (a) claim and approval with re-validation, (b) approval blocked by a
+    violation, (c) SYSTEM cancellation during a Shift Manager assignment change, (d) expiry settled
+    on read.
+13. Screens SCR-12, SCR-13, SCR-23: what each shows, actions, error display, query keys to
+    invalidate.
+14. Correctness properties (for example: at most one active offer per slot; an offer never returns
+    to OPEN; every terminal transition writes exactly one audit entry) with requirement IDs.
+15. Testing: unit tests for the state machine and expiry with the fake clock (1 second before, at
+    and after shift start), integration tests for every route, every lock of L07 to L10 and L12, the
+    hooks called by weekly-schedule, and Playwright journeys for offer, claim, approve and reject.
+    Test names carry REQ IDs.
 16. Open Questions: only what this document cannot decide.
 ```

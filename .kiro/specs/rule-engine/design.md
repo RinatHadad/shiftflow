@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | `qualification_service.employees_holding` added for weekly-schedule S14 (REQ-SCHED-17). | weekly-schedule design review: a service may use another feature only through its services (platform 2.2), not its repositories. |
 | 2026-12-12 | Updated to requirements v1.2 and platform design v1.2: `PolicyUpdate` keeps StrictInt and cites REQ-RULE-07.5 (`8.0` rejected); new 9.3 (SCR-27 Job Roles) and 9.4 ("My Job Roles" panel on SCR-10); former Open Questions 1 and 2 removed (closed by platform 2.4, 6.1 and 8.8); Open Question 3 passed to the audit-log design; 1.3 and Testing Strategy updated. | Team decisions on the review of v1.0. |
 | 2026-12-12 | Initial design of the Scheduling Rule Engine, Scheduling Policy and Job Roles (requirements v1.1, platform design v1.1 as baseline). | Design milestone for the `rule-engine` specification. |
 
@@ -126,7 +127,7 @@ The ranges live only here. The request DTO (7.1) reads them, and the `CHECK` con
 | `services/validation_service.py` | Loads data, builds `ShiftSpan`s, calls `evaluate_scope`. Takes the open `Session` of the caller. Takes no lock itself (the caller holds the locks of platform 4.2). Never filters on `is_active`. | `validate_assignment(session, *, slot_id: UUID, employee_id: UUID) -> tuple[Violation, ...]`; `validate_schedule(session, *, schedule_id: UUID) -> tuple[Violation, ...]`; `validate_claimant(session, *, slot_id: UUID, claimant_id: UUID) -> tuple[Violation, ...]` | REQ-RULE-05, 06 |
 | `services/policy_service.py` | Read, update, audit entry of the policy. | `read() -> PolicyRead`; `current_values(session) -> PolicyValues`; `update(*, actor: Actor, body: DeferredBody[PolicyUpdate]) -> PolicyRead` | REQ-RULE-07, 08, 09 |
 | `services/job_role_service.py` | Catalogue and the deactivation guard. | `list_all() -> list[JobRoleRead]`; `create(*, actor, body) -> JobRoleRead`; `rename(*, actor, job_role_id: str, body) -> JobRoleRead`; `deactivate(*, actor, job_role_id: str) -> JobRoleRead`; `reactivate(*, actor, job_role_id: str) -> JobRoleRead`; `lock_active_for_slot(session, job_role_id: UUID) -> None` | REQ-RULE-10, 11 |
-| `services/qualification_service.py` | Employee list, Qualifications. | `list_employees() -> list[EmployeeRead]`; `list_for_user(*, actor, user_id: str) -> QualificationsRead`; `add(*, actor, user_id: str, body) -> QualificationsRead`; `remove(*, actor, user_id: str, job_role_id: str) -> None` | REQ-RULE-12 |
+| `services/qualification_service.py` | Employee list, Qualifications. | `list_employees() -> list[EmployeeRead]`; `list_for_user(*, actor, user_id: str) -> QualificationsRead`; `add(*, actor, user_id: str, body) -> QualificationsRead`; `remove(*, actor, user_id: str, job_role_id: str) -> None`; `employees_holding(session, job_role_id: UUID) -> list[EmployeeBrief]` (`id`, `full_name`, `is_active`; every Employee holding the Job Role, inactive ones included; read-only, runs in the caller's transaction; used by weekly-schedule S14) | REQ-RULE-12, REQ-SCHED-17 |
 | `repositories/policy_repository.py` | `get(session)`, `get_for_update(session)`, `save(session, values, updated_at, updated_by)`. | | REQ-RULE-07 |
 | `repositories/job_role_repository.py` | CRUD on `job_roles`; `count_future_slots_requiring(session, job_role_id, now) -> int` (reads `shift_slots`: `start_time > now`). | | REQ-RULE-10, 11 |
 | `repositories/qualification_repository.py` | `for_employees(session, ids) -> dict[UUID, frozenset[UUID]]` (no join on `job_roles.is_active`), add, remove, `count_future_assigned_requiring(session, employee_id, job_role_id, now) -> int`. | | REQ-RULE-12 |
