@@ -1,9 +1,11 @@
 # Design Prompts - ShiftFlow
 
-Version: 1.13
+Version: 1.15
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | Outcome of prompt 8b (public-holidays design v1.1 accepted); prompt 9 (hours-summary) | Last feature in the run order |
+| 2026-12-13 | Outcome of prompt 8 and fix prompt 8b (public-holidays design v1.1) | public-holidays design review (ai-review-log #34) |
 | 2026-12-13 | Outcome of prompt 7b (audit-log design v1.1 accepted); prompt 8 (public-holidays) | Next spec in the run order |
 | 2026-12-13 | Outcome of prompt 7 and fix prompt 7b (audit-log design v1.1) | audit-log design review (ai-review-log #33) |
 | 2026-12-13 | Outcome of prompt 6b (emergency-override design v1.1 accepted); prompt 7 (audit-log) | Next spec in the run order |
@@ -980,4 +982,129 @@ Required sections of design.md:
     a stub provider, MCP tool tests (auth, input validation, read-only user, parity), the offline
     guard, and one Playwright journey for Manual Refresh. Test names carry REQ IDs.
 13. Open Questions: only what this document cannot decide.
+```
+
+### Outcome of prompt 8
+
+Kiro wrote `public-holidays/design.md` v1.0 (610 lines). Review: ai-review-log #34.
+
+| Point | Decision |
+| --- | --- |
+| Which days are public holidays (platform Q-05) | Team decided: statutory rest days only, Kiro's list (Yom Tov days and Yom HaAtzma'ut); platform 14.2 closed (v1.8) |
+| Open question 1: who computes the covered years | `schedule_service.create` calls `domain.holiday.covered_years` (weekly-schedule design v1.4, 2.5) |
+| Open question 2: Hebcal stub for Playwright | Test-only Compose override `frontend/e2e/docker-compose.e2e.yml` with a `hebcal-stub` service and `HEBCAL_API_BASE_URL` pointing to it (platform design v1.8, 9.1); works on Linux and in CI |
+| Open questions 3 and 4 | Stay deferred (MCP spike R-03, first recorded response) |
+| Kiro's other choices (30-day rule with equality, one Hebcal call, lock timeout as a failed attempt, attempt time after the lock, reject long names, years outside 2000 to 2100 as `NO_DATA`, no holiday flag in MCP tools) | Accepted |
+
+### 8b. public-holidays fix (same session or a new one)
+
+```text
+Update .kiro/specs/public-holidays/design.md from Version 1.0 to 1.1 with a change log line.
+Change only this file. Read first: the change logs of .kiro/specs/platform/design.md v1.8 and
+.kiro/specs/weekly-schedule/design.md v1.4, platform 9.1 ("End-to-end override") and 14.2 (Q-05),
+and the holiday_service row of weekly-schedule design 2.5.
+
+Team decisions on the review of v1.0:
+1. The team confirmed D1 (statutory rest days: Yom Tov days and Yom HaAtzma'ut). Platform 14.2 now
+   marks Q-05 closed by 4.1 and 4.2; no change to 4.1 is needed.
+2. Open Question 1 is closed: weekly-schedule design v1.4 (2.5) calls domain.holiday.covered_years.
+   Cite it in 3.2 and remove the question.
+3. Open Question 2 is closed by platform design v1.8, 9.1: the Playwright journey runs with the
+   Compose override frontend/e2e/docker-compose.e2e.yml, whose hebcal-stub service serves recorded
+   responses from frontend/e2e/hebcal-fixtures/, and HEBCAL_API_BASE_URL points to it. Stopping
+   hebcal-stub simulates Hebcal down. Update the Testing section and remove the question; do not use
+   host.docker.internal.
+4. Open Questions 3 and 4 stay as they are (keep their numbers).
+5. Change the baselines to platform design v1.8 and weekly-schedule design v1.4 (not in the v1.0
+   change log row).
+
+Rules: do not change anything else; keep every REQ ID reference. Do not write tasks.md.
+```
+
+### Outcome of prompt 8b
+
+`public-holidays/design.md` v1.1 accepted without changes. Kiro chose the year 2099 for the recorded Hebcal response; the journey creates the week of Sunday 2099-01-04 (checked: a Sunday, inside the valid range 2000 to 2100, one calendar year only), so the journey does not depend on today's date.
+
+## 9. hours-summary
+
+```text
+This is the DESIGN phase of the existing spec .kiro/specs/hours-summary/. Its requirements.md
+(v1.1) is already approved. Write .kiro/specs/hours-summary/design.md only. Do not change
+requirements.md, steering or any other file.
+
+Inputs (read all of them first):
+- .kiro/specs/hours-summary/requirements.md (REQ-REPORT-01 to REQ-REPORT-11).
+- .kiro/specs/platform/design.md v1.8 - the architecture baseline. Especially: 2.2 layer rules
+  (read and lock other features' rows only in your own repository; change them never), 2.4 module
+  map (hours-summary row), 3.1 check stages, 3.7 privacy by DTO, 4.4 clock and time zone (exact
+  seconds, rounding), 4.5 lazy transitions (T1 to T3 settle the schedule of the week), 5.3 tables
+  weekly_schedules (weekly_hour_cap_at_publish), shift_slots (assigned_via_override),
+  publication_override_employees, 6.1 paging and number formats, 6.2 Hours summary shape (closes
+  the platform part of requirements open question 11), 6.4 routes T1 to T3, 8.8 screens SCR-14 and
+  SCR-24, 10 performance, Appendix A.
+- The specs whose data this one reads:
+  - weekly-schedule design v1.4: lifecycle and settle (3, 4.5 of platform), cap snapshot (6.2),
+    visibility rules (9), assigned_via_override (5.1).
+  - emergency-override design v1.2: when assigned_via_override and publication_override_employees
+    are written (4.3, 4.4).
+  - shift-handoffs design v1.3: approval moves the assignment to the Claimant (5.3).
+  - public-holidays design v1.1: holiday_service.holiday_dates and covered_years (Holiday Shift
+    count).
+  - rule-engine design v1.2: how R4_WEEKLY_CAP counts hours (3.5), so the totals match exactly.
+- .kiro/specs/public-holidays/design.md v1.1 as an example of the expected format.
+- Steering: #business-rules, #security-policies (visibility matrix: Employees never see coworkers'
+  hours), #structure, #tech, #spec-conventions.
+
+Rules:
+- Start with "Version: 1.0" and a change log table (#spec-conventions, Versioning).
+- Platform design v1.8 is the baseline: refer to it by section number and do not repeat or
+  redefine it. Do not add a table, column, route, role, environment variable, dependency or error
+  code that platform design does not list; if one is needed, put it under Open Questions as
+  "Team decision needed".
+- This spec is read-only (REQ-REPORT-11): it writes nothing except the settle step that platform
+  4.5 already assigns to T1 to T3.
+- Every design element names the REQ-REPORT / NFR IDs it implements.
+- Do not contradict steering or any requirement. Where a requirement says "Deferred to
+  design.md", decide it here and name the requirement or open question you close.
+- Diagrams in Mermaid inside design.md.
+- Keep the document explainable by every team member: target about 300 to 450 lines.
+- Do not add a property-based testing library; verify correctness properties with parametrized
+  pytest tests. Do not write tasks.md.
+
+Required sections of design.md:
+1. Overview: what this spec owns and what it reads from other specs, and a requirement coverage
+   table (REQ-REPORT-01 to 11 -> section).
+2. Components: domain/hours.py (pure calculation), services/hours_summary_service.py,
+   repositories/hours_repository.py, api/hours_summaries.py, schemas/hours.py. Public functions with
+   typed signatures; domain/ receives the data and the time zone as arguments.
+3. Week selection and counted schedules (REQ-REPORT-01, 02): the week_start parameter (a Sunday in
+   the business time zone; closes the date-format part of requirements open question 11), default
+   week, which schedule states count, and why a DRAFT or OPEN_FOR_AVAILABILITY week looks exactly
+   like a week with no schedule to an Employee.
+4. Calculation (REQ-REPORT-03 to 06, 10): Total Assigned Hours in exact seconds (the same counting as
+   R4_WEEKLY_CAP: which slots, slots across midnight, daylight saving), the Stored Weekly Cap,
+   Hours Remaining and Hours Exceeded with the equality case and rounding only for display, the
+   Holiday Shift count, the Override Indicator from assigned_via_override and
+   publication_override_employees (current assignments only), and the handoff case. Include a
+   worked example table with one Employee per case.
+5. Views and privacy (REQ-REPORT-07, 08, 09): T1 own row, T2 Compliance Summary (all Employees,
+   including those with zero hours; deactivated Employees), T3 one Employee; what each audience may
+   see; never Justification or Rule Codes; check order and error cases.
+6. Queries and performance (REQ-REPORT-11, NFR-PERF): which queries, how many per request, indexes
+   used, read-only transaction after the settle step.
+7. API details for T1 to T3: request and response DTOs (field names, types, units, number format),
+   success status, error cases in the platform check order (closes the rest of requirements open
+   question 11).
+8. Sequence diagrams (Mermaid): (a) T2 for a LOCKED week that settles first, (b) T1 for a DRAFT week.
+9. Screens SCR-14 and SCR-24: week picker, table columns, units and formatting, badges for
+   exceeded and override, empty state, error display, query keys (and which mutations of other specs
+   invalidate ['hours-summaries']).
+10. Correctness properties (for example: the Total Assigned Hours of an Employee equal the sum used
+    by R4_WEEKLY_CAP for the same week; an Employee never receives another Employee's row; the
+    calculation writes nothing) with requirement IDs.
+11. Testing: unit tests for the calculation with the fake clock (equality at the cap, daylight-saving
+    weeks, slot across midnight, handoff), integration tests for T1 to T3 and the settle step,
+    privacy tests, the NFR-PERF timing test, and one Playwright journey per screen. Test names
+    carry REQ IDs.
+12. Open Questions: only what this document cannot decide.
 ```

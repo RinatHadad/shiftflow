@@ -1,7 +1,8 @@
-Version: 1.7
+Version: 1.8
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | 9.1: test-only Compose override `frontend/e2e/docker-compose.e2e.yml` with a Hebcal stub for the end-to-end journeys. 14.2: Q-05 closed by public-holidays design 4.1 and 4.2. | public-holidays design review (its open question 2): the `mcp` container must reach a Hebcal stub on Linux and in CI, where `host.docker.internal` does not exist. |
 | 2026-12-13 | 3.2: U1 parses its query before the settle step; the test assertion of `CheckPipeline` allows a later stage, as 3.1 v1.6 already says. 4.5: U1 settles all due schedules and all due offers first. | audit-log design review (its open questions 1 and 2); team decision on shift-handoffs open question 4. |
 | 2026-12-13 | 3.1: after the set comparison, the override step may raise `422 VALIDATION_ERROR` for Confirmation and Justification; `CheckPipeline` allows a step to raise an error of a later stage. 6.2: `overridden_rule_codes` next to `override_applied` in the results of S7, S9 and H8. | emergency-override design review (its open questions 4 and 6). |
 | 2026-12-13 | 2.2 Services row: another feature's data is changed only through its service; a feature's own repository may read and lock another feature's rows in the lock order of 4.2. | shift-handoffs design review (H1 locks the slot of weekly-schedule while creating an offer); makes the rule applied in rule-engine design v1.2 and weekly-schedule design v1.2 explicit. |
@@ -1236,6 +1237,8 @@ One file, `docker-compose.yml`, with four services on the default Compose networ
 
 New files: `backend/Dockerfile`, `backend/docker/entrypoint.sh`, `backend/docker/db-init/01-roles-and-databases.sh`, `frontend/Dockerfile`, `frontend/nginx.conf`. They lie inside `backend/` and `frontend/` and are not listed in the tree of `structure.md`.
 
+**End-to-end override (tests only).** `frontend/e2e/docker-compose.e2e.yml` is used together with `docker-compose.yml` only by the Playwright journeys (`docker compose -f docker-compose.yml -f frontend/e2e/docker-compose.e2e.yml up`). It adds the service `hebcal-stub` (the `backend` image, command `python -m http.server 8080 --directory /fixtures`, recorded Hebcal responses from `frontend/e2e/hebcal-fixtures/` mounted read-only, no published port) and sets `HEBCAL_API_BASE_URL=http://hebcal-stub:8080/hebcal` for `mcp`. `http.server` ignores the query string, so the stub returns one recorded response for every request and the journey refreshes the calendar year of that response. Stopping `hebcal-stub` simulates the provider being down. No new environment variable; the one-command start (9.5) does not use this file. Implements public-holidays design 12 (Playwright journey for Manual Refresh).
+
 ### 9.2 Environment variables
 
 All values come from `.env` (copied from `.env.example`, ignored by Git). Every variable that the backend, the MCP server or the frontend reads is listed here and in `.env.example`; a test compares the settings registry with `.env.example` (NFR-REL-04.4).
@@ -1462,7 +1465,7 @@ For every Action Name and every injected failure of the audit insert or of the c
 | Q-02 | Add the `tzdata` Python package (Windows laptops and minimal images have no time zone database). It is a new dependency under the change control of `tech.md`. | Closed (team, 2026-12-12): added, ADR-009. |
 | Q-03 | Order of the Emergency Override checks inside stage 5, and the case of an unknown rule code next to a mismatch: REQ-OVER-12.6 says `409` wins over `422` for an invalid rule code, while the boundary table of REQ-OVER-06 shows `422` for a named set with an unknown value. | Closed (team, 2026-12-12): an unknown Rule Code is checked before the set comparison and always gives `422` `VALIDATION_ERROR`; the `409` `CONFLICT` checks still win. REQ-OVER-12.6 amended and REQ-OVER-12.8 added (emergency-override v1.2). The order inside stage 5 stays with emergency-override design.md. |
 | Q-04 | Exact end instant of a Work Week for `COMPLETED` (Saturday 23:59:00, or the following Sunday 00:00) and the equality case "exactly at". | Closed (2026-12-13) by weekly-schedule design 3.3: the Work Week ends at the next Sunday `00:00` local (half-open); `COMPLETED` needs `now >` that instant and `now >` the end of every slot. |
-| Q-05 | Which Hebcal event categories count as public holidays, and how two events on one date are stored (the table keeps one row per date, REQ-HOL-03.5). | Deferred to public-holidays design.md |
+| Q-05 | Which Hebcal event categories count as public holidays, and how two events on one date are stored (the table keeps one row per date, REQ-HOL-03.5). | Closed (2026-12-13) by public-holidays design 4.1 and 4.2: Yom Tov days and Yom HaAtzma'ut (the statutory rest days); one row per date, names joined with "; ". |
 | Q-06 | `.env.example` needs the nine additional variables of 9.2, and `.kiro/settings/mcp.json.example` must be created. This design does not write them. | Closed (team, 2026-12-12): variables added, `mcp.json.example` created (9.2). |
 | Q-07 | Wording and layout of the Privacy Notice. | Closed (2026-12-12) by auth-and-roles design 7.2 (final wording and layout). |
 | Q-08 | `domain-class.puml` additions of 5.4 and the PNG export of `component.puml`. | Closed (team, 2026-12-12): `domain-class.puml` updated (5.4); PNG exports of `domain-class` and `component` are made by the team. |
