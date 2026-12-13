@@ -1,9 +1,11 @@
 # Design Prompts - ShiftFlow
 
-Version: 1.3
+Version: 1.5
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | Outcome of prompt 3b (auth-and-roles design v1.1 accepted); prompt 4 (weekly-schedule) | Next spec in the run order |
+| 2026-12-12 | Outcome of prompt 3 and fix prompt 3b (auth-and-roles design v1.1) | auth-and-roles design review (ai-review-log #28) |
 | 2026-12-12 | Outcome of prompt 2b (rule-engine design v1.1 accepted); prompt 3 (auth-and-roles) | Next spec in the run order |
 | 2026-12-12 | Outcome of prompt 2 and fix prompt 2b (rule-engine design v1.1); note for prompt 7 | rule-engine design review (ai-review-log #27) |
 | 2026-12-12 | Outcome of prompt 1 and team decisions on the platform design; prompt 2 (rule-engine) with the common rules for every feature design | Platform design v1.1 accepted |
@@ -321,4 +323,136 @@ Required sections of design.md:
    route table, timing comparison for REQ-AUTH-02, and Playwright journeys for login per role and
    the privacy link. Test names carry REQ IDs.
 10. Open Questions: only what this document cannot decide.
+```
+
+### Outcome of prompt 3
+
+Kiro wrote `auth-and-roles/design.md` v1.0 (512 lines; over the 400 target because of the notice text, the timeline and the test tables, accepted). Review: ai-review-log #28.
+
+| Point | Decision |
+| --- | --- |
+| Open question 1: `core/` needs `SystemRole` | Accepted: `core/routing.py` and `core/security.py` may import `domain/enums.py` only (platform design v1.3, 2.2) |
+| Open question 2: `X-Request-ID` not readable by the SPA | Accepted: exposed header (platform design v1.3, 3.5) |
+| Open question 3: lock timeout on login | Accepted: generic `401`, stores nothing (platform design v1.3, 3.6) |
+| Kiro's choices (failure exactly 15:00 old is outside the window, unlocked at `locked_until`, deletion of old rows at each failure, dummy verification, deactivated User `401`, 1 HR + 2 SM + 8 Employees seeded once, non-dismissible Employee banner) | Accepted |
+| Seed HR Admin "Rina Hadad" | Too close to team member Rinat Hadad; replaced (prompt 3b) |
+| Notice sentence on failed login attempts | Reworded (prompt 3b) |
+
+### 3b. auth-and-roles fix (same session or a new one)
+
+```text
+Update .kiro/specs/auth-and-roles/design.md from Version 1.0 to 1.1 with a change log line.
+Change only this file. Read first: the change log of .kiro/specs/platform/design.md v1.3 and its
+sections 2.2, 3.5 and 3.6.
+
+Team decisions on the review of v1.0:
+1. Open Questions 1, 2 and 3 are accepted as proposed and are now written into platform design
+   v1.3 (2.2: core/routing.py and core/security.py may import domain/enums.py; 3.5: exposed header
+   X-Request-ID; 3.6: lock timeout on the login route gives the generic 401). Remove them from
+   Open Questions (write "None." if nothing is left), and change the references in 2.7 and 3.4
+   to cite platform 2.2 and 3.6 v1.3. Change "platform design v1.2" to v1.3 in 1.1.
+2. Seed accounts (section 6): "Rina Hadad" is almost the name of a team member. Replace all eleven
+   names with clearly invented names that match no team member (Rinat Hadad, Daniela Grouz,
+   Shay Shalom) and no well-known person. Keep the emails, roles and counts.
+3. Privacy Notice (7.2), first section: replace the sentence about failed login attempts with:
+   "Failed login attempts are kept only to protect your account. Attempts older than 15 minutes
+   are deleted at the next failed attempt, and all of them are deleted when you log in
+   successfully."
+
+Rules: do not change anything else; keep every REQ ID reference. Do not write tasks.md.
+```
+
+### Outcome of prompt 3b
+
+`auth-and-roles/design.md` v1.1 accepted without changes: Open Questions "None.", eleven invented seed names that match no team member, the reworded notice sentence, references to platform design v1.3. Platform Q-07 (Privacy Notice wording) is now closed by auth-and-roles design 7.2; its status in platform 14.2 is updated with the next platform version.
+
+## 4. weekly-schedule
+
+The largest feature (17 requirements, 137 criteria), so the length target is higher than for the other features.
+
+```text
+This is the DESIGN phase of the existing spec .kiro/specs/weekly-schedule/. Its requirements.md
+(v1.2) is already approved. Write .kiro/specs/weekly-schedule/design.md only. Do not change
+requirements.md, steering or any other file.
+
+Inputs (read all of them first):
+- .kiro/specs/weekly-schedule/requirements.md (REQ-SCHED-01 to REQ-SCHED-17).
+- .kiro/specs/platform/design.md v1.3 - the architecture baseline. Especially: 2.4 module map
+  (weekly-schedule row), 3.1 check stages, 3.7 privacy by DTO, 4.1 unit of work, 4.2 locks L01 to
+  L07, 4.3 constraints, 4.4 clock and time zone, 4.5 lazy transitions (settle), 5.3 tables
+  weekly_schedules, shift_slots, availability_submissions, publication_override_employees,
+  6.2 shared response shapes, 6.3 Emergency Override request shape, 6.4 routes S1 to S14,
+  8.8 screens SCR-10, SCR-11, SCR-20, SCR-21, SCR-22, 10.2 validation performance, 14.2 Q-04,
+  Appendix A.
+- .kiro/specs/rule-engine/design.md v1.1 (validation_service interface, scopes, ViolationRead).
+- The requirements of the specs this one calls or is called by: emergency-override (override on
+  S7 and S9), shift-handoffs (auto-cancel of an active offer when a Shift Manager changes the
+  assignment), audit-log (SCHEDULE_PUBLISHED, SCHEDULE_LOCKED, SCHEDULE_COMPLETED), public-holidays
+  (holiday flags and retrieval started by S2), hours-summary (cap snapshot).
+- .kiro/specs/auth-and-roles/design.md v1.1 as an example of the expected format.
+- Steering: #business-rules, #security-policies, #structure, #tech, #spec-conventions.
+
+Rules:
+- Start with "Version: 1.0" and a change log table (#spec-conventions, Versioning).
+- Platform design v1.3 is the baseline: refer to it by section number and do not repeat or
+  redefine it. Do not add a table, column, route, role, environment variable, dependency or error
+  code that platform design does not list; if one is needed, put it under Open Questions as
+  "Team decision needed".
+- The override part of S7 and S9 belongs to emergency-override: design here only the hook (where
+  the override request enters, what weekly-schedule passes and gets back), not the override rules.
+  The same for the handoff auto-cancel (shift-handoffs) and the holiday retrieval (public-holidays).
+- Every design element names the REQ-SCHED / NFR IDs it implements.
+- Do not contradict steering or any requirement. Where a requirement says "Deferred to
+  design.md", decide it here and name the requirement or open question you close.
+- Diagrams in Mermaid inside design.md.
+- Keep the document explainable by every team member: target about 450 to 650 lines.
+- Do not add a property-based testing library; verify correctness properties with parametrized
+  pytest tests. Do not write tasks.md.
+
+Required sections of design.md:
+1. Overview: what this spec owns and what it delegates (rule-engine, emergency-override,
+   shift-handoffs, audit-log, public-holidays), and a requirement coverage table (REQ-SCHED-01 to
+   17 -> section).
+2. Components: the domain modules (lifecycle.py, shift_slot.py), the five services and the
+   repositories of the module map. Public functions with typed signatures; domain/ receives "now",
+   the time zone and the policy as arguments.
+3. Lifecycle (REQ-SCHED-01, 04, 05, 06): Mermaid state diagram DRAFT -> OPEN_FOR_AVAILABILITY ->
+   PUBLISHED -> LOCKED -> COMPLETED with the actor (Shift Manager or SYSTEM) and the guard of each
+   transition; the lock deadline computed from the lock offset at transition time; the exact end
+   instant of a Work Week and the "exactly at" case (closes platform Q-04); how the settle step of
+   platform 4.5 runs these transitions and writes their audit entries; what is allowed and refused
+   in each state, as a table.
+4. Shift Slots (REQ-SCHED-02, 03): add, edit, delete in each state; the invariants and week
+   membership with their equality cases, including slots that cross midnight, the end of the week
+   and a daylight-saving change.
+5. Assignments (REQ-SCHED-09, 12): assign, reassign, unassign per lifecycle state; which
+   rule-engine scope is called and whether a violation is a finding (save succeeds) or a block
+   (422); the Availability Warning; the auto-cancel hook to shift-handoffs; the override hook; locks
+   (L05) and the order of steps in one transaction.
+6. Publication (REQ-SCHED-04, 10, 11, 15): validation of the whole schedule, the cap snapshot,
+   the SCHEDULE_PUBLISHED audit entry and its details, the override hook, lock L06.
+7. Availability (REQ-SCHED-07, 08, 17): the window, submit and replace a mark, the Employee view
+   and the Shift Manager and HR Admin views; lock L04.
+8. Staffing Gaps (REQ-SCHED-13).
+9. Visibility (REQ-SCHED-14): one DTO per audience (platform 3.7); what an Employee, a Shift
+   Manager and an HR Admin get from S1 and S3 in each state.
+10. Findings on successful saves (REQ-SCHED-16; closes requirements open question 14): the response
+    shape for Validation Findings and Availability Warnings, consistent with platform 6.2.
+11. API details for S1 to S14 (closes requirements open question 15): request and response DTOs
+    (field names and types), success status, and the error cases per route in the platform check
+    order.
+12. Sequence diagrams (Mermaid): (a) assignment in PUBLISHED that is blocked by a violation,
+    (b) publication with validation, cap snapshot and audit entry, (c) a read that settles a due
+    LOCKED transition.
+13. Screens: SCR-20, SCR-21 (editor for the Shift Manager, read-only for the HR Admin), SCR-22,
+    SCR-11, and the schedule part of SCR-10: what each shows per state, actions, findings and
+    warnings display, error display, query keys to invalidate.
+14. Correctness properties (for example: no state is ever skipped or reversed; a transition happens
+    at most once and writes exactly one audit entry; a refused request changes nothing) with
+    requirement IDs.
+15. Testing: unit tests for the lifecycle and slot invariants with the fake clock (1 second before,
+    at and after each deadline), integration tests for every route, every lock of L01 to L07 and the
+    settle step, the NFR-PERF-01 timing test, and Playwright journeys for create, add slots, open
+    availability, submit availability, assign and publish. Test names carry REQ IDs.
+16. Open Questions: only what this document cannot decide.
 ```

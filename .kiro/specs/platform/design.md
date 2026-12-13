@@ -1,7 +1,8 @@
-Version: 1.2
+Version: 1.3
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-12 | 2.2: `core/routing.py` and `core/security.py` may import `domain/enums.py`. 3.5: `X-Request-ID` is an exposed header. 3.6: a lock timeout on the login route gives the generic `401`, not `409`. | auth-and-roles design review (its open questions 1 to 3). |
 | 2026-12-12 | 2.4: the MCP tool `check_rule_violations` reads with the same repository methods and calls the same domain function as `validation_service`. 6.1: `ViolationRead` is the one DTO that omits fields (hours for R1 and R2, as `structure.md` requires). 8.8: SCR-10 shows the Employee's own Job Roles (R9, REQ-RULE-12.9). | rule-engine design review (rule-engine design open questions 1 and 2). |
 | 2026-12-12 | Team decisions on open questions Q-01, Q-02, Q-03, Q-06, Q-08 and Q-09 recorded in 14.2; ADR-009 (`tzdata`) added to section 11; 5.4 and 9.2 updated because `domain-class.puml`, `.env.example` and `.kiro/settings/mcp.json.example` now carry the additions. | Team review of design v1.0. |
 | 2026-12-12 | Initial system-level design: architecture, request pipeline, transactions and time, data model, API conventions, MCP integration, frontend architecture, deployment, NFR design, ADR-001 to ADR-008, risks, testing strategy. | Design milestone for the `platform` specification (requirements v1.1). |
@@ -49,7 +50,7 @@ Implements: NFR-REL-04.1, NFR-CONC-02.1 (stateless backend processes), NFR-SEC-0
 
 ### 2.2 Layer rules
 
-The import direction of `structure.md` is the rule. This design adds two edges that `structure.md` does not list because it does not mention `schemas/` and `models/` as importers: both may import enum and value-type modules of `domain/` (never the other way). They are marked with an asterisk.
+The import direction of `structure.md` is the rule. This design adds edges that `structure.md` does not list because it does not mention `schemas/`, `models/` and `core/` as importers: `schemas/` and `models/` may import enum and value-type modules of `domain/`, and `core/routing.py` and `core/security.py` may import `domain/enums.py` only, because the System Role guard needs `SystemRole` (never the other way). They are marked with an asterisk.
 
 | Layer | Folder | May import | Does | Must not |
 | --- | --- | --- | --- | --- |
@@ -61,7 +62,7 @@ The import direction of `structure.md` is the rule. This design adds two edges t
 | Schemas | `schemas/` | Pydantic, standard library, `domain/`* | Request and response DTOs, MCP result models, audit `details` models. One DTO class per audience where visibility differs (section 3.7). | Wrap ORM objects. |
 | Integrations | `integrations/` | `schemas/`, `core/` | Thin client of the MCP server; returns validated Pydantic objects. | Return raw MCP objects. |
 | MCP server | `mcp_server/` | `domain/`, `repositories/` (read methods), `schemas/`, `core/` | FastMCP tools and token middleware. | Write to the database, duplicate a rule. |
-| Core | `core/` | Standard library, third-party libraries | Settings, clock, database engine and unit of work, security helpers, error classes, check pipeline, logging. | Import `api/`, `services/`, `domain/` or any feature module. |
+| Core | `core/` | Standard library, third-party libraries, `domain/enums.py`* (only `core/routing.py` and `core/security.py`) | Settings, clock, database engine and unit of work, security helpers, error classes, check pipeline, logging. | Import `api/`, `services/`, any other `domain/` module, or any feature module. |
 
 Enforcement is by static tests that parse the imports of `backend/app/` with the standard `ast` module: import boundaries (the table above), no system clock outside `core/clock.py` (`datetime.now`, `datetime.utcnow`, `time.time`, `date.today`), no import of `core/` in `domain/`, no standard-library lock objects in `api/`, `services/`, `repositories/`, `httpx` imported only in `integrations/` and `mcp_server/`, and no `UPDATE` or `DELETE` statement on the audit table in `api/`, `services/` and `repositories/`.
 
@@ -273,7 +274,7 @@ sequenceDiagram
 
 ### 3.5 CORS
 
-`ShiftFlowCORSMiddleware` (a subclass of the Starlette `CORSMiddleware`) allows only the origins in `CORS_ORIGINS`, `allow_credentials=True`, methods `GET, POST, PUT, PATCH, DELETE`, headers `Content-Type, X-CSRF-Token`. A request from another origin gets no `Access-Control-Allow-*` header. The subclass replaces the plain-text `400` of a rejected preflight with `403` and the standard JSON error body, so that no response of the backend leaves the error format (NFR-SEC-03.3). Settings reject `*` at startup. Implements REQ-AUTH-06, NFR-SEC-01.4.
+`ShiftFlowCORSMiddleware` (a subclass of the Starlette `CORSMiddleware`) allows only the origins in `CORS_ORIGINS`, `allow_credentials=True`, methods `GET, POST, PUT, PATCH, DELETE`, headers `Content-Type, X-CSRF-Token`, exposed header `X-Request-ID` (so the SPA can show it for a `500`, section 8.5). A request from another origin gets no `Access-Control-Allow-*` header. The subclass replaces the plain-text `400` of a rejected preflight with `403` and the standard JSON error body, so that no response of the backend leaves the error format (NFR-SEC-03.3). Settings reject `*` at startup. Implements REQ-AUTH-06, NFR-SEC-01.4.
 
 ### 3.6 Error handling
 
@@ -299,7 +300,7 @@ Handlers:
 - `AppError` is rendered with its status, code, a human-readable English message and its extra fields. `violations` entries have the format of `structure.md` (`rule_code`, `employee_id`, `shift_slot_ids`, and `measured_hours`, `limit_hours` for `R3_MIN_REST` and `R4_WEEKLY_CAP` only, rounded to 2 decimals).
 - Starlette `HTTPException` (unknown route, unsupported method) is mapped to `NOT_FOUND` or `METHOD_NOT_ALLOWED`; `RequestValidationError` (not expected, since input is deferred) is mapped to `VALIDATION_ERROR`.
 - Any other exception is logged once with the request ID (traceback allowed in the log, engine parameters hidden, section 3.8) and answered with `500` and the body `{"detail": {"code": "INTERNAL_ERROR", "message": "An internal error occurred."}}`, no other field and no internal text (NFR-SEC-03.1, 03.2).
-- Database errors are mapped by `core/errors.map_db_error`: unique or exclusion violation of a named constraint (table in section 4.3) to `ConflictError`; `55P03` (lock not available, lock timeout), `40P01` (deadlock) and `40001` (serialization failure) to `ConflictError`, so that a lost concurrent request is a `409` and never a `500` (NFR-CONC-01.5); every other `DBAPIError` to `InternalError`.
+- Database errors are mapped by `core/errors.map_db_error`: unique or exclusion violation of a named constraint (table in section 4.3) to `ConflictError`; `55P03` (lock not available, lock timeout), `40P01` (deadlock) and `40001` (serialization failure) to `ConflictError`, so that a lost concurrent request is a `409` and never a `500` (NFR-CONC-01.5); every other `DBAPIError` to `InternalError`. One exception: on the login route (A2) a lock timeout (`55P03`) gives the generic `401 INVALID_CREDENTIALS` and stores nothing, because a `409` happens only for an existing account and would reveal it (REQ-AUTH-02.6; auth-and-roles design 3.4).
 - The `VALIDATION_ERROR` field list is the one addition to the body of `structure.md`. It carries API field names and a message, never internal text, and lets the UI mark the field (tech.md, "clear validation feedback").
 - Responses never include stack traces, SQL, file paths, module names or secrets (NFR-SEC-03.2, NFR-PRIV-03.3).
 
