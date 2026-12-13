@@ -1,7 +1,8 @@
-Version: 1.6
+Version: 1.7
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | 3.2: U1 parses its query before the settle step; the test assertion of `CheckPipeline` allows a later stage, as 3.1 v1.6 already says. 4.5: U1 settles all due schedules and all due offers first. | audit-log design review (its open questions 1 and 2); team decision on shift-handoffs open question 4. |
 | 2026-12-13 | 3.1: after the set comparison, the override step may raise `422 VALIDATION_ERROR` for Confirmation and Justification; `CheckPipeline` allows a step to raise an error of a later stage. 6.2: `overridden_rule_codes` next to `override_applied` in the results of S7, S9 and H8. | emergency-override design review (its open questions 4 and 6). |
 | 2026-12-13 | 2.2 Services row: another feature's data is changed only through its service; a feature's own repository may read and lock another feature's rows in the lock order of 4.2. | shift-handoffs design review (H1 locks the slot of weekly-schedule while creating an offer); makes the rule applied in rule-engine design v1.2 and weekly-schedule design v1.2 explicit. |
 | 2026-12-13 | 4.2: L06 also takes the `scheduling_policy` row `GUARD_SHARE` (last), so the cap that validation reads and the cap stored as `weekly_hour_cap_at_publish` are the same; `GUARD_SHARE` now covers `scheduling_policy`. 14.2: Q-04 closed by weekly-schedule design 3.3, Q-07 closed by auth-and-roles design 7.2. | weekly-schedule design review: a policy update between validation and the snapshot could store a cap that validation did not use. |
@@ -184,7 +185,7 @@ stateDiagram-v2
 1. **`ShiftFlowRouter.add_api_route(..., roles=..., public=False)`.** A route must declare `roles` (a non-empty set of `SystemRole`) or `public=True`. Neither one raises an error at import time, so a route cannot be added without a decision. Only `POST /auth/login` and `GET /health` are public (REQ-AUTH-10.1, 10.2). Implements NFR-SEC-01.1, NFR-SEC-01.2.
 2. **`ShiftFlowRoute`** is the `route_class` of the router. Its handler wrapper performs stages 1 and 2 before FastAPI parses anything, then stores the actor in `request.state.actor` and the raw body bytes and raw query string in `request.state`. Endpoint functions take no FastAPI-validated body or query parameters. Path IDs are declared as `str`. This is the reason why a malformed JSON body cannot produce `422` before `401` or `403`. Implements REQ-AUTH-12.2, 12.3, 12.5.
 3. **`Deferred[T]`** (`DeferredBody[T]`, `DeferredQuery[T]`) wraps the raw input and a strict Pydantic model class. `parse()` validates (JSON in strict mode, `extra="forbid"`) and raises `ValidationFailedError` with the field list; `peek(name)` is the lenient read. Because all request models forbid unknown fields, an `override` object on a route that does not declare it gives `422 VALIDATION_ERROR` (REQ-OVER-02.6). OpenAPI schemas for deferred inputs are added to the route with `openapi_extra`, so the Route Inventory generated from the OpenAPI document stays complete.
-4. **`CheckPipeline`** is used by services for stages 3 to 7. A service registers steps as `(CheckStage, callable)` and runs them; the pipeline executes them sorted by stage (stable inside a stage) and stops at the first `AppError`. With `APP_ENV=test` the pipeline also raises `AssertionError` if the error raised by a step has another stage than the step, which catches misplaced checks in tests.
+4. **`CheckPipeline`** is used by services for stages 3 to 7. A service registers steps as `(CheckStage, callable)` and runs them; the pipeline executes them sorted by stage (stable inside a stage) and stops at the first `AppError`. With `APP_ENV=test` the pipeline also raises `AssertionError` if the error raised by a step has an earlier stage than the step (a later stage is allowed, 3.1), which catches misplaced checks in tests. One read route parses its query before the settle step: U1, so that a `422` never follows a settle that saved due SYSTEM entries (REQ-AUDIT-03.3; audit-log design D4).
 5. **Error classes carry their stage** (section 3.6), so the stage of a response is a property of the error class and not of the place where it was raised.
 
 Handler pattern (all feature designs use it):
@@ -480,6 +481,7 @@ Where it runs first:
 | H2 to H6 | - | all due offers that the response could contain (REQ-HANDOFF-15.3) |
 | H7 to H10 | the schedule of the offer | the offer |
 | T1 to T3 | the schedule of the requested week | - |
+| U1 | all `PUBLISHED` and `LOCKED` schedules that are due (`settle_due_schedules`) | all due offers (`settle_all_due_offers`) |
 | Assignment, publish, override flows | the schedule | the offer of the slot |
 
 The MCP diagnostic tools call the same pure `domain/` function with the read-only repositories and use the due state without saving it (section 7.2). Implements: REQ-SCHED-05.6 to 05.9, REQ-HANDOFF-15.7, REQ-HOL-09.6, NFR-REL-03.4.

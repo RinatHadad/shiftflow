@@ -1,7 +1,8 @@
-Version: 1.2
+Version: 1.3
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | 13.3: hint under the rejection reason. | audit-log requirements v1.2 (REQ-AUDIT-06.4). |
 | 2026-12-13 | 5.4: `OverrideOutcome` is a dataclass (emergency-override design 2.1). 9.1: `ApproveResult` has `overridden_rule_codes`. | emergency-override design review (its open questions 1 and 4); platform design v1.6. |
 | 2026-12-13 | Baseline is now weekly-schedule design v1.2. 5.2 step 5 and 5.3, 2.6 and sequence diagram (a): H8 locks the slot with `assignment_service.lock_slot_for_handoff` and writes the transfer with `assignment_service.transfer_by_handoff` (weekly-schedule 2.5a), not `shift_slot_repository`. 7.3: the Audit View settles due offers and schedules before it reads. Open Questions: 1 removed, 4 closed, 2 and 3 marked as passed to prompts 6 and 7. | Team decisions on the review of v1.0. |
 | 2026-12-13 | Initial design of Controlled One-Way Shift Handoffs: state machine, creation, claim, approval, rejection, cancellation, automatic cancellation, expiry, views, API details, audit details, concurrency, screens, tests (requirements v1.2, platform design v1.4, weekly-schedule design v1.1 and rule-engine design v1.2 as baseline). Closes requirements open question 12. | Design milestone for the `shift-handoffs` specification. |
@@ -568,7 +569,7 @@ Two tables, "Offers I made" and "Offers I claimed", with paging. Columns: shift,
 
 ### 13.3 SCR-23 `/staff/handoffs` (H2, H6, H8, H9)
 
-Table "Handoff offers" with a status filter (labelled `select`) and paging; a `weekly_schedule_id` in the page URL is applied and shown as a removable filter (the screen map gives SCR-23 no schedule picker). Columns: shift, status, offering Employee, Claimant, decided by, reason. The Shift Manager has "Approve" and "Reject" buttons on `CLAIMED` rows; the HR Admin sees the same table with no buttons. Approve sends H8 without override. A `422 RULE_VIOLATION` opens `ViolationList` with the Claimant's name from the row and the button "Apply Emergency Override"; `OverrideDialog` repeats H8 with the `override` object and shows the new list on `OVERRIDE_MISMATCH` (platform 8.5). "Reject" opens a native `<dialog>` with an optional textarea "Reason" and a 500-character counter; `VALIDATION_ERROR` shows the message under the field. A `409` shows the server message and refreshes the row with H6. Implements REQ-HANDOFF-07 to 12, 19.
+Table "Handoff offers" with a status filter (labelled `select`) and paging; a `weekly_schedule_id` in the page URL is applied and shown as a removable filter (the screen map gives SCR-23 no schedule picker). Columns: shift, status, offering Employee, Claimant, decided by, reason. The Shift Manager has "Approve" and "Reject" buttons on `CLAIMED` rows; the HR Admin sees the same table with no buttons. Approve sends H8 without override. A `422 RULE_VIOLATION` opens `ViolationList` with the Claimant's name from the row and the button "Apply Emergency Override"; `OverrideDialog` repeats H8 with the `override` object and shows the new list on `OVERRIDE_MISMATCH` (platform 8.5). "Reject" opens a native `<dialog>` with an optional textarea "Reason", the hint "Do not write names or contact details." linked with `aria-describedby` (REQ-AUDIT-06.4) and a 500-character counter; `VALIDATION_ERROR` shows the message under the field. A `409` shows the server message and refreshes the row with H6. Implements REQ-HANDOFF-07 to 12, 19.
 
 ### 13.4 Offer button on SCR-10
 

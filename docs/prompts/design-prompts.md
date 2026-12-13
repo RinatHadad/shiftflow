@@ -1,9 +1,11 @@
 # Design Prompts - ShiftFlow
 
-Version: 1.11
+Version: 1.13
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | Outcome of prompt 7b (audit-log design v1.1 accepted); prompt 8 (public-holidays) | Next spec in the run order |
+| 2026-12-13 | Outcome of prompt 7 and fix prompt 7b (audit-log design v1.1) | audit-log design review (ai-review-log #33) |
 | 2026-12-13 | Outcome of prompt 6b (emergency-override design v1.1 accepted); prompt 7 (audit-log) | Next spec in the run order |
 | 2026-12-13 | Outcome of prompt 6 and fix prompt 6b (emergency-override design v1.1); note for prompt 7 | emergency-override design review (ai-review-log #32) |
 | 2026-12-13 | Outcome of prompt 5b (shift-handoffs design v1.1 accepted, platform design v1.5); prompt 6 (emergency-override) | Next spec in the run order |
@@ -854,4 +856,128 @@ Required sections of design.md:
     filter tests, the database grant test, and one Playwright journey for SCR-25. Test names carry
     REQ IDs.
 11. Open Questions: only what this document cannot decide.
+```
+
+### Outcome of prompt 7
+
+Kiro wrote `audit-log/design.md` v1.0 (534 lines). Review: ai-review-log #33.
+
+| Point | Decision |
+| --- | --- |
+| Open question 1: no U1 row in platform 4.5 | Added (platform design v1.7) |
+| Open question 2: U1 parses its query before settling | Accepted and written into platform 3.2 v1.7; the `CheckPipeline` test assertion now allows a later stage, as 3.1 v1.6 says |
+| Open question 3: a name typed into the rejection reason or the Justification | Team decided: hint "Do not write names or contact details." under both inputs; REQ-AUDIT-06.1 covers the fields the System fills (audit-log requirements v1.2, REQ-AUDIT-06.4; `security-policies.md`; shift-handoffs design v1.3, 13.3; emergency-override design v1.2, 8) |
+| Kiro's choices (`details_users` next to `details`, write-time registry, `from` or `to` alone, `405` for any id, ORM guard, reference "rule-engine 5") | Accepted |
+
+### 7b. audit-log fix (same session or a new one)
+
+```text
+Update .kiro/specs/audit-log/design.md from Version 1.0 to 1.1 with a change log line. Change
+only this file. Read first: the change logs of .kiro/specs/audit-log/requirements.md v1.2 and
+.kiro/specs/platform/design.md v1.7, platform 3.2 item 4 and 4.5 ("Where it runs first").
+
+Team decisions on your open questions:
+1. Open Questions 1 and 2 are written into platform design v1.7 (U1 row in 4.5; U1 parses first
+   in 3.2). Cite them where the design refers to these questions, and remove the questions.
+2. Open Question 3: the team chose the hint. REQ-AUDIT-06.1 (requirements v1.2) now covers the
+   actor and the details fields the System fills, and new REQ-AUDIT-06.4 requires the hint "Do not
+   write names or contact details." under the rejection reason and the Justification (shown on
+   SCR-23 and in the override dialog, owned by shift-handoffs design v1.3 and emergency-override
+   design v1.2). Update the coverage table (06.4 -> those two designs), the writing section and
+   the Correctness Property about user IDs so they match, and remove the question.
+3. Open Questions then reads "None." unless something new remains.
+4. Change the baselines to platform design v1.7, audit-log requirements v1.2, shift-handoffs design
+   v1.3 and emergency-override design v1.2 (not in the v1.0 change log row).
+
+Rules: do not change anything else; keep every REQ ID reference. Do not write tasks.md.
+```
+
+### Outcome of prompt 7b
+
+`audit-log/design.md` v1.1 accepted without changes: open questions "None.", REQ-AUDIT-06.4 mapped to shift-handoffs 13.3 and emergency-override 8, platform v1.7 cited. Kiro's choice to leave the hint tests to the two screen designs is correct.
+
+## 8. public-holidays
+
+This spec also owns the MCP server `shift-holiday-ops-mcp` (platform 2.4), so the design is larger than its 14 requirements suggest.
+
+```text
+This is the DESIGN phase of the existing spec .kiro/specs/public-holidays/. Its requirements.md
+(v1.1) is already approved. Write .kiro/specs/public-holidays/design.md only. Do not change
+requirements.md, steering or any other file.
+
+Inputs (read all of them first):
+- .kiro/specs/public-holidays/requirements.md (REQ-HOL-01 to REQ-HOL-14).
+- .kiro/specs/platform/design.md v1.7 - the architecture baseline. Especially: 2.4 module map
+  (public-holidays row and the mcp_server/ package), 3.6 error handling (HolidayRetrievalFailed),
+  4.1 rule 5 (external calls outside a transaction), 4.2 lock L17, 4.3 uq_public_holidays_date,
+  5.3 tables public_holidays and holiday_retrievals, 5.5 column allowlist, 5.6 MCP database user,
+  6.2 Holiday data shape, 6.4 route P1, 7.1 to 7.5 (MCP server, tools, network, backend client,
+  fallback and staleness), 8.8 screen SCR-21 (holiday status), 9.1 and 9.2 (mcp container,
+  variables), 13.3 stubs and offline guard, 14.2 Q-05, ADR-005, Appendix A.
+- .kiro/specs/weekly-schedule/design.md v1.3, section 2.5: the hooks this spec must provide
+  (holiday_service.ensure_years, holiday_dates, status_for_years), and 8 (Staffing Gaps).
+- .kiro/specs/rule-engine/design.md v1.2: evaluate_scope and the MCP parity test (the diagnostic
+  tool check_rule_violations calls the same domain function).
+- .kiro/settings/mcp.json.example and .env.example (names only; never real values).
+- .kiro/specs/audit-log/design.md v1.1 as an example of the expected format.
+- Steering: #mcp-integration (Runtime Rules), #security-policies, #tech, #structure,
+  #business-rules, #spec-conventions.
+
+Rules:
+- Start with "Version: 1.0" and a change log table (#spec-conventions, Versioning).
+- Platform design v1.7 is the baseline: refer to it by section number and do not repeat or
+  redefine it. Do not add a table, column, route, role, tool, environment variable, dependency or
+  error code that platform design does not list; if one is needed, put it under Open Questions as
+  "Team decision needed".
+- Adopt the three hook signatures of weekly-schedule design 2.5 as written. If one must change, keep
+  it and list the change under Open Questions as "Team decision needed: change to weekly-schedule
+  design 2.5".
+- The MCP server is read-only (MCP user of platform 5.6) and stores nothing; the backend stores
+  holiday data (decision DD4, ADR-005). Hebcal output is untrusted input.
+- Every design element names the REQ-HOL / NFR IDs it implements.
+- Do not contradict steering or any requirement. Where a requirement says "Deferred to
+  design.md", decide it here and name the requirement or open question you close.
+- Diagrams in Mermaid inside design.md.
+- Keep the document explainable by every team member: target about 450 to 600 lines.
+- Do not add a property-based testing library; verify correctness properties with parametrized
+  pytest tests. Do not write tasks.md.
+
+Required sections of design.md:
+1. Overview: what this spec owns (holiday retrieval, storage, flags, staleness, Manual Refresh, the
+   MCP server and its three tools) and what it delegates, and a requirement coverage table
+   (REQ-HOL-01 to 14 -> section).
+2. Components: services/holiday_service.py, holiday_repository.py, integrations/ (HolidayLookup
+   protocol and MCP client), api/public_holidays.py, schemas, and the mcp_server/ package (server,
+   auth, tools, provider). Public functions with typed signatures, including the three hooks.
+3. Retrieval flow (REQ-HOL-01, 02, 06): retrieval at schedule creation (after the S2 commit,
+   outside any transaction), Manual Refresh P1, which calendar years are fetched (a week across a
+   year boundary), time limits (5 s MCP to Hebcal, 8 s backend to MCP), and why scheduling is never
+   blocked.
+4. Storage and validation (REQ-HOL-03; closes platform Q-05): which Hebcal categories count as
+   public holidays, how two events on one date are stored, validation of every field of the
+   untrusted response, replace-by-year under lock L17, a year with zero holidays.
+5. Holiday Shift flag (REQ-HOL-04): computed at read time from the local start date; a slot across
+   midnight; the DTO field of platform 6.2.
+6. Fallback, No-Data Warning and Staleness Indicator (REQ-HOL-05): the exact staleness rule and its
+   equality case, the payloads (closes the payload part of requirements open question 14), what
+   SCR-21 shows in each case.
+7. MCP server (REQ-HOL-07 to 14): transport and Bearer authentication, the three tools
+   (public-holiday lookup, staffing gap check, rule violation check) with names, input and output
+   schemas, input validation, read-only enforcement, the parity of the two diagnostic tools with the
+   backend functions, output privacy (no names, no contact details), outbound data minimization to
+   Hebcal, error codes from #mcp-integration.
+8. API details for P1 and the holiday fields in S2 and S3: request and response DTOs, success status,
+   error cases in the platform check order.
+9. Sequence diagrams (Mermaid): (a) S2 with a successful retrieval, (b) Manual Refresh with Hebcal
+   down (stored data kept, failed attempt recorded), (c) Kiro calling check_rule_violations.
+10. Screen: the holiday part of SCR-21 (flags on slots, No-Data Warning, Staleness Indicator, Manual
+    Refresh button for the Shift Manager, result messages).
+11. Correctness properties (for example: a failed retrieval never deletes stored dates; the MCP
+    server never writes; a diagnostic tool returns the same Violations as the backend for the same
+    data) with requirement IDs.
+12. Testing: unit tests for parsing and validation of Hebcal responses (recorded fixtures, no
+    network), staleness with the fake clock, integration tests for S2, P1, L17 and the fallback with
+    a stub provider, MCP tool tests (auth, input validation, read-only user, parity), the offline
+    guard, and one Playwright journey for Manual Refresh. Test names carry REQ IDs.
+13. Open Questions: only what this document cannot decide.
 ```

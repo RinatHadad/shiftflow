@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | 8: hint under the Justification. | audit-log requirements v1.2 (REQ-AUDIT-06.4). |
 | 2026-12-13 | Baselines are now platform design v1.6, weekly-schedule design v1.3 and shift-handoffs design v1.2. 2.1, 2.2, 3.2, 3.6, 5 and 7: `OverrideOutcome` is a frozen dataclass (`kind`, trimmed `justification`, `rule_codes`); `decide` returns it and `apply` reads the Justification from it, so the per-request instance state is removed. 3.1: the `422` of D5 and D7 inside the stage-5 step is allowed by platform 3.1. 3.3, 4.4 and Property 10: `assigned_via_override` is true only for `ACCEPTED` with a non-null new Employee; an unassignment in `LOCKED` sets it to false. 6: cites platform 6.2 for `overridden_rule_codes`. Open Questions 1, 2, 3, 4 and 6 removed (decided by the team); 5 is marked as passed to the audit-log design. | Team decisions on the review of v1.0. |
 | 2026-12-13 | Initial design of Emergency Overrides: decision function, check order inside stage 5, writes, concurrency, success responses, override dialog, properties, tests (requirements v1.2, platform design v1.5, weekly-schedule design v1.2, shift-handoffs design v1.1 and rule-engine design v1.2 as baseline). Closes requirements open question 14 (field-level success responses; the request shape was closed by platform 6.3). | Design milestone for the `emergency-override` specification. |
 
@@ -428,7 +429,7 @@ Platform 8.1, 8.5 and 8.8 apply. `OverrideDialog` is one presentational componen
 | When it opens | After `422 RULE_VIOLATION` from S7, S9 or H8, when the Shift Manager activates "Apply Emergency Override" in `ViolationList` (platform 8.5). On SCR-21 in `LOCKED` the Employee picker opens it first, with an empty rule list (weekly-schedule 13.2). The HR Admin and Employees never see the button. |
 | Rule Codes | Pre-filled from `detail.violations`: distinct `rule_code` values sorted R1 to R4, shown as a read-only list "Rules to override" with the Violation rows below it. They are sent as `rule_codes`. In `LOCKED` with no Violation the list reads "No rule is broken" and `rule_codes` is `[]`. |
 | Confirmation | Native checkbox "I confirm this Emergency Override. It is recorded in the audit log with my justification." Required. |
-| Justification | Labelled textarea. A counter in an element linked with `aria-describedby` shows "n / 500" for the trimmed length. The submit button is disabled until the box is checked and the trimmed length is 1 to 500. |
+| Justification | Labelled textarea with the hint "Do not write names or contact details." (REQ-AUDIT-06.4). A counter in an element linked with `aria-describedby` shows "n / 500" for the trimmed length. The submit button is disabled until the box is checked and the trimmed length is 1 to 500. |
 | Container | Native `<dialog>` opened with `showModal()`: focus moves to the first field, Escape closes, focus returns to the button that opened it. |
 | Submit | Repeats the same request with the `override` object of platform 6.3. |
 | `OVERRIDE_MISMATCH` | The dialog replaces its list with the new `detail.violations`, re-fills `rule_codes`, unchecks the Confirmation, keeps the Justification text, and shows "The violations changed. Review them and confirm again." in `ErrorSummary` (platform 8.5). |

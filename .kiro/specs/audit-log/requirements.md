@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | REQ-AUDIT-06.1 covers the `actor` and every `details` field that the System fills; new REQ-AUDIT-06.4: a hint under the two free-text inputs that end up in `details`. | audit-log design review (its open question 3): a program cannot detect a name typed into a rejection reason or a Justification, so the old wording could not be verified. |
 | 2026-12-11 | Resolved open questions with team decisions; edit/delete and single-entry responses settled | Team review of v1.0 |
 | 2026-12-11 | Initial version of the Append-Only Audit Log requirements. | First requirements draft for the `AUDIT` domain. |
 
@@ -115,9 +116,10 @@ Items that steering and the request do not decide are listed under "Open Questio
 **User Story:** As an Employee, I want the Audit Log to store only user IDs and not names or email addresses, so that my personal details are not copied into an immutable record.
 
 #### Acceptance Criteria
-- **REQ-AUDIT-06.1 (Ubiquitous):** THE ShiftFlow System SHALL store only user IDs, and never names or email addresses, in the `actor` and in the `details` of every Audit Log Entry, according to "PII Boundaries" in `security-policies.md`.
+- **REQ-AUDIT-06.1 (Ubiquitous):** THE ShiftFlow System SHALL store only user IDs, and never names or email addresses, in the `actor` and in every field of `details` that the ShiftFlow System fills, of every Audit Log Entry, according to "PII Boundaries" in `security-policies.md`. The rejection reason (REQ-HANDOFF-12) and the Justification (REQ-OVER-05) are stored as the Shift Manager typed them (REQ-AUDIT-06.4).
 - **REQ-AUDIT-06.2 (Event-Driven):** WHEN a User is deactivated, THE ShiftFlow System SHALL keep every Audit Log Entry that carries the user ID of that User unchanged.
 - **REQ-AUDIT-06.3 (Ubiquitous):** THE ShiftFlow System SHALL NOT write the Display Name of a User into an Audit Log Entry when it resolves user IDs for the Audit View.
+- **REQ-AUDIT-06.4 (Ubiquitous):** THE ShiftFlow System SHALL show the hint "Do not write names or contact details." under the input of the rejection reason of a Handoff Offer and under the input of the Justification of an Emergency Override.
 
 ### REQ-AUDIT-07: Access to the Audit View by System Role
 **Priority:** Must
