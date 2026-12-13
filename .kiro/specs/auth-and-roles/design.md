@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | Cross-check of all nine designs: baseline is platform design v1.9; no content change. | Final consistency check before the Design milestone (ai-review-log #36). |
 | 2026-12-12 | Updated to platform design v1.3 (1.1). Open Questions 1 to 3 removed; references in 2.7 and 3.4 now cite platform 2.2 and 3.6 v1.3. Section 6: all eleven seed account names replaced with invented names. Section 7.2: sentence about failed login attempts replaced. | Team decisions on the review of v1.0. |
 | 2026-12-12 | Initial design of Authentication and Role-Based Access (requirements v1.1, platform design v1.2 as baseline). | Design milestone for the `auth-and-roles` specification. |
 
@@ -11,7 +12,7 @@ Version: 1.1
 
 ### 1.1 What this spec owns
 
-This design implements `.kiro/specs/auth-and-roles/requirements.md` v1.1 (`REQ-AUTH-01` to `REQ-AUTH-13`). Architecture, check stages, error classes, tables, routes and the test approach come from `.kiro/specs/platform/design.md` v1.3 and are cited as "platform 3.4", not repeated. This spec adds only what platform leaves open:
+This design implements `.kiro/specs/auth-and-roles/requirements.md` v1.1 (`REQ-AUTH-01` to `REQ-AUTH-13`). Architecture, check stages, error classes, tables, routes and the test approach come from `.kiro/specs/platform/design.md` v1.9 and are cited as "platform 3.4", not repeated. This spec adds only what platform leaves open:
 
 - the exact lockout arithmetic and its equality cases (`domain/lockout.py`, section 3);
 - the signatures of `core/security.py`, `services/auth_service.py`, the two repositories and the routes A1 to A4 (section 2);

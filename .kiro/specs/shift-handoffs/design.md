@@ -1,7 +1,8 @@
-Version: 1.3
+Version: 1.4
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | Cross-check of all nine designs: baseline is platform design v1.9; Open Questions 2 and 3 closed, because emergency-override design adopted `APPROVE_HANDOFF` and `OverrideTarget` and audit-log design registered the four details models. | Final consistency check before the Design milestone (ai-review-log #36). |
 | 2026-12-13 | 13.3: hint under the rejection reason. | audit-log requirements v1.2 (REQ-AUDIT-06.4). |
 | 2026-12-13 | 5.4: `OverrideOutcome` is a dataclass (emergency-override design 2.1). 9.1: `ApproveResult` has `overridden_rule_codes`. | emergency-override design review (its open questions 1 and 4); platform design v1.6. |
 | 2026-12-13 | Baseline is now weekly-schedule design v1.2. 5.2 step 5 and 5.3, 2.6 and sequence diagram (a): H8 locks the slot with `assignment_service.lock_slot_for_handoff` and writes the transfer with `assignment_service.transfer_by_handoff` (weekly-schedule 2.5a), not `shift_slot_repository`. 7.3: the Audit View settles due offers and schedules before it reads. Open Questions: 1 removed, 4 closed, 2 and 3 marked as passed to prompts 6 and 7. | Team decisions on the review of v1.0. |
@@ -13,7 +14,7 @@ Version: 1.3
 
 ### 1.1 What this spec owns and what it delegates
 
-This design implements `.kiro/specs/shift-handoffs/requirements.md` v1.2 (`REQ-HANDOFF-01` to `REQ-HANDOFF-22`). Architecture, check stages, locks, tables, routes and error classes come from `.kiro/specs/platform/design.md` v1.4 and are cited as "platform 4.2", not repeated. This design adds no table, column, route, role, environment variable, dependency or error code. The three hooks of weekly-schedule design 2.5 are adopted as written (section 2.5). Baselines: platform design v1.4, weekly-schedule design v1.2, rule-engine design v1.2.
+This design implements `.kiro/specs/shift-handoffs/requirements.md` v1.2 (`REQ-HANDOFF-01` to `REQ-HANDOFF-22`). Architecture, check stages, locks, tables, routes and error classes come from `.kiro/specs/platform/design.md` v1.9 and are cited as "platform 4.2", not repeated. This design adds no table, column, route, role, environment variable, dependency or error code. The three hooks of weekly-schedule design 2.5 are adopted as written (section 2.5). Baselines: platform design v1.9, weekly-schedule design v1.5, rule-engine design v1.3, emergency-override design v1.3, audit-log design v1.2.
 
 | Topic | Owner | What `shift-handoffs` does |
 | --- | --- | --- |
@@ -652,7 +653,7 @@ Names carry the ID, for example `test_req_handoff_05_2_second_claim_gets_409` (p
 
 Question numbers are kept stable; question 1 (calling `shift_slot_repository`) was decided by the team in v1.1 and removed (5.2, 5.3, 2.6).
 
-2. **Passed to emergency-override design (prompt 6).** Name of the `CoveredAction` member for an approval (this design uses `APPROVE_HANDOFF`) and the fields of `OverrideTarget` for H8 (slot id, Claimant id, offer id). The emergency-override design adopts them or returns a changed one. No table, route or error code is needed.
-3. **Passed to audit-log design (prompt 7).** The four `details` models of section 10 are added to `schemas/audit_details.py`, and the Audit View shows `HANDOFF_OFFER` entries with those fields.
+2. **Closed (cross-check, 2026-12-13).** emergency-override design adopted `CoveredAction.APPROVE_HANDOFF` and `OverrideTarget(slot, claimant, offer)` (its 2.1).
+3. **Closed (cross-check, 2026-12-13).** audit-log design registers `HandoffApprovedDetails`, `HandoffRejectedDetails`, `HandoffCancelledDetails` and `HandoffExpiredDetails` (its 3).
 4. **Closed: Audit View settles first (audit-log design, prompt 7).** `HANDOFF_EXPIRED` is written when an offer is read or changed (REQ-HANDOFF-15.1); the Audit View calls `settle_all_due_offers` and `settle_due_schedules` before it reads, so no due entry is missing (see 7.3).
 5. **Deferred to the Skill milestone.** Requirements open question 13: the boundary grid of 7.1 uses the plain structure and is regenerated with `shift-rule-boundary-builder` once it exists.

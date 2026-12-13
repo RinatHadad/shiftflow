@@ -1,7 +1,9 @@
-Version: 1.1
+Version: 1.3
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | Cross-check of all nine designs: baseline is platform design v1.9; no content change. | Final consistency check before the Design milestone (ai-review-log #36). |
+| 2026-12-13 | 6.3 ("After P1"): the mutation also invalidates `['hours-summaries']`. | hours-summary design review (its open question 3): an open summary showed the old Holiday Shift count until the next refetch. |
 | 2026-12-13 | Baselines are now platform design v1.8 and weekly-schedule design v1.4. 3.2 and 8.2: the years come from `domain.holiday.covered_years`, called by `schedule_service.create` (weekly-schedule design v1.4, 2.5). Testing Strategy: the Playwright journey runs with the Compose override `frontend/e2e/docker-compose.e2e.yml` and its `hebcal-stub` service (platform 9.1, End-to-end override), with a recorded response for the year 2099. Open Questions 1 and 2 removed. D1 and sections 4.1 and 4.2 are confirmed unchanged (platform Q-05 is closed by them). | Team decisions on the review of v1.0. |
 | 2026-12-13 | Initial design of public holiday retrieval, storage, Holiday Shift flags, fallback and staleness, Manual Refresh (P1), and the `shift-holiday-ops-mcp` server with its three tools. Baselines: requirements v1.1, platform design v1.7, weekly-schedule design v1.3, rule-engine design v1.2, audit-log design v1.1. Closes platform Q-05 and the payload and storage part of requirements open question 14. | Design milestone for the `public-holidays` specification. |
 
@@ -11,7 +13,7 @@ Version: 1.1
 
 ### 1.1 What this spec owns and what it delegates
 
-This design implements `.kiro/specs/public-holidays/requirements.md` v1.1 (`REQ-HOL-01` to `REQ-HOL-14`). Layers, check stages, locks, tables, grants, routes, error classes and the MCP outline come from `.kiro/specs/platform/design.md` v1.8 and are cited as "platform 4.2", not repeated. This design adds no table, column, route, role, tool, environment variable, dependency or error code. Section 13 lists what it cannot decide.
+This design implements `.kiro/specs/public-holidays/requirements.md` v1.1 (`REQ-HOL-01` to `REQ-HOL-14`). Layers, check stages, locks, tables, grants, routes, error classes and the MCP outline come from `.kiro/specs/platform/design.md` v1.9 and are cited as "platform 4.2", not repeated. This design adds no table, column, route, role, tool, environment variable, dependency or error code. Section 13 lists what it cannot decide.
 
 | Topic | Owner | What this design does |
 | --- | --- | --- |
@@ -498,7 +500,7 @@ Route `/staff/schedules/:scheduleId` (platform 8.8). Endpoints S3 and P1. Files 
 | HR Admin | Same notices, no button (`canRefresh` false) | REQ-HOL-05.13 |
 | Employee | `holiday_status` is absent, so `HolidayNotices` is not rendered; only flags show | REQ-HOL-05.12 |
 | Result message | `role="status"` after P1: success "Holiday data for 2026 was updated." Failure "Holiday data for 2026 could not be updated. The stored data is still in use." A `422` or `403` uses `ErrorSummary` (platform 8.5). | REQ-HOL-02.2, 02.3 |
-| After P1 | The mutation invalidates `['weekly-schedules','detail',id]`, so notices and flags refetch (platform 8.3). No polling. | REQ-HOL-04.6, 05.8 |
+| After P1 | The mutation invalidates `['weekly-schedules','detail',id]` and `['hours-summaries']`, so notices, flags and Holiday Shift counts refetch (platform 8.3). No polling. | REQ-HOL-04.6, 05.8 |
 | Non-blocking | No dialog, no disabled slot, publish or assignment control because of a notice | REQ-HOL-05.11 |
 
 Every control is keyboard reachable and has a visible label (NFR-ACC-01, 02). Focus stays on the refresh button after the result message appears.

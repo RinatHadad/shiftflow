@@ -1,7 +1,8 @@
-Version: 1.2
+Version: 1.3
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | Cross-check of all nine designs: baseline is platform design v1.9; Open Question 5 closed, because audit-log design registers `EmergencyOverrideDetails`. | Final consistency check before the Design milestone (ai-review-log #36). |
 | 2026-12-13 | 8: hint under the Justification. | audit-log requirements v1.2 (REQ-AUDIT-06.4). |
 | 2026-12-13 | Baselines are now platform design v1.6, weekly-schedule design v1.3 and shift-handoffs design v1.2. 2.1, 2.2, 3.2, 3.6, 5 and 7: `OverrideOutcome` is a frozen dataclass (`kind`, trimmed `justification`, `rule_codes`); `decide` returns it and `apply` reads the Justification from it, so the per-request instance state is removed. 3.1: the `422` of D5 and D7 inside the stage-5 step is allowed by platform 3.1. 3.3, 4.4 and Property 10: `assigned_via_override` is true only for `ACCEPTED` with a non-null new Employee; an unassignment in `LOCKED` sets it to false. 6: cites platform 6.2 for `overridden_rule_codes`. Open Questions 1, 2, 3, 4 and 6 removed (decided by the team); 5 is marked as passed to the audit-log design. | Team decisions on the review of v1.0. |
 | 2026-12-13 | Initial design of Emergency Overrides: decision function, check order inside stage 5, writes, concurrency, success responses, override dialog, properties, tests (requirements v1.2, platform design v1.5, weekly-schedule design v1.2, shift-handoffs design v1.1 and rule-engine design v1.2 as baseline). Closes requirements open question 14 (field-level success responses; the request shape was closed by platform 6.3). | Design milestone for the `emergency-override` specification. |
@@ -12,7 +13,7 @@ Version: 1.2
 
 ### 1.1 What this spec owns and what the callers own
 
-This design implements `.kiro/specs/emergency-override/requirements.md` v1.2 (`REQ-OVER-01` to `REQ-OVER-14`). Layers, check stages, locks, tables, routes and error classes come from `.kiro/specs/platform/design.md` v1.6 and are cited as "platform 4.2", not repeated. The callers are weekly-schedule design v1.3 and shift-handoffs design v1.2. This design adds no table, column, route, role, environment variable, dependency or error code. It owns no route: the `override` object is part of the bodies of S7, S9 and H8 (platform 6.3, 6.4).
+This design implements `.kiro/specs/emergency-override/requirements.md` v1.2 (`REQ-OVER-01` to `REQ-OVER-14`). Layers, check stages, locks, tables, routes and error classes come from `.kiro/specs/platform/design.md` v1.9 and are cited as "platform 4.2", not repeated. The callers are weekly-schedule design v1.5 and shift-handoffs design v1.4. This design adds no table, column, route, role, environment variable, dependency or error code. It owns no route: the `override` object is part of the bodies of S7, S9 and H8 (platform 6.3, 6.4).
 
 | Item | Owner | Where |
 | --- | --- | --- |
@@ -544,6 +545,6 @@ Application user connection, `FakeClock`, synthetic data (platform 13.2, 13.3).
 
 Question numbers are kept stable. Questions 1, 2, 3, 4 and 6 of v1.0 were decided by the team in v1.1 and are written into this design and into weekly-schedule design v1.3, shift-handoffs design v1.2 and platform design v1.6; they are removed.
 
-5. **Passed to audit-log design (design-prompts.md, prompt 7).** `EmergencyOverrideDetails` of 4.2 is registered for the action `EMERGENCY_OVERRIDE` in `schemas/audit_details.py`, and the Audit View shows its fields with the user IDs resolved to Display Names.
+5. **Closed (cross-check, 2026-12-13).** audit-log design registers `EmergencyOverrideDetails` for `EMERGENCY_OVERRIDE` (its 3) and shows it with Display Names resolved at read time (its 5).
 
 7. **Deferred to the Skill milestone** (requirements open question 15). The boundary tables in 10.1 should be regenerated with `shift-rule-boundary-builder` once `.kiro/skills/` exists.

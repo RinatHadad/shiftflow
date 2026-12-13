@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | Cross-check of all nine designs: baseline is platform design v1.9; no content change. | Final consistency check before the Design milestone (ai-review-log #36). |
 | 2026-12-13 | Baselines are now requirements v1.2, platform design v1.7, shift-handoffs design v1.3 and emergency-override design v1.2. D2, D4 and 5.1 cite platform 4.5 and 3.2 item 4 (U1 row and parse-first rule). 1.2, 3.3, 4.5 and Property 8: REQ-AUDIT-06.1 covers the fields the System fills; new REQ-AUDIT-06.4 (hint "Do not write names or contact details.") is shown on SCR-23 and in the override dialog (shift-handoffs 13.3, emergency-override 8). Open Questions 1 to 3 removed. | Team decisions on the review of v1.0. |
 | 2026-12-13 | Initial design of the Audit Log: `AuditWriter` and the action registry, the Audit View (U1) with settle-first, the append-only protection (U2 to U5, grants), SCR-25, properties and tests. Baseline: requirements v1.1, platform design v1.6, rule-engine design v1.2, weekly-schedule design v1.3, shift-handoffs design v1.2, emergency-override design v1.1, auth-and-roles design v1.1. Closes requirements open question 11. | Design milestone for the `audit-log` specification. |
 
@@ -11,7 +12,7 @@ Version: 1.1
 
 ### 1.1 What this spec owns and what the writers own
 
-This design implements `.kiro/specs/audit-log/requirements.md` v1.2 (`REQ-AUDIT-01` to `REQ-AUDIT-12`). Layers, check stages, transactions, the table `audit_log_entries`, its indexes and constraint, the database grants, the routes U1 to U5 and the shared response shapes come from `.kiro/specs/platform/design.md` v1.7. They are cited as "platform 4.1" and are not repeated. This design adds no table, column, route, role, environment variable, dependency or error code.
+This design implements `.kiro/specs/audit-log/requirements.md` v1.2 (`REQ-AUDIT-01` to `REQ-AUDIT-12`). Layers, check stages, transactions, the table `audit_log_entries`, its indexes and constraint, the database grants, the routes U1 to U5 and the shared response shapes come from `.kiro/specs/platform/design.md` v1.9. They are cited as "platform 4.1" and are not repeated. This design adds no table, column, route, role, environment variable, dependency or error code.
 
 | Item | Owner | Where |
 | --- | --- | --- |

@@ -1,9 +1,11 @@
 # Design Prompts - ShiftFlow
 
-Version: 1.15
+Version: 1.17
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | Outcome of prompt 9b; cross-check of all designs | All designs written (ai-review-log #36) |
+| 2026-12-13 | Outcome of prompt 9 and fix prompt 9b (hours-summary design v1.1) | hours-summary design review (ai-review-log #35) |
 | 2026-12-13 | Outcome of prompt 8b (public-holidays design v1.1 accepted); prompt 9 (hours-summary) | Last feature in the run order |
 | 2026-12-13 | Outcome of prompt 8 and fix prompt 8b (public-holidays design v1.1) | public-holidays design review (ai-review-log #34) |
 | 2026-12-13 | Outcome of prompt 7b (audit-log design v1.1 accepted); prompt 8 (public-holidays) | Next spec in the run order |
@@ -1108,3 +1110,42 @@ Required sections of design.md:
     carry REQ IDs.
 12. Open Questions: only what this document cannot decide.
 ```
+
+### Outcome of prompt 9
+
+Kiro wrote `hours-summary/design.md` v1.0 (523 lines). Review: ai-review-log #35.
+
+| Point | Decision |
+| --- | --- |
+| Query parsed before the settle step (not raised as a question) | Accepted; platform design v1.9 (3.2) now names U1 and T1 to T3 |
+| Open question 2: timing test | Kept as a design target of 2.0 s on the Reference Dataset, marked as not an NFR |
+| Open question 3: P1 does not invalidate `['hours-summaries']` | Fixed in public-holidays design v1.2 (6.3) |
+| Open question 1: skill | Stays deferred |
+| Kiro's choices (required `week_start`, no API default, per-audience responses, `exceeds_cap`, sorting in Python, repository row types mapped by the service) | Accepted |
+
+### 9b. hours-summary fix (same session or a new one)
+
+```text
+Update .kiro/specs/hours-summary/design.md from Version 1.0 to 1.1 with a change log line. Change
+only this file. Read first: the change logs of .kiro/specs/platform/design.md v1.9 and
+.kiro/specs/public-holidays/design.md v1.2, platform 3.2 item 4, and public-holidays 6.3
+("After P1").
+
+Team decisions on the review of v1.0:
+1. Parse before settle: platform design v1.9 (3.2) now names T1 to T3 next to U1. Cite it in 1.2
+   and wherever the design explains the order.
+2. Open Question 2: keep the timing test as a design target of 2.0 seconds on the Reference Dataset,
+   marked "design target, not an NFR"; a slower result is reported in the Verification Record and
+   does not fail the build. Remove the question.
+3. Open Question 3: public-holidays design v1.2 now invalidates ['hours-summaries'] after P1. Add P1
+   to the list of mutations in 9 and remove the question.
+4. Open Question 1 stays (keep its number).
+5. Change the baselines to platform design v1.9 and public-holidays design v1.2 (not in the v1.0
+   change log row).
+
+Rules: do not change anything else; keep every REQ ID reference. Do not write tasks.md.
+```
+
+### Outcome of prompt 9b and the cross-check
+
+`hours-summary/design.md` v1.1 accepted without changes. Claude then checked the nine designs together (ai-review-log #36): requirement coverage, hook signatures on both sides, open questions and version references. Only metadata changed (baselines and four "passed to" questions closed); no design content changed. The design index and the Design column are in `docs/requirements-overview.md`.

@@ -1,7 +1,8 @@
-Version: 1.2
+Version: 1.3
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | Cross-check of all nine designs: baseline is platform design v1.9; no content change (platform changes v1.3 to v1.9 checked: the policy update L13 already answers `409` on a lock timeout, which covers its wait behind a publication under L06). | Final consistency check before the Design milestone (ai-review-log #36). |
 | 2026-12-13 | `qualification_service.employees_holding` added for weekly-schedule S14 (REQ-SCHED-17). | weekly-schedule design review: a service may use another feature only through its services (platform 2.2), not its repositories. |
 | 2026-12-12 | Updated to requirements v1.2 and platform design v1.2: `PolicyUpdate` keeps StrictInt and cites REQ-RULE-07.5 (`8.0` rejected); new 9.3 (SCR-27 Job Roles) and 9.4 ("My Job Roles" panel on SCR-10); former Open Questions 1 and 2 removed (closed by platform 2.4, 6.1 and 8.8); Open Question 3 passed to the audit-log design; 1.3 and Testing Strategy updated. | Team decisions on the review of v1.0. |
 | 2026-12-12 | Initial design of the Scheduling Rule Engine, Scheduling Policy and Job Roles (requirements v1.1, platform design v1.1 as baseline). | Design milestone for the `rule-engine` specification. |
@@ -12,7 +13,7 @@ Version: 1.2
 
 ### 1.1 What the rule engine owns
 
-This design implements `.kiro/specs/rule-engine/requirements.md` v1.2 (`REQ-RULE-01` to `REQ-RULE-12`). Architecture, check order, locks, tables, routes, error classes and the test approach come from `.kiro/specs/platform/design.md` v1.2 and are referred to by section number ("per platform design 4.2"), not repeated.
+This design implements `.kiro/specs/rule-engine/requirements.md` v1.2 (`REQ-RULE-01` to `REQ-RULE-12`). Architecture, check order, locks, tables, routes, error classes and the test approach come from `.kiro/specs/platform/design.md` v1.9 and are referred to by section number ("per platform design 4.2"), not repeated.
 
 The rule engine owns:
 

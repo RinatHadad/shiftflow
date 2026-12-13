@@ -1,7 +1,8 @@
-Version: 1.4
+Version: 1.5
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | Cross-check of all nine designs: baseline is platform design v1.9; Open Question 1 closed, because shift-handoffs, emergency-override and public-holidays designs adopted the hooks of 2.5. | Final consistency check before the Design milestone (ai-review-log #36). |
 | 2026-12-13 | 2.5: the `years` of the three `holiday_service` hooks come from `domain.holiday.covered_years`. | public-holidays design review (its open question 1). |
 | 2026-12-13 | 2.5: `OverrideOutcome` is a dataclass and `OverrideTarget` carries `slot_starts` for S9. 5.1: `assigned_via_override` is `false` on an unassignment. 6.1 step 5: the caller fills `slot_starts`. 10 and 11.1: `overridden_rule_codes`. | emergency-override design review (its open questions 1 to 4); platform design v1.6. |
 | 2026-12-13 | 2.3 and new 2.5a: `assignment_service.lock_slot_for_handoff` and `transfer_by_handoff`, provided to shift-handoffs (H8). | shift-handoffs design review: H8 must change the assignment through this spec's service, not its repository (platform 2.2). |
@@ -14,7 +15,7 @@ Version: 1.4
 
 ### 1.1 What this spec owns and what it delegates
 
-This design implements `.kiro/specs/weekly-schedule/requirements.md` v1.2 (`REQ-SCHED-01` to `REQ-SCHED-17`). Architecture, check stages, locks, tables, routes and error classes come from `.kiro/specs/platform/design.md` v1.4 and are cited as "platform 4.2", not repeated. This design adds no table, column, route, role, environment variable, dependency or error code.
+This design implements `.kiro/specs/weekly-schedule/requirements.md` v1.2 (`REQ-SCHED-01` to `REQ-SCHED-17`). Architecture, check stages, locks, tables, routes and error classes come from `.kiro/specs/platform/design.md` v1.9 and are cited as "platform 4.2", not repeated. This design adds no table, column, route, role, environment variable, dependency or error code.
 
 | Topic | Owner | What `weekly-schedule` does |
 | --- | --- | --- |
@@ -652,7 +653,7 @@ Names carry the ID, for example `test_req_sched_05_1_published_becomes_locked_at
 
 ## Open Questions
 
-1. **Coordination of hook signatures.** Section 2.5 fixes the caller side of `override_service.decide` and `apply`, `handoff_service.lock_active_offer_for_slot`, `cancel_for_assignment_change` and `settle_offers`, `holiday_service.ensure_years`, `holiday_dates` and `status_for_years`. The rule-engine part (`qualification_service.employees_holding`) is closed by rule-engine design v1.2. The rest stays: passed to the shift-handoffs, emergency-override and public-holidays designs (design-prompts.md, prompts 5, 6 and 8), which must adopt the signatures or return a changed one. None of them needs a table, route, error code or dependency.
+1. **Closed (cross-check, 2026-12-13): coordination of hook signatures.** Every callee adopted the signatures of 2.5: shift-handoffs design v1.1 (2.5), emergency-override design v1.1 (2.1, with `OverrideOutcome` as a dataclass), public-holidays design v1.1 (2.2), rule-engine design v1.2 (`employees_holding`).
 2. **Skill milestone.** Requirements open question 16 stays deferred: the boundary tables of this design use the plain structure and are regenerated with `shift-rule-boundary-builder` once it exists.
 
 No item needs a change of the platform design (no "Team decision needed").
