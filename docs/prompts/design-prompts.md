@@ -1,9 +1,11 @@
 # Design Prompts - ShiftFlow
 
-Version: 1.7
+Version: 1.9
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | Outcome of prompt 5b (shift-handoffs design v1.1 accepted, platform design v1.5); prompt 6 (emergency-override) | Next spec in the run order |
+| 2026-12-13 | Outcome of prompt 5 and fix prompt 5b (shift-handoffs design v1.1); notes for prompts 6 and 7 | shift-handoffs design review (ai-review-log #30) |
 | 2026-12-13 | Outcome of prompt 4b (weekly-schedule design v1.1 accepted); prompt 5 (shift-handoffs) | Next spec in the run order |
 | 2026-12-13 | Outcome of prompt 4 and fix prompt 4b (weekly-schedule design v1.1); hook notes for prompts 5, 6, 8 | weekly-schedule design review (ai-review-log #29) |
 | 2026-12-13 | Outcome of prompt 3b (auth-and-roles design v1.1 accepted); prompt 4 (weekly-schedule) | Next spec in the run order |
@@ -589,4 +591,128 @@ Required sections of design.md:
     hooks called by weekly-schedule, and Playwright journeys for offer, claim, approve and reject.
     Test names carry REQ IDs.
 16. Open Questions: only what this document cannot decide.
+```
+
+### Outcome of prompt 5
+
+Kiro wrote `shift-handoffs/design.md` v1.0 (646 lines). Review: ai-review-log #30.
+
+| Point | Decision |
+| --- | --- |
+| Open question 1: H8 writes the assignment through weekly-schedule's repository | Through `assignment_service.lock_slot_for_handoff` and `transfer_by_handoff` (weekly-schedule design v1.2, 2.5a) |
+| Open question 4: expired offers missing from the Audit View until read | The Audit View settles first (note for prompt 7) |
+| Open questions 2 and 3 | Passed to prompts 6 and 7 (notes below) |
+| Kiro's choices (lists settle every due offer, H3 not paged, trim then 500-character limit, `403` before `409` with immutable inputs, two extra settle entry points) | Accepted |
+
+**Note for prompt 6 (emergency-override):** adopt `CoveredAction.APPROVE_HANDOFF` and `OverrideTarget(slot, claimant, offer)` for H8 (shift-handoffs design 5.2 and 5.4), next to the weekly-schedule hooks.
+
+**Note for prompt 7 (audit-log):** (1) define the `details` models of `HANDOFF_APPROVED`, `HANDOFF_REJECTED`, `HANDOFF_CANCELLED` and `HANDOFF_EXPIRED` (shift-handoffs design 10). (2) Before U1 reads, call `handoff_service.settle_all_due_offers()` and `lifecycle_service.settle_due_schedules()`, so the Audit View includes every SYSTEM transition that is already due (team decision on shift-handoffs open question 4).
+
+### 5b. shift-handoffs fix (same session or a new one)
+
+```text
+Update .kiro/specs/shift-handoffs/design.md from Version 1.0 to 1.1 with a change log line.
+Change only this file. Read first: the change log and section 2.5a of
+.kiro/specs/weekly-schedule/design.md v1.2.
+
+Team decisions on the review of v1.0:
+1. Open Question 1: handoff_service does not use shift_slot_repository. In 5.2 step 5 lock the slot
+   with assignment_service.lock_slot_for_handoff(session, slot_id) (same position in the L09 order),
+   and in 5.3 write the transfer with assignment_service.transfer_by_handoff(session, slot_id=...,
+   claimant_id=..., via_override=(outcome is ACCEPTED)). Update 2.6 (calls made to other specs) and
+   sequence diagram (a). Remove Open Question 1.
+2. Open Question 4: the team decided that the Audit View settles due offers and schedules before it
+   reads (audit-log design will call settle_all_due_offers and settle_due_schedules). Change 7.3 to
+   say so and mark the question "Closed: Audit View settles first (audit-log design, prompt 7)".
+3. Open Questions 2 and 3 stay, marked "Passed to emergency-override design (prompt 6)" and
+   "Passed to audit-log design (prompt 7)".
+4. Change the baseline reference from weekly-schedule design v1.1 to v1.2 (not in the v1.0 change
+   log row).
+
+Rules: do not change anything else; keep every REQ ID reference. Do not write tasks.md.
+```
+
+### Outcome of prompt 5b
+
+`shift-handoffs/design.md` v1.1 accepted without changes. Kiro asked whether H1 must also lock the slot through weekly-schedule's service. Platform design v1.5 (2.2) now states the rule exactly: another feature's data is **changed** only through its service; a feature's own repository may **read and lock** another feature's rows in the lock order of 4.2. H1 stays as written. ai-review-log #31.
+
+## 6. emergency-override
+
+```text
+This is the DESIGN phase of the existing spec .kiro/specs/emergency-override/. Its requirements.md
+(v1.2) is already approved. Write .kiro/specs/emergency-override/design.md only. Do not change
+requirements.md, steering or any other file.
+
+Inputs (read all of them first):
+- .kiro/specs/emergency-override/requirements.md (REQ-OVER-01 to REQ-OVER-14).
+- .kiro/specs/platform/design.md v1.5 - the architecture baseline. Especially: 2.2 layer rules,
+  2.4 module map (emergency-override row), 3.1 check stages and the note on stage 5 (decision on
+  Q-03: an unknown Rule Code gives 422 before the set comparison), 4.1 unit of work, 4.2 locks L05,
+  L06 and L09, 5.3 tables publication_override_employees and shift_slots.assigned_via_override,
+  6.2 shared response shapes, 6.3 Emergency Override request shape (it closes requirements open
+  question 14 for the request; field-level success responses are decided here), 6.4 routes S7, S9
+  and H8, 8.8 screens SCR-21 and SCR-23, Appendix A.
+- The callers of this spec, whose hook signatures you must adopt:
+  - .kiro/specs/weekly-schedule/design.md v1.2: 2.5 (override_service.decide and apply,
+    OverrideOutcome NOT_REQUESTED, NORMAL_ACTION, ACCEPTED), 5.2 (S7 steps), 6.1 (S9 steps).
+  - .kiro/specs/shift-handoffs/design.md v1.1: 5.2 and 5.4 (H8 steps, CoveredAction.APPROVE_HANDOFF,
+    OverrideTarget(slot, claimant, offer)), open question 2.
+- .kiro/specs/rule-engine/design.md v1.2: Violation, the four Rule Codes and the three scopes.
+- The requirements of audit-log (EMERGENCY_OVERRIDE) and hours-summary (how it reads
+  publication_override_employees and assigned_via_override).
+- .kiro/specs/shift-handoffs/design.md v1.1 as an example of the expected format.
+- Steering: #business-rules, #security-policies, #structure, #tech, #spec-conventions.
+
+Rules:
+- Start with "Version: 1.0" and a change log table (#spec-conventions, Versioning).
+- Platform design v1.5 is the baseline: refer to it by section number and do not repeat or
+  redefine it. Do not add a table, column, route, role, environment variable, dependency or error
+  code that platform design does not list; if one is needed, put it under Open Questions as
+  "Team decision needed".
+- Adopt the hook signatures of weekly-schedule design 2.5 and shift-handoffs design 5.2 and 5.4 as
+  written, including CoveredAction.APPROVE_HANDOFF and OverrideTarget. If one must change, keep it
+  and list the change under Open Questions as "Team decision needed: change to <design> <section>".
+- This spec owns no route: it is called inside S7, S9 and H8. Design the override decision and its
+  writes, not the routes themselves.
+- Every design element names the REQ-OVER / NFR IDs it implements.
+- Do not contradict steering or any requirement. Where a requirement says "Deferred to
+  design.md", decide it here and name the requirement or open question you close.
+- Diagrams in Mermaid inside design.md.
+- Keep the document explainable by every team member: target about 300 to 450 lines.
+- Do not add a property-based testing library; verify correctness properties with parametrized
+  pytest tests. Do not write tasks.md.
+
+Required sections of design.md:
+1. Overview: what this spec owns (the decision, the EMERGENCY_OVERRIDE entry,
+   publication_override_employees, the assigned_via_override flag) and what the callers own, and a
+   requirement coverage table (REQ-OVER-01 to 14 -> section).
+2. Components: domain/override.py, services/override_service.py,
+   repositories/publication_override_repository.py, schemas/override.py of the module map. Public
+   functions with typed signatures (decide, apply, OverrideOutcome, CoveredAction, OverrideTarget);
+   domain/ receives "now" as an argument.
+3. Decision algorithm: one table per Covered Action (S7 assignment, S9 publication, H8 approval)
+   and per schedule state, with the exact order of checks inside stage 5 and the 422 checks
+   (recognition, completeness, confirmation, justification, unknown Rule Code before the set
+   comparison per REQ-OVER-12.8, named set vs current Violation set, past slot, COMPLETED, DRAFT and
+   OPEN_FOR_AVAILABILITY). Which outcome each case returns and which error it raises.
+4. Writes on ACCEPTED (REQ-OVER-08 to 11): the EMERGENCY_OVERRIDE entry and its details model,
+   publication_override_employees for S9, assigned_via_override for S7 and H8, the handoff
+   cancellation after an override assignment change; all in the caller's transaction.
+5. Concurrency (REQ-OVER-14): what happens when the Violations change between re-validation and
+   save, under the caller's locks L05, L06 and L09.
+6. Success responses (closes the field-level part of requirements open question 14): what S7, S9
+   and H8 return when an override is applied (override_applied, the overridden Rule Codes).
+7. Sequence diagrams (Mermaid): (a) S7 in LOCKED with an accepted override, (b) S9 with a named set
+   that does not match (409 OVERRIDE_MISMATCH), (c) H8 with an accepted override.
+8. Screens: the override dialog used on SCR-21 (assignment and publication) and SCR-23 (approval):
+   when it opens (after a 422 RULE_VIOLATION), how the Rule Codes are pre-filled from the
+   Violations, confirmation checkbox, justification field with counter, error display, query keys
+   to invalidate.
+9. Correctness properties (for example: an override never applies to a past slot or a COMPLETED
+   schedule; every applied override writes exactly one EMERGENCY_OVERRIDE entry; a rejected override
+   changes nothing) with requirement IDs.
+10. Testing: unit tests for the decision table (every row), integration tests through S7, S9 and H8
+    with the fake clock (1 second before, at and after slot start), the concurrency case of
+    REQ-OVER-14, and one Playwright journey per Covered Action. Test names carry REQ IDs.
+11. Open Questions: only what this document cannot decide.
 ```

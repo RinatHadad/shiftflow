@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | 2.3 and new 2.5a: `assignment_service.lock_slot_for_handoff` and `transfer_by_handoff`, provided to shift-handoffs (H8). | shift-handoffs design review: H8 must change the assignment through this spec's service, not its repository (platform 2.2). |
 | 2026-12-13 | Baselines are now platform design v1.4 and rule-engine design v1.2. 6.1, 6.2 and 6.3: L06 also takes the `scheduling_policy` row `GUARD_SHARE` (last), so validation and the cap snapshot read the same cap; the sentence about a change between the two reads is replaced; a concurrency test is added in the Testing Strategy. 2.5 and 7.3: the `qualification_repository` hook is replaced by `qualification_service.employees_holding` (platform 2.2). Open Question 1: the rule-engine part is closed; the rest is passed to the shift-handoffs, emergency-override and public-holidays designs. | Team decisions on the review of v1.0. |
 | 2026-12-13 | Initial design of Weekly Schedules, Shift Slots, lifecycle, assignments, availability and visibility (requirements v1.2, platform design v1.3 and rule-engine design v1.1 as baseline). Closes platform Q-04 and requirements open questions 14 and 15. | Design milestone for the `weekly-schedule` specification. |
 
@@ -125,7 +126,7 @@ All take `actor: Actor` (auth-and-roles 2.1) from the session. `DeferredBody[T]`
 | --- | --- | --- |
 | `schedule_service` | `create(*, actor, body: DeferredBody[ScheduleCreate]) -> ScheduleStaffRead`; `list(*, actor, query: DeferredQuery[PageQuery]) -> Page[ScheduleSummaryStaffRead] \| Page[ScheduleSummaryEmployeeRead]`; `detail(*, actor, schedule_id: str) -> ScheduleStaffRead \| ScheduleEmployeeRead`; `staffing_gaps(*, actor, schedule_id: str) -> StaffingGapsRead`; `validation(*, actor, schedule_id: str) -> ValidationRead` | REQ-SCHED-01, 09.4, 09.17, 13, 14 |
 | `shift_slot_service` | `add(*, actor, schedule_id: str, body: DeferredBody[SlotCreate]) -> ShiftSlotStaffRead`; `edit(*, actor, schedule_id: str, slot_id: str, body: DeferredBody[SlotUpdate]) -> ShiftSlotStaffRead`; `delete(*, actor, schedule_id: str, slot_id: str) -> None` | REQ-SCHED-02, 03 |
-| `assignment_service` | `change(*, actor, schedule_id: str, slot_id: str, body: DeferredBody[AssignmentRequest]) -> AssignmentResult` | REQ-SCHED-06, 09, 12, 16 |
+| `assignment_service` | `change(*, actor, schedule_id: str, slot_id: str, body: DeferredBody[AssignmentRequest]) -> AssignmentResult`; `lock_slot_for_handoff(session, slot_id: UUID) -> SlotRef`; `transfer_by_handoff(session, *, slot_id: UUID, claimant_id: UUID, via_override: bool) -> None` (both 2.5a) | REQ-SCHED-06, 09, 12, 16, 06.4 |
 | `availability_service` | `employee_view(*, actor, schedule_id: str) -> AvailabilityViewRead`; `submit(*, actor, schedule_id: str, slot_id: str, body: DeferredBody[AvailabilityMarkRequest]) -> AvailabilityMarkRead`; `submissions(*, actor, schedule_id: str, slot_id: str) -> AvailabilitySubmissionsRead` | REQ-SCHED-07, 08, 17 |
 | `lifecycle_service` | `settle_schedule(schedule_id: UUID) -> ScheduleStatus`; `settle_due_schedules() -> None`; `open_availability(*, actor, schedule_id: str, body: DeferredBody[EmptyBody]) -> ScheduleStaffRead`; `publish(*, actor, schedule_id: str, body: DeferredBody[PublishRequest]) -> PublishResult` | REQ-SCHED-04, 05, 10, 11, 15 |
 
@@ -154,6 +155,15 @@ The callee designs (`emergency-override`, `shift-handoffs`, `public-holidays`) a
 | `holiday_service` | `holiday_dates(session, years: set[int]) -> frozenset[date]`; `status_for_years(session, years: set[int], now) -> list[HolidayStatusRead]` | all reads that build slot DTOs | Read-only | Flag `is_holiday_shift = start_date(slot) in dates` (REQ-HOL-04.1, 04.8) |
 | `qualification_service` | `employees_holding(session, job_role_id: UUID) -> list[EmployeeBrief]` (`id`, `full_name`, `is_active`; rule-engine design v1.2, 2.4) | `availability_service.submissions` | Read-only, in the caller's transaction (platform 2.2: another feature only through its services) | Employees for S14 |
 | `AuditWriter` | `record(session, *, actor, action, entity_type, entity_id, details, timestamp)` | `lifecycle_service` | Same transaction as the state change | One entry |
+
+### 2.5a Functions provided to other specs (callee side)
+
+`shift_slots` belongs to this spec, so other specs change an assignment only through these functions (platform 2.2). Both run in the caller's main transaction and take no other lock.
+
+| Function | Caller | Behavior | Implements |
+| --- | --- | --- | --- |
+| `assignment_service.lock_slot_for_handoff(session, slot_id) -> SlotRef` | shift-handoffs H8, at the slot step of L09 (platform 4.2) | Locks the slot `CONTESTED` (`NOWAIT`, `409` when taken) and returns `SlotRef` (`id`, `weekly_schedule_id`, `start_time`, `end_time`, `required_job_role_id`, `assigned_employee_id`) read after the lock | REQ-HANDOFF-08, 22 |
+| `assignment_service.transfer_by_handoff(session, *, slot_id, claimant_id, via_override) -> None` | shift-handoffs H8, after validation and the override decision | Sets `assigned_employee_id = claimant_id` and `assigned_via_override = via_override` on the locked slot. It does not call `cancel_for_assignment_change` (the offer being approved is resolved by the caller), and it is allowed in `PUBLISHED` and `LOCKED` (REQ-SCHED-06.4); the caller has already checked the state, the start time and the rules | REQ-SCHED-06.4, REQ-HANDOFF-08.1 |
 
 ## Data Models
 

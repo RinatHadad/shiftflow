@@ -1,7 +1,8 @@
-Version: 1.4
+Version: 1.5
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | 2.2 Services row: another feature's data is changed only through its service; a feature's own repository may read and lock another feature's rows in the lock order of 4.2. | shift-handoffs design review (H1 locks the slot of weekly-schedule while creating an offer); makes the rule applied in rule-engine design v1.2 and weekly-schedule design v1.2 explicit. |
 | 2026-12-13 | 4.2: L06 also takes the `scheduling_policy` row `GUARD_SHARE` (last), so the cap that validation reads and the cap stored as `weekly_hour_cap_at_publish` are the same; `GUARD_SHARE` now covers `scheduling_policy`. 14.2: Q-04 closed by weekly-schedule design 3.3, Q-07 closed by auth-and-roles design 7.2. | weekly-schedule design review: a policy update between validation and the snapshot could store a cap that validation did not use. |
 | 2026-12-12 | 2.2: `core/routing.py` and `core/security.py` may import `domain/enums.py`. 3.5: `X-Request-ID` is an exposed header. 3.6: a lock timeout on the login route gives the generic `401`, not `409`. | auth-and-roles design review (its open questions 1 to 3). |
 | 2026-12-12 | 2.4: the MCP tool `check_rule_violations` reads with the same repository methods and calls the same domain function as `validation_service`. 6.1: `ViolationRead` is the one DTO that omits fields (hours for R1 and R2, as `structure.md` requires). 8.8: SCR-10 shows the Employee's own Job Roles (R9, REQ-RULE-12.9). | rule-engine design review (rule-engine design open questions 1 and 2). |
@@ -56,7 +57,7 @@ The import direction of `structure.md` is the rule. This design adds edges that 
 | Layer | Folder | May import | Does | Must not |
 | --- | --- | --- | --- | --- |
 | API | `api/` | `services/`, `schemas/`, `core/` | Declares routes with `ShiftFlowRouter` (roles required), collects raw input, calls one service method, maps the result to a response. | Contain rules or SQL, call another router, return an ORM object. |
-| Services | `services/` | `domain/`, `repositories/`, `integrations/`, `models/`, `schemas/`, `core/` | One class per use-case group. Opens transactions, takes locks in the order of section 4.2, runs settle steps, calls `domain/`, writes audit entries, calls other features only through their services. | Contain scheduling rule logic. |
+| Services | `services/` | `domain/`, `repositories/`, `integrations/`, `models/`, `schemas/`, `core/` | One class per use-case group. Opens transactions, takes locks in the order of section 4.2, runs settle steps, calls `domain/`, writes audit entries, calls other features only through their services. Another feature's data is changed only through that feature's service; a feature's own repository may read and lock another feature's rows (joins, `FOR SHARE`, `FOR UPDATE`) in the lock order of 4.2. | Contain scheduling rule logic. |
 | Domain | `domain/` | `domain/` and the standard library | Pure rules, state logic and arithmetic on frozen dataclasses. Receives `now`, the time zone, the policy and the data as arguments. | Do I/O, import `core/`, read the clock, import SQLAlchemy or Pydantic. |
 | Repositories | `repositories/` | `models/`, `core/` | Queries, row-lock statements, bulk reads. No commit. | Make business decisions. |
 | Models | `models/` | SQLAlchemy, `domain/`* | ORM tables, constraint names. | Contain logic. |
