@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | 5.4: `OverrideOutcome` is a dataclass (emergency-override design 2.1). 9.1: `ApproveResult` has `overridden_rule_codes`. | emergency-override design review (its open questions 1 and 4); platform design v1.6. |
 | 2026-12-13 | Baseline is now weekly-schedule design v1.2. 5.2 step 5 and 5.3, 2.6 and sequence diagram (a): H8 locks the slot with `assignment_service.lock_slot_for_handoff` and writes the transfer with `assignment_service.transfer_by_handoff` (weekly-schedule 2.5a), not `shift_slot_repository`. 7.3: the Audit View settles due offers and schedules before it reads. Open Questions: 1 removed, 4 closed, 2 and 3 marked as passed to prompts 6 and 7. | Team decisions on the review of v1.0. |
 | 2026-12-13 | Initial design of Controlled One-Way Shift Handoffs: state machine, creation, claim, approval, rejection, cancellation, automatic cancellation, expiry, views, API details, audit details, concurrency, screens, tests (requirements v1.2, platform design v1.4, weekly-schedule design v1.1 and rule-engine design v1.2 as baseline). Closes requirements open question 12. | Design milestone for the `shift-handoffs` specification. |
 
@@ -295,7 +296,7 @@ The override rules belong to `emergency-override`. This spec passes in and takes
 | Out | `NOT_REQUESTED` (continue with step 10); `NORMAL_ACTION` (override sent, no Violation, empty rule codes: approve as a normal action, `override_applied: false`); `ACCEPTED` (approve despite Violations, 09.2). Or an error raised by the hook. |
 | Not accepted | The hook raises and the transaction rolls back: offer `CLAIMED`, assignment unchanged (09.3). |
 
-Implements REQ-HANDOFF-09.1 to 09.4. Open Question 2 passes the member name and target fields to the emergency-override design.
+Implements REQ-HANDOFF-09.1 to 09.4. Open Question 2 passes the member name and target fields to the emergency-override design. `OverrideOutcome` is a frozen dataclass with `kind` (`NOT_REQUESTED`, `NORMAL_ACTION`, `ACCEPTED`), the trimmed `justification` and the named `rule_codes` (emergency-override design 2.1, team decision on its open question 1); in this document "outcome is `ACCEPTED`" means `outcome.kind is ACCEPTED`, and `apply` takes the Justification from the outcome.
 
 ## 6. Rejection, cancellation and automatic cancellation
 
@@ -398,7 +399,7 @@ All paths start with `/api/v1`. Inputs are deferred and strict (platform 3.2, 6.
 | `OpenHandoffOfferRead` | `id`, `status`, `shift_slot: HandoffSlotRead` |
 | `HandoffOfferParticipantRead` | `id`, `status`, `my_role: "OFFERING" \| "CLAIMANT"`, `shift_slot: HandoffSlotRead`, `other_party_display_name: str \| null`, `rejection_reason: str \| null`, `cancellation_source: "EMPLOYEE" \| "SYSTEM" \| null`, `created_at`, `resolved_at: datetime \| null` |
 | `HandoffOfferStaffRead` | `id`, `status`, `shift_slot_id: UUID`, `weekly_schedule_id: UUID`, `shift_slot: HandoffSlotRead`, `offering_employee: UserRefRead`, `claimant: UserRefRead \| null`, `reviewed_by_id: UUID \| null`, `rejection_reason`, `cancellation_source`, `created_at`, `resolved_at` |
-| `ApproveResult` | `handoff_offer: HandoffOfferStaffRead`, `override_applied: bool` (platform 6.3) |
+| `ApproveResult` | `handoff_offer: HandoffOfferStaffRead`, `override_applied: bool`, `overridden_rule_codes: list[str]` (empty unless applied; platform 6.2) |
 
 ### 9.2 Routes
 

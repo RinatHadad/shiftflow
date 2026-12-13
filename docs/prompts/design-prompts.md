@@ -1,9 +1,11 @@
 # Design Prompts - ShiftFlow
 
-Version: 1.9
+Version: 1.11
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | Outcome of prompt 6b (emergency-override design v1.1 accepted); prompt 7 (audit-log) | Next spec in the run order |
+| 2026-12-13 | Outcome of prompt 6 and fix prompt 6b (emergency-override design v1.1); note for prompt 7 | emergency-override design review (ai-review-log #32) |
 | 2026-12-13 | Outcome of prompt 5b (shift-handoffs design v1.1 accepted, platform design v1.5); prompt 6 (emergency-override) | Next spec in the run order |
 | 2026-12-13 | Outcome of prompt 5 and fix prompt 5b (shift-handoffs design v1.1); notes for prompts 6 and 7 | shift-handoffs design review (ai-review-log #30) |
 | 2026-12-13 | Outcome of prompt 4b (weekly-schedule design v1.1 accepted); prompt 5 (shift-handoffs) | Next spec in the run order |
@@ -714,5 +716,142 @@ Required sections of design.md:
 10. Testing: unit tests for the decision table (every row), integration tests through S7, S9 and H8
     with the fake clock (1 second before, at and after slot start), the concurrency case of
     REQ-OVER-14, and one Playwright journey per Covered Action. Test names carry REQ IDs.
+11. Open Questions: only what this document cannot decide.
+```
+
+### Outcome of prompt 6
+
+Kiro wrote `emergency-override/design.md` v1.0 (546 lines). Review: ai-review-log #32. All its open questions were technical gaps in the agreed hooks; Claude fixed them in the caller designs as defaults:
+
+| Open question | Decision | Where |
+| --- | --- | --- |
+| 1. `apply` cannot get the trimmed Justification | `OverrideOutcome` becomes a frozen dataclass (`kind`, `justification`, `rule_codes`); no state on the service | weekly-schedule design v1.3 (2.5), shift-handoffs design v1.2 (5.4) |
+| 2. `decide` needs slot start times for S9 | Caller fills `OverrideTarget.slot_starts` | weekly-schedule design v1.3 (2.5, 6.1) |
+| 3. Flag on an accepted unassignment in `LOCKED` | `assigned_via_override` only when a new Employee is assigned | weekly-schedule design v1.3 (5.1) |
+| 4. `overridden_rule_codes` in results | Added to S7, S9 and H8 results | platform design v1.6 (6.2), both caller designs |
+| 6. `422` raised from the stage-5 step | Allowed: a step may raise an error of its own or a later stage | platform design v1.6 (3.1) |
+| 5. `EMERGENCY_OVERRIDE` details model | Passed to prompt 7 | note below |
+
+`CoveredAction.ASSIGN` (Kiro's name) accepted.
+
+**Note for prompt 7 (audit-log), added:** (3) register the `EMERGENCY_OVERRIDE` details model of emergency-override design 4.2.
+
+### 6b. emergency-override fix (same session or a new one)
+
+```text
+Update .kiro/specs/emergency-override/design.md from Version 1.0 to 1.1 with a change log line.
+Change only this file. Read first: the change logs of .kiro/specs/platform/design.md v1.6,
+.kiro/specs/weekly-schedule/design.md v1.3 and .kiro/specs/shift-handoffs/design.md v1.2, and
+platform 3.1 (note on stage 5) and 6.2.
+
+Team decisions on your open questions (already written into those designs):
+1. OverrideOutcome is a frozen dataclass with kind (NOT_REQUESTED, NORMAL_ACTION, ACCEPTED),
+   justification (trimmed, or None) and rule_codes. decide returns it; apply reads the Justification
+   from it. Remove the per-request instance state from 2.2, and update 2.1, 3.2, 3.6 and the
+   sequence diagrams.
+2. For PUBLISH the caller fills OverrideTarget.slot_starts (weekly-schedule design v1.3, 2.5 and 6.1
+   step 5). Keep D4 as you wrote it.
+3. assigned_via_override is true only when the outcome is ACCEPTED and the new Employee is not null
+   (weekly-schedule design v1.3, 5.1). Update 4.4, the S7 table in 3.3 (unassignment in LOCKED:
+   flag false) and Property 10.
+4. overridden_rule_codes is in the results of S7, S9 and H8 (platform design v1.6, 6.2). Section 6
+   now cites platform 6.2 instead of proposing the field.
+5. Platform 3.1 v1.6 allows the 422 of D7 inside the stage-5 step. Change the text that refers to
+   this question.
+6. Remove Open Questions 1, 2, 3, 4 and 6 (keep the numbers of the rest stable and add one line
+   saying which were decided in v1.1). Question 5 stays, marked "Passed to audit-log design
+   (design-prompts.md, prompt 7)"; question 7 stays.
+7. Change the baselines to platform design v1.6, weekly-schedule design v1.3 and shift-handoffs
+   design v1.2 (not in the v1.0 change log row).
+
+Rules: do not change anything else; keep every REQ ID reference. Do not write tasks.md.
+```
+
+### Outcome of prompt 6b
+
+`emergency-override/design.md` v1.1 accepted without changes. Checked: `OverrideOutcome` dataclass, no service state, flag rule with the new S7 row 10 (unassignment in `LOCKED`: entry written, flag false), open questions 5 and 7 left, the testing reference now points to question 7 (the skill), which is correct; backticks balanced.
+
+## 7. audit-log
+
+The three notes collected for this prompt (from prompts 3, 5 and 6) are in the "Inputs" and in sections 4 and 5 below.
+
+```text
+This is the DESIGN phase of the existing spec .kiro/specs/audit-log/. Its requirements.md (v1.1)
+is already approved. Write .kiro/specs/audit-log/design.md only. Do not change requirements.md,
+steering or any other file.
+
+Inputs (read all of them first):
+- .kiro/specs/audit-log/requirements.md (REQ-AUDIT-01 to REQ-AUDIT-12).
+- .kiro/specs/platform/design.md v1.6 - the architecture baseline. Especially: 2.4 module map
+  (audit-log row: AuditWriter and AuditViewService), 3.1 check stages, 3.7 privacy by DTO, 4.1 unit
+  of work (rule 4: entry in the same transaction), 4.3 constraints (uq_audit_once_per_entity),
+  4.5 lazy transitions (settle), 5.3 table audit_log_entries (seq), 5.6 database users and grants
+  (no UPDATE or DELETE for the application user), 6.1 paging, 6.2 Audit view shape (closes the
+  platform part of requirements open question 11), 6.4 routes U1 to U5, 6.5 route table and audit
+  classes, 8.8 screen SCR-25, ADR-006, Appendix A.
+- The writers of entries and the details each one defines:
+  - rule-engine design v1.2: SCHEDULING_POLICY_UPDATED, details {"old": {...}, "new": {...}} with
+    min_rest_hours, weekly_hour_cap, lock_offset_hours.
+  - weekly-schedule design v1.3: SCHEDULE_PUBLISHED ({"weekly_hour_cap_at_publish": n}),
+    SCHEDULE_LOCKED, SCHEDULE_COMPLETED; lifecycle_service.settle_due_schedules().
+  - shift-handoffs design v1.2, section 10: HANDOFF_APPROVED, HANDOFF_REJECTED, HANDOFF_CANCELLED,
+    HANDOFF_EXPIRED; handoff_service.settle_all_due_offers().
+  - emergency-override design v1.1, section 4.2: EmergencyOverrideDetails for EMERGENCY_OVERRIDE.
+- .kiro/specs/auth-and-roles/design.md v1.1 (Display Names, current user) and
+  .kiro/specs/emergency-override/design.md v1.1 as an example of the expected format.
+- Steering: #security-policies (Audit Log Database Protection, visibility matrix), #business-rules,
+  #structure, #tech, #spec-conventions.
+
+Rules:
+- Start with "Version: 1.0" and a change log table (#spec-conventions, Versioning).
+- Platform design v1.6 is the baseline: refer to it by section number and do not repeat or
+  redefine it. Do not add a table, column, route, role, environment variable, dependency or error
+  code that platform design does not list; if one is needed, put it under Open Questions as
+  "Team decision needed".
+- Adopt the details shapes the writer designs already define. If one must change, keep it and list
+  the change under Open Questions as "Team decision needed: change to <design> <section>".
+- Every design element names the REQ-AUDIT / NFR IDs it implements.
+- Do not contradict steering or any requirement. Where a requirement says "Deferred to
+  design.md", decide it here and name the requirement or open question you close.
+- Diagrams in Mermaid inside design.md.
+- Keep the document explainable by every team member: target about 300 to 450 lines.
+- Do not add a property-based testing library; verify correctness properties with parametrized
+  pytest tests. Do not write tasks.md.
+
+Required sections of design.md:
+1. Overview: what this spec owns (AuditWriter, the Audit View, the append-only protection, the
+   details registry) and what the writers own, and a requirement coverage table (REQ-AUDIT-01 to 12
+   -> section).
+2. Components: AuditWriter.record (signature as the writers already call it), AuditViewService,
+   audit_repository, schemas/audit.py and schemas/audit_details.py, the api module. Public functions
+   with typed signatures.
+3. The action catalogue: one row per action (the nine of REQ-AUDIT-02), with writer spec, actor
+   type (USER or SYSTEM), entity_type, entity_id and the details model. The registry that maps an
+   action to its details model and rejects an unknown action or wrong details at write time.
+4. Writing (REQ-AUDIT-01, 03, 04, 06): same transaction as the change, timestamp from the injected
+   clock, seq, user IDs only (no names, no email), what happens when the insert fails (rollback,
+   500), uq_audit_once_per_entity for SYSTEM transitions.
+5. Reading, the Audit View U1 (REQ-AUDIT-07 to 11; closes requirements open question 11):
+   - Settle first (team decision on shift-handoffs open question 4): after the role check of
+     stage 2 and before reading, U1 calls handoff_service.settle_all_due_offers() and
+     lifecycle_service.settle_due_schedules(), each in its own transactions, so every SYSTEM
+     transition that is already due is in the result.
+   - Visibility by System Role (a Shift Manager never sees SCHEDULING_POLICY_UPDATED; Employees get
+     403), filters, paging and order (timestamp, then seq), Display Names resolved at read time
+     (REQ-AUDIT-09; a deactivated user keeps the name), how each details model is shown.
+   - Request and response DTOs, success status and error cases in the platform check order.
+6. Append-only protection (REQ-AUDIT-05): the four 405 routes U2 to U5, the database grants of
+   platform 5.6, and the test that the application user cannot UPDATE or DELETE.
+7. Sequence diagrams (Mermaid): (a) an audited change with its entry in one transaction and a failed
+   insert that rolls both back, (b) U1 that settles a due offer and then lists it.
+8. Screen SCR-25: filters, table columns, details display per action, paging, empty state, error
+   display, read-only.
+9. Correctness properties (for example: every saved audited change has exactly one entry; no entry
+   exists for a refused request; a Shift Manager never receives a policy entry) with requirement
+   IDs.
+10. Testing: table-driven test over the route table (every audited route writes exactly one entry of
+    the right action, every refused request writes none), a test per details model, visibility and
+    filter tests, the database grant test, and one Playwright journey for SCR-25. Test names carry
+    REQ IDs.
 11. Open Questions: only what this document cannot decide.
 ```

@@ -1,7 +1,8 @@
-Version: 1.2
+Version: 1.3
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | 2.5: `OverrideOutcome` is a dataclass and `OverrideTarget` carries `slot_starts` for S9. 5.1: `assigned_via_override` is `false` on an unassignment. 6.1 step 5: the caller fills `slot_starts`. 10 and 11.1: `overridden_rule_codes`. | emergency-override design review (its open questions 1 to 4); platform design v1.6. |
 | 2026-12-13 | 2.3 and new 2.5a: `assignment_service.lock_slot_for_handoff` and `transfer_by_handoff`, provided to shift-handoffs (H8). | shift-handoffs design review: H8 must change the assignment through this spec's service, not its repository (platform 2.2). |
 | 2026-12-13 | Baselines are now platform design v1.4 and rule-engine design v1.2. 6.1, 6.2 and 6.3: L06 also takes the `scheduling_policy` row `GUARD_SHARE` (last), so validation and the cap snapshot read the same cap; the sentence about a change between the two reads is replaced; a concurrency test is added in the Testing Strategy. 2.5 and 7.3: the `qualification_repository` hook is replaced by `qualification_service.employees_holding` (platform 2.2). Open Question 1: the rule-engine part is closed; the rest is passed to the shift-handoffs, emergency-override and public-holidays designs. | Team decisions on the review of v1.0. |
 | 2026-12-13 | Initial design of Weekly Schedules, Shift Slots, lifecycle, assignments, availability and visibility (requirements v1.2, platform design v1.3 and rule-engine design v1.1 as baseline). Closes platform Q-04 and requirements open questions 14 and 15. | Design milestone for the `weekly-schedule` specification. |
@@ -142,7 +143,7 @@ All take `actor: Actor` (auth-and-roles 2.1) from the session. `DeferredBody[T]`
 
 ### 2.5 Hooks to other specs (caller side)
 
-The callee designs (`emergency-override`, `shift-handoffs`, `public-holidays`) adopt or amend these signatures (Open Question 1); rule-engine design v1.2 has adopted its row. All run in the caller's main transaction unless noted.
+The callee designs (`emergency-override`, `shift-handoffs`, `public-holidays`) adopt or amend these signatures (Open Question 1); rule-engine design v1.2 has adopted its row, emergency-override design v1.1 its two rows. All run in the caller's main transaction unless noted. `OverrideOutcome` is a frozen dataclass with `kind` (`NOT_REQUESTED`, `NORMAL_ACTION`, `ACCEPTED`), the trimmed `justification` and the named `rule_codes` (emergency-override design 2.1, team decision on its open question 1); in this document "outcome is `ACCEPTED`" means `outcome.kind is ACCEPTED`, and `apply` takes the Justification from the outcome. For S9, `OverrideTarget` also carries `slot_starts` (the start time of every slot named in a Violation), filled by `lifecycle_service.publish` from the slots it has loaded.
 
 | Callee | Function | Called by | When | Gets back |
 | --- | --- | --- | --- | --- |
@@ -290,7 +291,7 @@ L01 (create): no row lock; the unique index decides and its violation is `409`. 
 | `LOCKED`, override | `OVERRIDE_ONLY` | `decide` as above (06.2); a handoff approval is not this route (06.4) | - |
 | `COMPLETED` | `REFUSED` | `409`, also with override (06.5) | - |
 
-With a request in `PUBLISHED` and no Violation, the assignment is saved (09.7). Replacing an Employee is the same operation with a previous Employee (09.12); `employee_id: null` removes the Employee (09.8). `assigned_via_override` is set to `true` only when the outcome is `ACCEPTED` and to `false` by every other save.
+With a request in `PUBLISHED` and no Violation, the assignment is saved (09.7). Replacing an Employee is the same operation with a previous Employee (09.12); `employee_id: null` removes the Employee (09.8). `assigned_via_override` is set to `true` only when the outcome is `ACCEPTED` and the new Employee is not null; an unassignment and every other save set it to `false` (the platform `CHECK` allows the flag only on an assigned slot).
 
 ### 5.2 Steps in one request
 
@@ -330,7 +331,7 @@ L05 gives one writer per slot and per Employee (REQ-SCHED-09.13). Two changes to
 | 2 | Main transaction. L06: schedule `GUARD_EXCLUSIVE`; then every assigned Employee `GUARD_EXCLUSIVE` in ascending id (the slot set cannot change after the schedule lock, because S7 needs `GUARD_SHARE`); then the `scheduling_policy` row `GUARD_SHARE` (last, leaf) | 5 | `409` lock lost |
 | 3 | State must be `OPEN_FOR_AVAILABILITY` | 5 | `409` |
 | 4 | `validate_schedule(session, schedule_id)` (one engine call, platform 10.2) | 7 input | - |
-| 5 | `override_service.decide(action=PUBLISH, ...)` when the body has an `override` (REQ-OVER-03.7 past-slot `409`, mismatch `409`) | 5 | as hook |
+| 5 | `override_service.decide(action=PUBLISH, target=OverrideTarget(slot_starts=...), ...)` when the body has an `override` (REQ-OVER-03.7 past-slot `409`, mismatch `409`) | 5 | as hook |
 | 6 | `body.parse()`; slot count `>= 1` | 6 | `422 VALIDATION_ERROR`, field `shift_slots` |
 | 7 | Violations present and outcome `NOT_REQUESTED`: raise `RuleViolationError` with all Violations; state and snapshot unchanged (REQ-SCHED-10.2, 16.3) | 7 | `422 RULE_VIOLATION` |
 | 8 | `mark_published`, `AuditWriter.record(SCHEDULE_PUBLISHED)`, `override_service.apply` | - | - |
@@ -389,7 +390,8 @@ The shape is that of platform 6.2; this section fixes the field types. `Violatio
 {"shift_slot": {"...": "ShiftSlotStaffRead"},
  "validation_findings": [{"rule_code": "R3_MIN_REST", "employee_id": "<uuid>", "shift_slot_ids": ["<uuid>", "<uuid>"], "measured_hours": 7.5, "limit_hours": 8}],
  "availability_warnings": [{"code": "EMPLOYEE_MARKED_UNAVAILABLE", "employee_id": "<uuid>", "shift_slot_id": "<uuid>"}],
- "override_applied": false}
+ "override_applied": false,
+ "overridden_rule_codes": []}
 ```
 
 | Rule | Decision | Implements |
@@ -422,7 +424,7 @@ All paths start with `/api/v1`. Inputs are deferred and strict (platform 3.2, 6.
 | `AssignmentRequest` (request) | `employee_id: UUID \| null` (key required), `override: OverrideRequest \| null` (`schemas/override.py`, platform 6.3) |
 | `AssignmentResult` | as in section 10 |
 | `PublishRequest` (request) | `override: OverrideRequest \| null`; `EmptyBody` has no field |
-| `PublishResult` | `weekly_schedule: ScheduleStaffRead`, `override_applied: bool` |
+| `PublishResult` | `weekly_schedule: ScheduleStaffRead`, `override_applied: bool`, `overridden_rule_codes: list[str]` (empty unless applied) |
 | `ValidationRead` | `weekly_schedule_id`, `validation_findings: list[ViolationRead]` |
 | `StaffingGapsRead` | `weekly_schedule_id`, `status`, `items: list[{id, start_time, end_time, start_date, required_job_role, is_holiday_shift}]` |
 | `AvailabilityViewRead` | `weekly_schedule_id`, `business_timezone`, `items: list[{id, start_time, end_time, start_date, required_job_role, is_holiday_shift, my_mark: "AVAILABLE" \| "UNAVAILABLE" \| null}]` |
