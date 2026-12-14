@@ -1227,3 +1227,7 @@ Rules:
 ### Outcome of prompt 10 for shift-handoffs
 
 `shift-handoffs/tasks.md` v1.0 (45 sub-tasks) accepted with v1.1 notes. Fixed at the source: shift-handoffs design v1.6 and weekly-schedule design v1.7 (H1 locks the slot through `lock_slot_for_handoff`), weekly-schedule tasks v1.2 (T-SCHED-30 callers). ai-review-log #41.
+
+### Outcome of prompt 10 for emergency-override
+
+`emergency-override/tasks.md` v1.0 (37 sub-tasks) accepted without change. The ORM class of `publication_override_employees` is T-OVER-11 (platform tasks decision 2). ai-review-log #42.
