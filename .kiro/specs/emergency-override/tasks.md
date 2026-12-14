@@ -1,7 +1,9 @@
-Version: 1.0
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-14 | `T-OVER-31` depends on `T-SCHED-56` (`ViolationList`) instead of `T-SCHED-48`. | Cross-spec dependency check for docs/task-plan.md found a cycle: `T-SCHED-48` (which built `ViolationList`) depended on `OverrideDialog` (`T-OVER-31`), and `T-OVER-31` depended on `T-SCHED-48` for `ViolationList`. |
+| 2026-12-14 | `T-OVER-30` also tags NFR-CONC-01.2 (the override scenarios in the scenario registry). | Cross-spec check after the last tasks file: platform requirement NFR-CONC-01.2 was tested but appeared in no `_Requirements` tag of any tasks file. |
 | 2026-12-14 | Initial implementation plan for the `emergency-override` specification: 37 sub-tasks, `T-OVER-01` to `T-OVER-37`. | Tasks phase of `emergency-override` (requirements v1.2, design v1.3, platform design v1.10, platform tasks v1.3, rule-engine tasks v1.1, auth-and-roles tasks v1.1, weekly-schedule tasks v1.2, shift-handoffs tasks v1.1). |
 
 # Implementation Plan: Emergency Override
@@ -265,14 +267,14 @@ Decisions that apply to the whole plan:
     - Design: 5 (intro, last bullet), 10.2 (Concurrency row, last sentence).
     - Depends on: T-OVER-27, T-OVER-28, T-OVER-29.
     - Done when: `test_req_over_14_1_decide_runs_after_the_slot_lock_on_s7`, `test_req_over_14_1_decide_runs_after_the_schedule_and_employee_locks_on_s9`, `test_req_over_14_2_decide_runs_after_the_offer_lock_on_h8`, `test_nfr_conc_01_1_override_scenarios_pass_with_four_worker_processes` and `test_req_over_14_3_exactly_one_of_two_concurrent_changes_is_committed_with_four_workers` pass.
-    - _Requirements: REQ-OVER-14.1, REQ-OVER-14.2, REQ-OVER-14.3, NFR-CONC-01.1_
+    - _Requirements: REQ-OVER-14.1, REQ-OVER-14.2, REQ-OVER-14.3, NFR-CONC-01.1, NFR-CONC-01.2_
 
 - [ ] 7. Frontend: `OverrideDialog`
 
   - [ ] 7.1 [T-OVER-31] `OverrideDialog`: structure, rule list, Confirmation and Justification
     - Build: `frontend/src/types/override.ts` (the `override` object `{confirmed, justification, rule_codes}`) and `frontend/src/components/OverrideDialog.tsx`: one presentational component built on a native `<dialog>` opened with `showModal()`; read-only list "Rules to override" pre-filled from the `violations` prop (distinct `rule_code` values sorted R1 to R4) with the Violation rows below, or "No rule is broken" and `[]` in `LOCKED` with none; a native checkbox "I confirm this Emergency Override. It is recorded in the audit log with my justification."; a labelled textarea through `Field` with the hint "Do not write names or contact details." and a counter "n / 500" of the trimmed length linked with `aria-describedby`; the submit button disabled until the box is checked and the trimmed length is 1 to 500. The component never shows for an Employee or an HR Admin (the opening button is the caller's).
     - Design: 8 (When it opens, Rule Codes, Confirmation, Justification, Container rows).
-    - Depends on: T-PLAT-02, T-PLAT-39, T-SCHED-48.
+    - Depends on: T-PLAT-02, T-PLAT-39, T-SCHED-56.
     - Done when: `vitest` tests pass in `frontend/tests/OverrideDialog.test.tsx`: `REQ-OVER-06.1 rule list shows the distinct codes sorted R1 to R4 and sends them as rule_codes`, `REQ-OVER-06.6 locked with no violation shows "No rule is broken" and sends an empty list`, `REQ-OVER-04.1 the confirmation checkbox is required before submit`, `REQ-OVER-05.1 the submit button is disabled while the trimmed justification is empty`, `REQ-OVER-05.4 the counter shows the trimmed length and the button is disabled over 500`, `REQ-OVER-05.5 spaces around a 500 character text do not disable the button`, `REQ-OVER-05.1 the hint "Do not write names or contact details." is linked with aria-describedby`.
     - _Requirements: REQ-OVER-04.1, REQ-OVER-05.1, REQ-OVER-05.4, REQ-OVER-05.5, REQ-OVER-06.1, REQ-OVER-06.6, NFR-ACC-01.1, NFR-ACC-02.1_
 

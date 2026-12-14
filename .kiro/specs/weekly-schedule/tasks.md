@@ -1,7 +1,9 @@
-Version: 1.3
+Version: 1.5
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-14 | New `T-SCHED-56` builds the shared component `ViolationList` (with an `onApplyOverride` callback, so it imports no dialog). `T-SCHED-48` uses it and no longer builds it. The `REQ-SCHED-16.1` component test moves to `T-SCHED-56`. | Cross-spec dependency check for docs/task-plan.md found a cycle: `T-SCHED-48` (which built `ViolationList`) depended on `OverrideDialog` (`T-OVER-31`), and `T-OVER-31` depended on `T-SCHED-48` for `ViolationList`. |
+| 2026-12-14 | `T-SCHED-43` also tags NFR-CONC-01.2 (its scenario registry entries are scenarios of that criterion). | Cross-spec check after the last tasks file: platform requirement NFR-CONC-01.2 was tested but appeared in no `_Requirements` tag of any tasks file. |
 | 2026-12-14 | `T-SCHED-47`, `T-SCHED-51` and `T-SCHED-52` render the holiday flag with the shared `HolidayFlag` component of `T-HOL-36` and depend on it. | public-holidays tasks review: the screens use the shared component from the start instead of local markup that `T-HOL-38` would replace later. |
 | 2026-12-14 | `T-SCHED-30`: also called by shift-handoffs H1 (L07). | weekly-schedule design v1.7. |
 | 2026-12-14 | Decision 3: `EmptyBody` and `PageQuery` come from `T-PLAT-13` (platform tasks v1.3). Decision 9: design v1.6 now matches (no `settle_offers` in S9). `T-SCHED-48` builds the shared `ViolationList`, which shift-handoffs and emergency-override use. | Review of v1.0. |
@@ -28,7 +30,7 @@ Decisions that apply to the whole plan:
    - `weekly-schedule: shift_slot_repository read methods` = `T-SCHED-07`.
    - `weekly-schedule: S10 route` = `T-SCHED-40`.
 
-   Functions provided to `shift-handoffs` (design 2.5a): `assignment_service.lock_slot_for_handoff` = `T-SCHED-30`, `assignment_service.transfer_by_handoff` = `T-SCHED-31`. Settle functions used by other specs (design 3.4): `lifecycle_service.settle_schedule` = `T-SCHED-12`, `lifecycle_service.settle_due_schedules` = `T-SCHED-13`. The component `ViolationList` of platform design 8.1 has no earlier owner, so it is built in `T-SCHED-48`; `shift-handoffs` and `emergency-override` screens depend on it by that name.
+   Functions provided to `shift-handoffs` (design 2.5a): `assignment_service.lock_slot_for_handoff` = `T-SCHED-30`, `assignment_service.transfer_by_handoff` = `T-SCHED-31`. Settle functions used by other specs (design 3.4): `lifecycle_service.settle_schedule` = `T-SCHED-12`, `lifecycle_service.settle_due_schedules` = `T-SCHED-13`. The component `ViolationList` of platform design 8.1 has no earlier owner, so it is built in `T-SCHED-56`; `shift-handoffs` and `emergency-override` screens depend on it by that name.
 2. **Hooks in specs whose `tasks.md` does not exist yet** are named, not numbered (design 2.5): `audit-log: AuditWriter`; `emergency-override: override_service.decide`, `emergency-override: override_service.apply`, `emergency-override: OverrideRequest` and `emergency-override: OverrideDialog`; `shift-handoffs: handoff_service.settle_offers`, `shift-handoffs: handoff_service.lock_active_offer_for_slot`, `shift-handoffs: handoff_service.cancel_for_assignment_change` and `shift-handoffs: handoff_service.create_offer (H1)`; `public-holidays: holiday_service.ensure_years`, `public-holidays: holiday_service.holiday_dates and status_for_years`, `public-holidays: HolidayStatusRead` and `public-holidays: manual holiday refresh (P1) component`. Tests of this spec use stubs of these hooks until the owning spec has built them (design, "Integration, hooks"); the stubs follow the signatures of design 2.5 exactly.
 3. **No migration, table, column, route, role, environment variable, dependency or error code is added.** The tables come from `T-PLAT-26` and the constraint and index names from platform design 4.3 and 5.3. The routes S1 to S14 are those of platform design 6.4; the error classes are those of platform design 3.6. `EmptyBody` and `PageQuery` (platform design 6.1) come from `schemas/common.py` of `T-PLAT-13` (platform tasks v1.3).
 4. **Time rules.** `domain/time_rules.py` comes from `T-PLAT-10`. Design 2.2 needs `work_week_bounds`, `local_date_of` and `is_sunday` from it; if the names of `T-PLAT-10` differ, only the call sites in `domain/lifecycle.py` and `domain/shift_slot.py` change.
@@ -365,7 +367,7 @@ Decisions that apply to the whole plan:
     - Design: 11.2, Testing Strategy (Integration, audit atomicity and locks), platform design 6.5.
     - Depends on: T-SCHED-36, T-SCHED-37, T-SCHED-38, T-SCHED-39, T-SCHED-40, T-SCHED-41, T-SCHED-42, T-PLAT-44, T-PLAT-45, T-PLAT-46, T-PLAT-47, T-PLAT-48, T-PLAT-49.
     - Done when: the harness tests run green with the S1 to S14 entries: `test_nfr_sec_01_1_route_table_and_openapi_agree_for_s1_to_s14`, `test_nfr_sec_01_2_every_s_route_gives_403_for_each_forbidden_role`, `test_nfr_aud_01_3_s2_s4_to_s9_and_s13_are_classified_in_the_route_table`, `test_nfr_aud_01_2_the_three_schedule_actions_have_cases_including_the_system_actor`, `test_nfr_sec_03_2_s_routes_leak_no_internal_detail_for_service_and_database_failures`, `test_nfr_priv_05_1_employee_responses_of_s1_s3_s11_to_s14_hold_nothing_of_the_other_employee`, `test_req_sched_14_6_marker_scan_finds_no_other_employee_marker_in_any_employee_response`, `test_nfr_conc_02_1_assignment_scenarios_give_one_winner_with_four_worker_processes`, `test_req_sched_01_9_s2_gives_201_in_every_holiday_failure_mode`.
-    - _Requirements: REQ-SCHED-01.9, REQ-SCHED-14.6, NFR-SEC-01.1, NFR-SEC-01.2, NFR-SEC-03.2, NFR-PRIV-05.1, NFR-AUD-01.2, NFR-AUD-01.3, NFR-CONC-02.1_
+    - _Requirements: REQ-SCHED-01.9, REQ-SCHED-14.6, NFR-SEC-01.1, NFR-SEC-01.2, NFR-SEC-03.2, NFR-PRIV-05.1, NFR-AUD-01.2, NFR-AUD-01.3, NFR-CONC-02.1, NFR-CONC-01.2_
 
   - [ ] 13.9 [T-SCHED-44] Check order, identity from the session and Property 4 over S1 to S14
     - Build: `backend/tests/integration/test_schedule_check_order.py`: a table with two simultaneous failures for every route (order `401`, `403` role or CSRF, `404`, `403` visibility, `409`, `422`), a test that no route trusts a user id, System Role or Job Role of the request, and the exhaustive test of Property 4 over the error rows of design 3.5 and 11.2 comparing the rows of `weekly_schedules`, `shift_slots`, `availability_submissions` and `audit_log_entries` before and after each refused request. Fix the routes or services if a test shows a defect.
@@ -397,12 +399,12 @@ Decisions that apply to the whole plan:
     - Done when: `vitest` tests pass: `REQ-SCHED-03.6 a Saturday night slot is listed under Saturday`, `REQ-SCHED-02.1 the Shift Manager adds a slot in DRAFT and sees it listed`, `REQ-SCHED-02.2 editing a slot saves the new values`, `REQ-SCHED-02.3 deleting a slot removes it from the list after the refetch`, `REQ-SCHED-02.4 the slot controls are hidden in OPEN PUBLISHED LOCKED and COMPLETED`, `REQ-SCHED-02.8 the HR Admin sees no slot control`, `REQ-SCHED-02.5 a 422 shows the field messages under the labelled fields and focuses the first invalid field`, `REQ-SCHED-02.6 a 409 for a deactivated Job Role shows the server message`, `REQ-SCHED-06.6 COMPLETED shows the banner Completed (read-only) and no control`, `REQ-SCHED-11.4 the cap snapshot shows in PUBLISHED LOCKED and COMPLETED and not before`, `REQ-SCHED-01.9 a STALE holiday status shows a non-blocking notice and the page stays usable`, `NFR-ACC-02.1 every slot form control has a visible label`.
     - _Requirements: REQ-SCHED-01.9, REQ-SCHED-02.1, REQ-SCHED-02.2, REQ-SCHED-02.3, REQ-SCHED-02.4, REQ-SCHED-02.5, REQ-SCHED-02.6, REQ-SCHED-02.8, REQ-SCHED-03.6, REQ-SCHED-06.6, REQ-SCHED-11.4, NFR-ACC-02.1_
 
-  - [ ] 14.4 [T-SCHED-48] SCR-21: Employee picker, findings panel, Availability Warnings and `ViolationList`
-    - Build: `frontend/src/components/ViolationList.tsx` (platform design 8.5: one row per Violation with rule code, Employee name resolved from `useEmployees()` of `T-RULE-36`, affected shifts, hours for `R3_MIN_REST` and `R4_WEEKLY_CAP` only; the button "Apply Emergency Override" for the Shift Manager only), `frontend/src/components/EmployeePicker.tsx`, `frontend/src/components/FindingsPanel.tsx` (S10 result in `ViolationList`), the Availability Warning message in a separate `role="status"` region ("<name> marked this shift as unavailable."), a link to SCR-22 per slot, the S7 mutation; in `LOCKED` the picker shows "Emergency Override required" and opens `OverrideDialog` first; `RULE_VIOLATION` and `OVERRIDE_MISMATCH` from S7 open `ViolationList`, and the dialog repeats S7 with the `override` object; the picker is hidden in `COMPLETED`.
+  - [ ] 14.4 [T-SCHED-48] SCR-21: Employee picker, findings panel and Availability Warnings
+    - Build: `ViolationList` of `T-SCHED-56` (passing `onApplyOverride` that opens `OverrideDialog`), `frontend/src/components/EmployeePicker.tsx`, `frontend/src/components/FindingsPanel.tsx` (S10 result in `ViolationList`), the Availability Warning message in a separate `role="status"` region ("<name> marked this shift as unavailable."), a link to SCR-22 per slot, the S7 mutation; in `LOCKED` the picker shows "Emergency Override required" and opens `OverrideDialog` first; `RULE_VIOLATION` and `OVERRIDE_MISMATCH` from S7 open `ViolationList`, and the dialog repeats S7 with the `override` object; the picker is hidden in `COMPLETED`.
     - Design: 13.2 (picker, findings panel, errors), 10; platform design 8.5.
-    - Depends on: T-SCHED-47, T-RULE-36, `emergency-override: OverrideDialog`.
-    - Done when: `vitest` tests pass: `REQ-SCHED-09.2 findings of a DRAFT assignment show in the violation list with the Employee name`, `REQ-SCHED-09.11 an availability warning shows in its own status region and never in the violation list`, `REQ-SCHED-12.1 the warning text reads the name followed by marked this shift as unavailable`, `REQ-SCHED-09.5 a RULE_VIOLATION from S7 lists every violation and offers Apply Emergency Override to the Shift Manager only`, `REQ-SCHED-16.1 the violation list shows hours for R3 and R4 and none for R1 and R2`, `REQ-SCHED-06.1 in LOCKED the picker shows Emergency Override required and opens the dialog first`, `REQ-SCHED-06.5 the picker is hidden in COMPLETED`, `REQ-SCHED-09.8 choosing no Employee unassigns`, `REQ-SCHED-09.14 a 409 for an inactive Employee shows the server message`, `REQ-SCHED-09.15 a 409 for a started shift shows the server message`, `REQ-SCHED-16.5 an OVERRIDE_MISMATCH shows the new violation list`, `REQ-SCHED-09.17 the HR Admin sees the findings and no picker`, `NFR-ACC-01.4 every picker and button has a non-empty accessible name`.
-    - _Requirements: REQ-SCHED-06.1, REQ-SCHED-06.5, REQ-SCHED-09.2, REQ-SCHED-09.5, REQ-SCHED-09.8, REQ-SCHED-09.11, REQ-SCHED-09.14, REQ-SCHED-09.15, REQ-SCHED-09.17, REQ-SCHED-12.1, REQ-SCHED-16.1, REQ-SCHED-16.5, NFR-ACC-01.4_
+    - Depends on: T-SCHED-47, T-RULE-36, T-SCHED-56, `emergency-override: OverrideDialog`.
+    - Done when: `vitest` tests pass: `REQ-SCHED-09.2 findings of a DRAFT assignment show in the violation list with the Employee name`, `REQ-SCHED-09.11 an availability warning shows in its own status region and never in the violation list`, `REQ-SCHED-12.1 the warning text reads the name followed by marked this shift as unavailable`, `REQ-SCHED-09.5 a RULE_VIOLATION from S7 lists every violation and offers Apply Emergency Override to the Shift Manager only`, `REQ-SCHED-06.1 in LOCKED the picker shows Emergency Override required and opens the dialog first`, `REQ-SCHED-06.5 the picker is hidden in COMPLETED`, `REQ-SCHED-09.8 choosing no Employee unassigns`, `REQ-SCHED-09.14 a 409 for an inactive Employee shows the server message`, `REQ-SCHED-09.15 a 409 for a started shift shows the server message`, `REQ-SCHED-16.5 an OVERRIDE_MISMATCH shows the new violation list`, `REQ-SCHED-09.17 the HR Admin sees the findings and no picker`, `NFR-ACC-01.4 every picker and button has a non-empty accessible name`.
+    - _Requirements: REQ-SCHED-06.1, REQ-SCHED-06.5, REQ-SCHED-09.2, REQ-SCHED-09.5, REQ-SCHED-09.8, REQ-SCHED-09.11, REQ-SCHED-09.14, REQ-SCHED-09.15, REQ-SCHED-09.17, REQ-SCHED-12.1, REQ-SCHED-16.5, NFR-ACC-01.4_
 
   - [ ] 14.5 [T-SCHED-49] SCR-21: lifecycle buttons, publication and Staffing Gaps panel
     - Build: extend `ScheduleDetailPage.tsx`: the button "Open availability window" (disabled with zero slots) in `DRAFT`, "Publish schedule" in `OPEN_FOR_AVAILABILITY`, none in other states and none for the HR Admin; `RULE_VIOLATION` from S9 opens `ViolationList` with "Apply Emergency Override" and `OverrideDialog` repeats S9 with `override`; `frontend/src/components/StaffingGapsPanel.tsx` (S11, shown in `PUBLISHED` and `LOCKED`, read-only for the HR Admin); a `409` shows the server message and refetches `detail`; a refetch on focus shows the `LOCKED` or `COMPLETED` banner when the server settles.
@@ -431,6 +433,13 @@ Decisions that apply to the whole plan:
     - Depends on: T-SCHED-45, T-RULE-37, T-PLAT-38, T-HOL-36.
     - Done when: `vitest` tests pass: `REQ-SCHED-14.1 a DRAFT week is not listed`, `REQ-SCHED-07.1 an open week shows the Submit availability link to SCR-11`, `REQ-SCHED-14.4 a published week lists only the own shifts grouped by start day with the holiday flag`, `REQ-SCHED-14.5 a week without own shifts shows You have no shifts in this week`, `REQ-SCHED-03.6 a Saturday night shift is listed under Saturday`, `REQ-SCHED-06.6 a completed week is listed read-only`, `REQ-SCHED-14.6 no coworker name or hours are rendered`, `REQ-SCHED-14.4 the Job Roles panel of T-RULE-37 is still rendered`.
     - _Requirements: REQ-SCHED-03.6, REQ-SCHED-06.6, REQ-SCHED-07.1, REQ-SCHED-14.1, REQ-SCHED-14.4, REQ-SCHED-14.5, REQ-SCHED-14.6_
+
+  - [ ] 14.9 [T-SCHED-56] Shared component `ViolationList`
+    - Build: `frontend/src/components/ViolationList.tsx` (platform design 8.5): one row per Violation with rule code, Employee name resolved from `useEmployees()` of `T-RULE-36`, affected shifts, and hours for `R3_MIN_REST` and `R4_WEEKLY_CAP` only; an optional `onApplyOverride` callback prop. The button "Apply Emergency Override" is rendered only when the prop is given and the actor is a Shift Manager. The component imports no dialog, so `OverrideDialog` (`T-OVER-31`) can use it and SCR-21 (`T-SCHED-48`), SCR-23 (`T-HANDOFF-40`) pass the callback.
+    - Design: 13.2 (violation list); platform design 8.5.
+    - Depends on: T-RULE-36, T-PLAT-39.
+    - Done when: `vitest` tests pass: `REQ-SCHED-16.1 the violation list shows hours for R3 and R4 and none for R1 and R2`, `REQ-SCHED-09.5 the Apply Emergency Override button shows only for the Shift Manager and only with onApplyOverride, and calls it`, `NFR-ACC-02.1 the list has an accessible name and each row names the rule and the Employee`.
+    - _Requirements: REQ-SCHED-09.5, REQ-SCHED-16.1, NFR-ACC-02.1_
 
 - [ ] 15. End-to-end journeys
 
@@ -462,7 +471,7 @@ Decisions that apply to the whole plan:
 ```json
 {
 "waves": [
-  { "id": 0, "tasks": ["1.1", "2.1", "2.4"] },
+  { "id": 0, "tasks": ["1.1", "2.1", "2.4", "14.9"] },
   { "id": 1, "tasks": ["2.2", "3.1", "3.2", "3.4", "4.1"] },
   { "id": 2, "tasks": ["2.3", "3.3", "4.2", "6.1", "10.1"] },
   { "id": 3, "tasks": ["5.1", "10.2", "14.1"] },
@@ -563,7 +572,7 @@ Every acceptance criterion of `requirements.md` v1.2 appears in at least one `_R
 | REQ-SCHED-09.2 | T-SCHED-11, T-SCHED-20, T-SCHED-38, T-SCHED-48, T-SCHED-53 |
 | REQ-SCHED-09.3 | T-SCHED-11, T-SCHED-20, T-SCHED-38 |
 | REQ-SCHED-09.4 | T-SCHED-07, T-SCHED-17, T-SCHED-40 |
-| REQ-SCHED-09.5 | T-SCHED-21, T-SCHED-35, T-SCHED-38, T-SCHED-45, T-SCHED-48 |
+| REQ-SCHED-09.5 | T-SCHED-21, T-SCHED-35, T-SCHED-38, T-SCHED-45, T-SCHED-48, T-SCHED-56 |
 | REQ-SCHED-09.6 | T-SCHED-08, T-SCHED-21, T-SCHED-34 |
 | REQ-SCHED-09.7 | T-SCHED-21 |
 | REQ-SCHED-09.8 | T-SCHED-08, T-SCHED-20, T-SCHED-38, T-SCHED-48 |
@@ -609,7 +618,7 @@ Every acceptance criterion of `requirements.md` v1.2 appears in at least one `_R
 | REQ-SCHED-15.5 | T-SCHED-12, T-SCHED-28 |
 | REQ-SCHED-15.6 | T-SCHED-28, T-SCHED-39 |
 | REQ-SCHED-15.7 | T-SCHED-12 |
-| REQ-SCHED-16.1 | T-SCHED-21, T-SCHED-28, T-SCHED-38, T-SCHED-48 |
+| REQ-SCHED-16.1 | T-SCHED-21, T-SCHED-28, T-SCHED-38, T-SCHED-56 |
 | REQ-SCHED-16.2 | T-SCHED-17, T-SCHED-21, T-SCHED-40, T-SCHED-55 |
 | REQ-SCHED-16.3 | T-SCHED-21, T-SCHED-28, T-SCHED-44 |
 | REQ-SCHED-16.4 | T-SCHED-21 |
@@ -623,7 +632,7 @@ Every acceptance criterion of `requirements.md` v1.2 appears in at least one `_R
 | NFR-ACC-01.1 | T-SCHED-46, T-SCHED-50, T-SCHED-51 |
 | NFR-ACC-01.2 | T-SCHED-54 |
 | NFR-ACC-01.4 | T-SCHED-48 |
-| NFR-ACC-02.1 | T-SCHED-46, T-SCHED-47, T-SCHED-51 |
+| NFR-ACC-02.1 | T-SCHED-46, T-SCHED-47, T-SCHED-51, T-SCHED-56 |
 | NFR-AUD-01.1 | T-SCHED-28 |
 | NFR-AUD-01.2 | T-SCHED-43 |
 | NFR-AUD-01.3 | T-SCHED-43 |

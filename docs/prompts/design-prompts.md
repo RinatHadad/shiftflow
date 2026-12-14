@@ -1239,3 +1239,11 @@ Rules:
 ### Outcome of prompt 10 for public-holidays
 
 `public-holidays/tasks.md` v1.0 (39 sub-tasks) accepted with v1.1: the screens of weekly-schedule (tasks v1.3) and shift-handoffs (tasks v1.2) use `HolidayFlag` (T-HOL-36) from the start, and T-HOL-38 only verifies. ai-review-log #44.
+
+### Outcome of prompt 10 for hours-summary
+
+`hours-summary/tasks.md` v1.0 (29 sub-tasks) accepted with v1.1: REQ-REPORT-04.1 and 09.7 added to the tags. Lesson: a coverage claim is checked with a script against requirements.md, not taken from the summary. ai-review-log #45. All nine specs now have a `tasks.md`.
+
+### Task plan
+
+`docs/task-plan.md` v1.0 is generated from the nine `tasks.md` files (374 sub-tasks, 24 waves). A cycle between `ViolationList` and `OverrideDialog` was fixed with the new task `T-SCHED-56`. ai-review-log #46 (tag coverage) and #47 (task plan).
