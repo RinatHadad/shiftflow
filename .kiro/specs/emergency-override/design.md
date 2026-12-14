@@ -1,7 +1,8 @@
-Version: 1.3
+Version: 1.4
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-14 | 5.4 example: the Justification names a Job Role of the seed (`Barista`) instead of `Cook`. | Mockup review: Job Roles in examples match the seeded Job Roles (auth-and-roles design 6). |
 | 2026-12-13 | Cross-check of all nine designs: baseline is platform design v1.9; Open Question 5 closed, because audit-log design registers `EmergencyOverrideDetails`. | Final consistency check before the Design milestone (ai-review-log #36). |
 | 2026-12-13 | 8: hint under the Justification. | audit-log requirements v1.2 (REQ-AUDIT-06.4). |
 | 2026-12-13 | Baselines are now platform design v1.6, weekly-schedule design v1.3 and shift-handoffs design v1.2. 2.1, 2.2, 3.2, 3.6, 5 and 7: `OverrideOutcome` is a frozen dataclass (`kind`, trimmed `justification`, `rule_codes`); `decide` returns it and `apply` reads the Justification from it, so the per-request instance state is removed. 3.1: the `422` of D5 and D7 inside the stage-5 step is allowed by platform 3.1. 3.3, 4.4 and Property 10: `assigned_via_override` is true only for `ACCEPTED` with a non-null new Employee; an unassignment in `LOCKED` sets it to false. 6: cites platform 6.2 for `overridden_rule_codes`. Open Questions 1, 2, 3, 4 and 6 removed (decided by the team); 5 is marked as passed to the audit-log design. | Team decisions on the review of v1.0. |
@@ -287,7 +288,7 @@ The model has no name or email field and `extra="forbid"`, so only user IDs can 
 ```json
 {"covered_action": "ASSIGN", "schedule_status": "LOCKED", "weekly_schedule_id": "<uuid>", "shift_slot_id": "<uuid>",
  "employee_id": "<uuid>", "previous_employee_id": "<uuid>", "handoff_offer_id": null,
- "rule_codes": ["R3_MIN_REST"], "justification": "Cook is ill, shift must be covered"}
+ "rule_codes": ["R3_MIN_REST"], "justification": "The scheduled barista is ill, shift must be covered"}
 ```
 
 ### 4.3 `publication_override_employees` (S9 only)
