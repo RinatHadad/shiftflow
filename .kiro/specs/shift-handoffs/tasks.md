@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-14 | `T-HANDOFF-37` and `T-HANDOFF-39` render the holiday flag with the shared `HolidayFlag` component of `T-HOL-36` and depend on it. | public-holidays tasks review. |
 | 2026-12-14 | Review of v1.0 accepted: H1 locks the slot through `T-SCHED-30` (now written in design v1.6 4.1 and weekly-schedule design v1.7 2.5a); approval split into `T-HANDOFF-13` and `T-HANDOFF-14`; named stubs for emergency-override, audit-log and public-holidays; frontend file names follow the `pages/<area>/` and `components/` pattern of weekly-schedule tasks. | Review of v1.0. |
 | 2026-12-14 | Initial implementation plan for the `shift-handoffs` specification: 45 sub-tasks, `T-HANDOFF-01` to `T-HANDOFF-45`. | Tasks phase of `shift-handoffs` (requirements v1.2, design v1.5 (v1.6 since the review), platform design v1.10, platform tasks v1.3, rule-engine tasks v1.1, auth-and-roles tasks v1.1, weekly-schedule tasks v1.1). |
 
@@ -319,9 +320,9 @@ Decisions that apply to the whole plan:
     - _Requirements: REQ-HANDOFF-01.1, REQ-HANDOFF-04.1, REQ-HANDOFF-05.1, REQ-HANDOFF-08.1, REQ-HANDOFF-11.1, REQ-HANDOFF-18.1, REQ-HANDOFF-21.1, REQ-HANDOFF-21.2_
 
   - [ ] 13.2 [T-HANDOFF-37] SCR-12 `/employee/handoffs/open`
-    - Build: `frontend/src/pages/handoffs/OpenHandoffOffersPage.tsx` (fills the SCR-12 placeholder of `T-PLAT-38`): the table "Open shift offers" with date and time in the business time zone, Job Role, holiday flag and a "Claim" button per row whose `aria-label` names the shift; no column can show the Offering Employee; a short note that the manager checks the scheduling rules at approval; after a claim a `role="status"` message "You claimed this shift. A Shift Manager decides next." with a link to SCR-13; `409` shows the server message and refetches, `403` and `404` show it in `ErrorSummary`.
+    - Build: `frontend/src/pages/handoffs/OpenHandoffOffersPage.tsx` (fills the SCR-12 placeholder of `T-PLAT-38`): the table "Open shift offers" with date and time in the business time zone, Job Role, `HolidayFlag` (`T-HOL-36`) and a "Claim" button per row whose `aria-label` names the shift; no column can show the Offering Employee; a short note that the manager checks the scheduling rules at approval; after a claim a `role="status"` message "You claimed this shift. A Shift Manager decides next." with a link to SCR-13; `409` shows the server message and refetches, `403` and `404` show it in `ErrorSummary`.
     - Design: 13.1.
-    - Depends on: T-HANDOFF-36, T-PLAT-39.
+    - Depends on: T-HANDOFF-36, T-PLAT-39, T-HOL-36.
     - Done when: `vitest` tests pass: `REQ-HANDOFF-04.1 the table lists the open offers of the actor's job roles with date time job role and holiday flag`, `REQ-HANDOFF-04.7 no cell and no accessible name shows the offering employee`, `REQ-HANDOFF-05.1 a claim sends H7 and shows the status message with a link to SCR-13`, `REQ-HANDOFF-06.5 the note says the manager checks the scheduling rules at approval`, `REQ-HANDOFF-05.2 a 409 shows the server message and refetches the list`, `REQ-HANDOFF-06.2 a 403 and a 404 show the message in the error summary`, `NFR-ACC-01.1 every Claim button is reachable and operable with the keyboard`, `NFR-ACC-02.1 the table has a caption and every button has an accessible name that names the shift`.
     - _Requirements: REQ-HANDOFF-04.1, REQ-HANDOFF-04.7, REQ-HANDOFF-05.1, REQ-HANDOFF-05.2, REQ-HANDOFF-06.2, REQ-HANDOFF-06.5, NFR-ACC-01.1, NFR-ACC-02.1_
 
@@ -333,9 +334,9 @@ Decisions that apply to the whole plan:
     - _Requirements: REQ-HANDOFF-13.1, REQ-HANDOFF-13.2, REQ-HANDOFF-15.1, REQ-HANDOFF-18.1, REQ-HANDOFF-18.2, REQ-HANDOFF-18.4, REQ-HANDOFF-18.7, REQ-HANDOFF-18.8, REQ-HANDOFF-18.9, REQ-HANDOFF-18.10, NFR-ACC-01.1_
 
   - [ ] 13.4 [T-HANDOFF-39] SCR-23 `/staff/handoffs`: table, filters and Approve
-    - Build: `frontend/src/pages/handoffs/StaffHandoffOffersPage.tsx` (fills the SCR-23 placeholder): the table "Handoff offers" with a status filter (a labelled `select`) and paging; a `weekly_schedule_id` in the page URL is applied and shown as a removable filter; columns shift, status, offering Employee, Claimant, decided by, reason; the Shift Manager has an "Approve" button on `CLAIMED` rows that sends H8 without an override; the HR Admin sees the same table with no buttons; a `409` shows the server message and refreshes the row with H6.
+    - Build: `frontend/src/pages/handoffs/StaffHandoffOffersPage.tsx` (fills the SCR-23 placeholder): the table "Handoff offers" with a status filter (a labelled `select`) and paging; a `weekly_schedule_id` in the page URL is applied and shown as a removable filter; columns shift (with `HolidayFlag` (`T-HOL-36`)), status, offering Employee, Claimant, decided by, reason; the Shift Manager has an "Approve" button on `CLAIMED` rows that sends H8 without an override; the HR Admin sees the same table with no buttons; a `409` shows the server message and refreshes the row with H6.
     - Design: 13.3 (first part), 8.3.
-    - Depends on: T-HANDOFF-36, T-PLAT-39.
+    - Depends on: T-HANDOFF-36, T-PLAT-39, T-HOL-36.
     - Done when: `vitest` tests pass: `REQ-HANDOFF-19.1 the table lists offers in every state with offering Employee Claimant decided by and reason`, `REQ-HANDOFF-19.1 the status filter and a schedule id in the URL narrow the list and the schedule filter can be removed`, `REQ-HANDOFF-19.2 the HR Admin sees the table and no Approve or Reject button`, `REQ-HANDOFF-19.3 no action button is rendered for the HR Admin`, `REQ-HANDOFF-08.1 Approve is shown on claimed rows for the Shift Manager and sends H8 without an override`, `REQ-HANDOFF-10.3 Approve is not shown on open rows`, `REQ-HANDOFF-17.1 a 409 shows the server message and refreshes the row with the detail call`, `NFR-ACC-02.1 the status filter has a visible label`, `NFR-ACC-01.1 the table the filter and every button work with the keyboard only`.
     - _Requirements: REQ-HANDOFF-08.1, REQ-HANDOFF-10.3, REQ-HANDOFF-17.1, REQ-HANDOFF-19.1, REQ-HANDOFF-19.2, REQ-HANDOFF-19.3, NFR-ACC-01.1, NFR-ACC-02.1_
 

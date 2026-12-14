@@ -1,7 +1,8 @@
-Version: 1.2
+Version: 1.3
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-14 | `T-SCHED-47`, `T-SCHED-51` and `T-SCHED-52` render the holiday flag with the shared `HolidayFlag` component of `T-HOL-36` and depend on it. | public-holidays tasks review: the screens use the shared component from the start instead of local markup that `T-HOL-38` would replace later. |
 | 2026-12-14 | `T-SCHED-30`: also called by shift-handoffs H1 (L07). | weekly-schedule design v1.7. |
 | 2026-12-14 | Decision 3: `EmptyBody` and `PageQuery` come from `T-PLAT-13` (platform tasks v1.3). Decision 9: design v1.6 now matches (no `settle_offers` in S9). `T-SCHED-48` builds the shared `ViolationList`, which shift-handoffs and emergency-override use. | Review of v1.0. |
 | 2026-12-14 | Initial implementation plan for the `weekly-schedule` specification: 55 sub-tasks, `T-SCHED-01` to `T-SCHED-55`. | Tasks phase of `weekly-schedule` (requirements v1.2, design v1.5, platform design v1.10, platform tasks v1.2, rule-engine tasks v1.1, auth-and-roles tasks v1.1). |
@@ -390,9 +391,9 @@ Decisions that apply to the whole plan:
     - _Requirements: REQ-SCHED-01.1, REQ-SCHED-01.2, REQ-SCHED-01.7, REQ-SCHED-14.1, REQ-SCHED-14.3, NFR-ACC-01.1, NFR-ACC-02.1_
 
   - [ ] 14.3 [T-SCHED-47] SCR-21 `/staff/schedules/:scheduleId`: schedule view and Shift Slot editing
-    - Build: `frontend/src/pages/schedules/ScheduleDetailPage.tsx` (replaces the SCR-21 placeholder), `frontend/src/components/SlotList.tsx` (slots grouped by `start_date` with the holiday flag, required Job Role and assigned Employee name), `frontend/src/components/SlotForm.tsx` (add and edit with `Field`, Job Role from `useJobRoles()`, delete button), the state banners of design 13.2, the cap snapshot (`PUBLISHED`, `LOCKED`, `COMPLETED` only), the holiday `STALE` and `NO_DATA` notices from `holiday_status` with the manual refresh button of `public-holidays`; slot controls only for the Shift Manager in `DRAFT`; `is_read_only` hides every control.
+    - Build: `frontend/src/pages/schedules/ScheduleDetailPage.tsx` (replaces the SCR-21 placeholder), `frontend/src/components/SlotList.tsx` (slots grouped by `start_date` with `HolidayFlag` (`T-HOL-36`), required Job Role and assigned Employee name), `frontend/src/components/SlotForm.tsx` (add and edit with `Field`, Job Role from `useJobRoles()`, delete button), the state banners of design 13.2, the cap snapshot (`PUBLISHED`, `LOCKED`, `COMPLETED` only), the holiday `STALE` and `NO_DATA` notices from `holiday_status` with the manual refresh button of `public-holidays`; slot controls only for the Shift Manager in `DRAFT`; `is_read_only` hides every control.
     - Design: 13.2 (view, slot editing, banners, cap snapshot, holiday notices).
-    - Depends on: T-SCHED-46, T-RULE-35, T-PLAT-39, `public-holidays: manual holiday refresh (P1) component`.
+    - Depends on: T-SCHED-46, T-RULE-35, T-PLAT-39, `public-holidays: manual holiday refresh (P1) component`, T-HOL-36.
     - Done when: `vitest` tests pass: `REQ-SCHED-03.6 a Saturday night slot is listed under Saturday`, `REQ-SCHED-02.1 the Shift Manager adds a slot in DRAFT and sees it listed`, `REQ-SCHED-02.2 editing a slot saves the new values`, `REQ-SCHED-02.3 deleting a slot removes it from the list after the refetch`, `REQ-SCHED-02.4 the slot controls are hidden in OPEN PUBLISHED LOCKED and COMPLETED`, `REQ-SCHED-02.8 the HR Admin sees no slot control`, `REQ-SCHED-02.5 a 422 shows the field messages under the labelled fields and focuses the first invalid field`, `REQ-SCHED-02.6 a 409 for a deactivated Job Role shows the server message`, `REQ-SCHED-06.6 COMPLETED shows the banner Completed (read-only) and no control`, `REQ-SCHED-11.4 the cap snapshot shows in PUBLISHED LOCKED and COMPLETED and not before`, `REQ-SCHED-01.9 a STALE holiday status shows a non-blocking notice and the page stays usable`, `NFR-ACC-02.1 every slot form control has a visible label`.
     - _Requirements: REQ-SCHED-01.9, REQ-SCHED-02.1, REQ-SCHED-02.2, REQ-SCHED-02.3, REQ-SCHED-02.4, REQ-SCHED-02.5, REQ-SCHED-02.6, REQ-SCHED-02.8, REQ-SCHED-03.6, REQ-SCHED-06.6, REQ-SCHED-11.4, NFR-ACC-02.1_
 
@@ -418,16 +419,16 @@ Decisions that apply to the whole plan:
     - _Requirements: REQ-SCHED-17.1, REQ-SCHED-17.2, REQ-SCHED-17.4, REQ-SCHED-17.6, NFR-ACC-01.1_
 
   - [ ] 14.7 [T-SCHED-51] SCR-11 `/employee/availability/:scheduleId`
-    - Build: `frontend/src/pages/availability/AvailabilityPage.tsx` (replaces the SCR-11 placeholder): one `fieldset` per slot with a legend (day, time, Job Role) and two native radio buttons `Available` and `Unavailable`; a change sends S13 at once and shows "Saved" in a `role="status"` region of that row; a `409` replaces the list with "The availability window is closed." and refetches; only the Employee's own marks are shown.
+    - Build: `frontend/src/pages/availability/AvailabilityPage.tsx` (replaces the SCR-11 placeholder): one `fieldset` per slot with a legend (day, time, Job Role, and `HolidayFlag` (`T-HOL-36`) for a holiday shift) and two native radio buttons `Available` and `Unavailable`; a change sends S13 at once and shows "Saved" in a `role="status"` region of that row; a `409` replaces the list with "The availability window is closed." and refetches; only the Employee's own marks are shown.
     - Design: 13.4, 7.1, 7.2.
-    - Depends on: T-SCHED-45, T-PLAT-38, T-PLAT-39.
+    - Depends on: T-SCHED-45, T-PLAT-38, T-PLAT-39, T-HOL-36.
     - Done when: `vitest` tests pass: `REQ-SCHED-07.1 the page lists the slots returned by S12 grouped by their start day`, `REQ-SCHED-07.9 the own current mark is preselected`, `REQ-SCHED-08.1 choosing a radio sends S13 and shows Saved`, `REQ-SCHED-08.10 changing the choice sends the new mark and the last one shows`, `REQ-SCHED-08.4 a 409 shows The availability window is closed and refetches`, `REQ-SCHED-07.4 the page shows no coworker data`, `NFR-ACC-01.1 every radio is reachable and operable with Tab and arrow keys`, `NFR-ACC-02.1 every fieldset has a legend and every radio a visible label`.
     - _Requirements: REQ-SCHED-07.1, REQ-SCHED-07.4, REQ-SCHED-07.9, REQ-SCHED-08.1, REQ-SCHED-08.4, REQ-SCHED-08.10, NFR-ACC-01.1, NFR-ACC-02.1_
 
   - [ ] 14.8 [T-SCHED-52] SCR-10 `/employee/schedule`: schedule part
-    - Build: `frontend/src/pages/schedule/EmployeeSchedulePage.tsx` (fills the schedule part of the SCR-10 placeholder; the `MyJobRolesPanel` of `T-RULE-37` stays mounted and the offer button of `shift-handoffs` is added by that spec): a week list without `DRAFT`; for an `OPEN_FOR_AVAILABILITY` week the link "Submit availability" to SCR-11; for `PUBLISHED`, `LOCKED` and `COMPLETED` weeks the own shifts grouped by `start_date` with the holiday flag, or "You have no shifts in this week."
+    - Build: `frontend/src/pages/schedule/EmployeeSchedulePage.tsx` (fills the schedule part of the SCR-10 placeholder; the `MyJobRolesPanel` of `T-RULE-37` stays mounted and the offer button of `shift-handoffs` is added by that spec): a week list without `DRAFT`; for an `OPEN_FOR_AVAILABILITY` week the link "Submit availability" to SCR-11; for `PUBLISHED`, `LOCKED` and `COMPLETED` weeks the own shifts grouped by `start_date` with `HolidayFlag` (`T-HOL-36`), or "You have no shifts in this week."
     - Design: 13.5.
-    - Depends on: T-SCHED-45, T-RULE-37, T-PLAT-38.
+    - Depends on: T-SCHED-45, T-RULE-37, T-PLAT-38, T-HOL-36.
     - Done when: `vitest` tests pass: `REQ-SCHED-14.1 a DRAFT week is not listed`, `REQ-SCHED-07.1 an open week shows the Submit availability link to SCR-11`, `REQ-SCHED-14.4 a published week lists only the own shifts grouped by start day with the holiday flag`, `REQ-SCHED-14.5 a week without own shifts shows You have no shifts in this week`, `REQ-SCHED-03.6 a Saturday night shift is listed under Saturday`, `REQ-SCHED-06.6 a completed week is listed read-only`, `REQ-SCHED-14.6 no coworker name or hours are rendered`, `REQ-SCHED-14.4 the Job Roles panel of T-RULE-37 is still rendered`.
     - _Requirements: REQ-SCHED-03.6, REQ-SCHED-06.6, REQ-SCHED-07.1, REQ-SCHED-14.1, REQ-SCHED-14.4, REQ-SCHED-14.5, REQ-SCHED-14.6_
 

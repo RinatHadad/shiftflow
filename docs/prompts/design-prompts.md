@@ -1235,3 +1235,7 @@ Rules:
 ### Outcome of prompt 10 for audit-log
 
 `audit-log/tasks.md` v1.0 (39 sub-tasks) accepted without change. ai-review-log #43.
+
+### Outcome of prompt 10 for public-holidays
+
+`public-holidays/tasks.md` v1.0 (39 sub-tasks) accepted with v1.1: the screens of weekly-schedule (tasks v1.3) and shift-handoffs (tasks v1.2) use `HolidayFlag` (T-HOL-36) from the start, and T-HOL-38 only verifies. ai-review-log #44.
