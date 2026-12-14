@@ -1,9 +1,11 @@
 # Design Prompts - ShiftFlow
 
-Version: 1.17
+Version: 1.19
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | Outcome of prompt 10 for platform; the per-spec prompts are written out in full | platform tasks review (ai-review-log #37) |
+| 2026-12-13 | Prompt 10 (tasks.md for every spec) | Team decision: tasks.md per spec plus a wave plan (`docs/task-plan.md`) at the Design milestone |
 | 2026-12-13 | Outcome of prompt 9b; cross-check of all designs | All designs written (ai-review-log #36) |
 | 2026-12-13 | Outcome of prompt 9 and fix prompt 9b (hours-summary design v1.1) | hours-summary design review (ai-review-log #35) |
 | 2026-12-13 | Outcome of prompt 8b (public-holidays design v1.1 accepted); prompt 9 (hours-summary) | Last feature in the run order |
@@ -1149,3 +1151,79 @@ Rules: do not change anything else; keep every REQ ID reference. Do not write ta
 ### Outcome of prompt 9b and the cross-check
 
 `hours-summary/design.md` v1.1 accepted without changes. Claude then checked the nine designs together (ai-review-log #36): requirement coverage, hook signatures on both sides, open questions and version references. Only metadata changed (baselines and four "passed to" questions closed); no design content changed. The design index and the Design column are in `docs/requirements-overview.md`.
+
+## 10. tasks.md for every spec
+
+Team decision (13 Dec 2026): Kiro writes `tasks.md` for each of the nine specs now; Claude writes `docs/task-plan.md` with the waves and the cross-spec dependencies afterwards. Run order: platform, rule-engine, auth-and-roles, weekly-schedule, shift-handoffs, emergency-override, audit-log, public-holidays, hours-summary. Use one new Kiro session per spec and change only the two values in the first line.
+
+| SPEC | PREFIX |
+| --- | --- |
+| platform | PLAT |
+| rule-engine | RULE |
+| auth-and-roles | AUTH |
+| weekly-schedule | SCHED |
+| shift-handoffs | HANDOFF |
+| emergency-override | OVER |
+| audit-log | AUDIT |
+| public-holidays | HOL |
+| hours-summary | REPORT |
+
+```text
+SPEC = platform, PREFIX = PLAT
+
+This is the TASKS phase of the existing spec .kiro/specs/<SPEC>/. Its requirements.md and
+design.md are approved. Write .kiro/specs/<SPEC>/tasks.md only. Do not change any other file and
+do not write code.
+
+Inputs (read all of them first):
+- .kiro/specs/<SPEC>/requirements.md and .kiro/specs/<SPEC>/design.md.
+- .kiro/specs/platform/design.md v1.9 (the baseline; for a feature spec, its foundation tasks are in
+  .kiro/specs/platform/tasks.md, which already exists, so depend on them instead of repeating them).
+- The tasks.md files of the specs written before this one, so that you can depend on their task IDs
+  instead of repeating their work (the hooks a design calls are built by the spec that owns them).
+- Steering: #spec-conventions ("Design & Tasks Traceability Conventions"), #structure, #tech.
+
+Rules:
+- Start with "Version: 1.0" and a change log table (#spec-conventions, Versioning).
+- Use numbered checklist items as #spec-conventions requires: "- [ ] 1. <group>" with sub-tasks
+  "- [ ] 1.1 [T-<PREFIX>-01] <title>". The ID in square brackets is stable and is used for the Jira
+  tickets; number IDs in order through the whole file.
+- Each sub-task is small: one person, at most one working day, one pull request.
+- Under each sub-task write, as short bullets:
+  - what to build, naming the files from design.md and structure.md;
+  - Design: the design.md section(s) it implements;
+  - Depends on: task IDs (in this file or another tasks.md), or "none";
+  - Done when: the tests that must pass, named as in the design's Testing Strategy, with the REQ IDs
+    in their names;
+  - the traceability tag on its own line: _Requirements: REQ-..., NFR-..._ (or
+    _Requirements: N/A (scaffolding)_ for pure setup).
+- Order the groups bottom-up as the layers are built: migrations and models, domain with unit and
+  boundary tests, repositories, services with integration tests (PostgreSQL, RBAC, audit in the same
+  transaction, locks), API routes, frontend screens, end-to-end journeys. Tests are part of the task
+  they verify, not optional and not left for the end; mark no task as optional.
+- Every requirement (REQ or NFR) of this spec appears in at least one _Requirements_ tag. End the
+  file with a coverage table: requirement -> task IDs.
+- Do not add a table, column, route, role, environment variable, dependency or error code that the
+  designs do not list.
+- Keep it readable: about 25 to 45 sub-tasks for a feature spec (platform may have more).
+```
+
+### Outcome of prompt 10 for platform
+
+`platform/tasks.md` v1.0: 54 sub-tasks (T-PLAT-01 to T-PLAT-54), accepted. Team decision: CI with GitHub Actions (platform design v1.10, 9.7; `structure.md`). From here on each spec gets the prompt with its names already filled in, run in a new Kiro session in Spec mode, in the run order of this section.
+
+### Outcome of prompt 10 for rule-engine
+
+`rule-engine/tasks.md` v1.0 (42 sub-tasks) accepted; Claude added the shared test fixture `client_as(user)` to T-PLAT-42 (platform tasks v1.1) and pointed rule-engine decision 4 at it (v1.1). ai-review-log #38.
+
+### Outcome of prompt 10 for auth-and-roles
+
+`auth-and-roles/tasks.md` v1.0 (33 sub-tasks) accepted. Claude fixed the source tasks in platform tasks v1.2 (helper names, seed names, actor resolver) so that auth-and-roles tasks v1.1 needs no rename or correction task. ai-review-log #39.
+
+### Outcome of prompt 10 for weekly-schedule
+
+`weekly-schedule/tasks.md` v1.0 (55 sub-tasks) accepted with v1.1 notes. Fixed at the source: weekly-schedule design v1.6 and shift-handoffs design v1.5 (`settle_offers` only in S7), platform tasks v1.3 (`PageQuery`, `EmptyBody` in T-PLAT-13). `ViolationList` is built by T-SCHED-48. ai-review-log #40.
+
+### Outcome of prompt 10 for shift-handoffs
+
+`shift-handoffs/tasks.md` v1.0 (45 sub-tasks) accepted with v1.1 notes. Fixed at the source: shift-handoffs design v1.6 and weekly-schedule design v1.7 (H1 locks the slot through `lock_slot_for_handoff`), weekly-schedule tasks v1.2 (T-SCHED-30 callers). ai-review-log #41.

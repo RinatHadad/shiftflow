@@ -66,5 +66,6 @@ The steering suite was submitted on 7 Dec 2026 as the initial version. The cours
 | 2026-12-12 | `structure.md` | Added `docs/requirements-overview.md` and `docs/prompts/` to the repository layout. | Keep the layout consistent with the repository at the Requirements milestone. | — |
 | 2026-12-12 | `tech.md`, `mcp-integration.md`, `business-rules.md` | The backend, not the MCP server, stores retrieved holiday dates. | Design kickoff: steering said the MCP server caches holidays, but its database user is read-only and REQ-HOL-03.2 has the backend store them. | 24 |
 | 2026-12-13 | `security-policies.md` | "PII Boundaries": free text typed by a Shift Manager (rejection reason, override justification) is stored as typed, with a UI hint not to write names or contact details. | audit-log design review: code cannot detect a name in free text, so "user IDs only" could not hold for these two fields. | 33 |
+| 2026-12-13 | `structure.md` | Added `.github/workflows/` (CI with GitHub Actions) to the repository layout. | Team decision on platform tasks: checks, tests and secret scan run on every pull request. | 37 |
 
 New steering changes add a row here in the same commit as the change.

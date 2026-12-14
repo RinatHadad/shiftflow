@@ -1,7 +1,9 @@
-Version: 1.5
+Version: 1.7
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-14 | 2.5a: `lock_slot_for_handoff` is also called by shift-handoffs H1 (L07). | shift-handoffs design v1.6. |
+| 2026-12-14 | 2.5: `handoff_service.settle_offers` is called only in step 1 of S7 (by `assignment_service`), as 5.2 and 6.1 already say. | weekly-schedule tasks review: a schedule in `OPEN_FOR_AVAILABILITY` has no offers, so S9 never calls it. |
 | 2026-12-13 | Cross-check of all nine designs: baseline is platform design v1.9; Open Question 1 closed, because shift-handoffs, emergency-override and public-holidays designs adopted the hooks of 2.5. | Final consistency check before the Design milestone (ai-review-log #36). |
 | 2026-12-13 | 2.5: the `years` of the three `holiday_service` hooks come from `domain.holiday.covered_years`. | public-holidays design review (its open question 1). |
 | 2026-12-13 | 2.5: `OverrideOutcome` is a dataclass and `OverrideTarget` carries `slot_starts` for S9. 5.1: `assigned_via_override` is `false` on an unassignment. 6.1 step 5: the caller fills `slot_starts`. 10 and 11.1: `overridden_rule_codes`. | emergency-override design review (its open questions 1 to 4); platform design v1.6. |
@@ -153,7 +155,7 @@ The callee designs (`emergency-override`, `shift-handoffs`, `public-holidays`) a
 | `override_service` | `apply(session, *, actor, outcome, action, target, violations, now) -> None` | same | After the change is written; does nothing unless `ACCEPTED` | Writes the `EMERGENCY_OVERRIDE` entry and, for publication, `publication_override_employees` |
 | `handoff_service` | `lock_active_offer_for_slot(session, slot_id) -> UUID \| None` | `assignment_service` | In the L05 lock sequence, after the slot lock | Id of the `OPEN` or `CLAIMED` offer, locked `CONTESTED` |
 | `handoff_service` | `cancel_for_assignment_change(session, *, offer_id, now) -> None` | `assignment_service` | When the Employee changes in `PUBLISHED` or `LOCKED` (REQ-SCHED-09.16) | Offer `CANCELLED`, `cancellation_source` `SYSTEM`, `HANDOFF_CANCELLED` entry |
-| `handoff_service` | `settle_offers(*, slot_id: UUID) -> None` | `assignment_service`, `lifecycle_service` | Step 1 of S7 and S9 (platform 4.5) | Due offer set to `EXPIRED` |
+| `handoff_service` | `settle_offers(*, slot_id: UUID) -> None` | `assignment_service` | Step 1 of S7 (platform 4.5); not called in S9, because a schedule in `OPEN_FOR_AVAILABILITY` has no offers | Due offer set to `EXPIRED` |
 | `holiday_service` | `ensure_years(years: set[int]) -> list[HolidayStatusRead]`; `years = domain.holiday.covered_years(week_start_date)` (public-holidays design 2.2; the same set is passed to `holiday_dates` and `status_for_years` on reads) | `schedule_service.create` | After the S2 commit, outside any transaction (platform 4.1 rule 5, 7.4) | Status per year; never raises (REQ-SCHED-01.9) |
 | `holiday_service` | `holiday_dates(session, years: set[int]) -> frozenset[date]`; `status_for_years(session, years: set[int], now) -> list[HolidayStatusRead]` | all reads that build slot DTOs | Read-only | Flag `is_holiday_shift = start_date(slot) in dates` (REQ-HOL-04.1, 04.8) |
 | `qualification_service` | `employees_holding(session, job_role_id: UUID) -> list[EmployeeBrief]` (`id`, `full_name`, `is_active`; rule-engine design v1.2, 2.4) | `availability_service.submissions` | Read-only, in the caller's transaction (platform 2.2: another feature only through its services) | Employees for S14 |
@@ -165,7 +167,7 @@ The callee designs (`emergency-override`, `shift-handoffs`, `public-holidays`) a
 
 | Function | Caller | Behavior | Implements |
 | --- | --- | --- | --- |
-| `assignment_service.lock_slot_for_handoff(session, slot_id) -> SlotRef` | shift-handoffs H8, at the slot step of L09 (platform 4.2) | Locks the slot `CONTESTED` (`NOWAIT`, `409` when taken) and returns `SlotRef` (`id`, `weekly_schedule_id`, `start_time`, `end_time`, `required_job_role_id`, `assigned_employee_id`) read after the lock | REQ-HANDOFF-08, 22 |
+| `assignment_service.lock_slot_for_handoff(session, slot_id) -> SlotRef` | shift-handoffs H1 (slot step of L07) and H8 (slot step of L09) (platform 4.2) | Locks the slot `CONTESTED` (`NOWAIT`, `409` when taken) and returns `SlotRef` (`id`, `weekly_schedule_id`, `start_time`, `end_time`, `required_job_role_id`, `assigned_employee_id`) read after the lock | REQ-HANDOFF-08, 22 |
 | `assignment_service.transfer_by_handoff(session, *, slot_id, claimant_id, via_override) -> None` | shift-handoffs H8, after validation and the override decision | Sets `assigned_employee_id = claimant_id` and `assigned_via_override = via_override` on the locked slot. It does not call `cancel_for_assignment_change` (the offer being approved is resolved by the caller), and it is allowed in `PUBLISHED` and `LOCKED` (REQ-SCHED-06.4); the caller has already checked the state, the start time and the rules | REQ-SCHED-06.4, REQ-HANDOFF-08.1 |
 
 ## Data Models

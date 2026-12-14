@@ -1,7 +1,9 @@
-Version: 1.4
+Version: 1.6
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-14 | 4.1 step 4 and 2.6: H1 locks the slot with `assignment_service.lock_slot_for_handoff` (weekly-schedule 2.5a), as H8 does. | shift-handoffs tasks review: one function locks a slot `CONTESTED` for this spec, so no second slot lock is added. |
+| 2026-12-14 | 2 and 7.3: `settle_offers` is called only in S7 of weekly-schedule. | weekly-schedule design v1.6 (2.5). |
 | 2026-12-13 | Cross-check of all nine designs: baseline is platform design v1.9; Open Questions 2 and 3 closed, because emergency-override design adopted `APPROVE_HANDOFF` and `OverrideTarget` and audit-log design registered the four details models. | Final consistency check before the Design milestone (ai-review-log #36). |
 | 2026-12-13 | 13.3: hint under the rejection reason. | audit-log requirements v1.2 (REQ-AUDIT-06.4). |
 | 2026-12-13 | 5.4: `OverrideOutcome` is a dataclass (emergency-override design 2.1). 9.1: `ApproveResult` has `overridden_rule_codes`. | emergency-override design review (its open questions 1 and 4); platform design v1.6. |
@@ -149,7 +151,7 @@ All three are methods of `HandoffService`. The first two run in the caller's mai
 | --- | --- | --- | --- |
 | `lock_active_offer_for_slot(session, slot_id) -> UUID \| None` | `SELECT id FROM handoff_offers WHERE shift_slot_id = :slot AND status IN ('OPEN','CLAIMED') FOR UPDATE NOWAIT` (partial unique index `uq_handoff_offers_active_slot` finds the row). Returns `None` when the slot has no active offer. A lock held by another transaction raises `55P03`, mapped to `409 CONFLICT` (platform 3.6): the assignment change is refused and nothing is saved. | `CONTESTED` (L05) | REQ-HANDOFF-14.1, 14.2, 22.2 |
 | `cancel_for_assignment_change(session, *, offer_id, now) -> None` | Called by the caller only when the assigned Employee changes (REQ-HANDOFF-14.7) and the schedule is `PUBLISHED` or `LOCKED`. Sets the offer to `CANCELLED`, `cancellation_source = SYSTEM`, `resolved_at = now`, and writes `HANDOFF_CANCELLED` with `actor SYSTEM` (section 10). The assignment is not touched (REQ-HANDOFF-14.5). If the locked offer is not active, it raises `ConflictError` and the caller rolls back. | none (lock already held) | REQ-HANDOFF-14.1, 14.2, 14.5, 14.6, 20.4 |
-| `settle_offers(*, slot_id) -> None` | Expires the active offer of the slot if its start time is not later than now (7.2). Own transactions; called first in S7 and S9 (platform 4.5). A schedule in `OPEN_FOR_AVAILABILITY` has no offer, so the call in S9 does nothing. | `SETTLE` (L12) | REQ-HANDOFF-15.1, 15.6 |
+| `settle_offers(*, slot_id) -> None` | Expires the active offer of the slot if its start time is not later than now (7.2). Own transactions; called first in S7 (platform 4.5). S9 does not call it, because a schedule in `OPEN_FOR_AVAILABILITY` has no offer (weekly-schedule design v1.6, 2.5). | `SETTLE` (L12) | REQ-HANDOFF-15.1, 15.6 |
 
 If the team wants to change one of these signatures, it is listed under Open Questions as "Team decision needed: change to weekly-schedule design 2.5". None is changed here.
 
@@ -163,7 +165,7 @@ If the team wants to change one of these signatures, it is listed under Open Que
 | `AuditWriter` (platform 2.4) | `record(session, *, actor, action, entity_type, entity_id, details, timestamp)` | H8 to H10, hooks, settle |
 | `holiday_service` (weekly-schedule 2.5) | `holiday_dates(session, years) -> frozenset[date]` | Every DTO with a slot |
 | `UserDirectory` (platform 3.7) | `display_names(ids)`, read at response time, staff and the two parties of a claimed offer only | H1 to H10 responses |
-| `assignment_service` (weekly-schedule 2.5a) | `lock_slot_for_handoff(session, slot_id) -> SlotRef`: slot `CONTESTED` (`NOWAIT`), returns the slot read after the lock | H8 |
+| `assignment_service` (weekly-schedule 2.5a) | `lock_slot_for_handoff(session, slot_id) -> SlotRef`: slot `CONTESTED` (`NOWAIT`), returns the slot read after the lock | H1 (L07), H8 (L09) |
 | `assignment_service` (weekly-schedule 2.5a) | `transfer_by_handoff(session, *, slot_id, claimant_id, via_override) -> None`: sets the assignment on the locked slot, does not cancel the offer | H8 |
 
 ## Data Models
@@ -231,7 +233,7 @@ Steps run through `CheckPipeline` (platform 3.2). Locks are taken in step 4 in t
 | 1 | `peek("shift_slot_id")`. If it is a valid UUID: read the slot and its schedule id without a lock; `lifecycle_service.settle_schedule`; `settle_offers(slot_id)` (own transactions). A missing or malformed value skips steps 1 to 5 and step 6 answers `422`. | 3 | none |
 | 2 | Well-formed id, no such slot | 3 | `404` (02.3) |
 | 3 | Schedule `DRAFT`: `403` (02.5). Slot not assigned to the actor, or unassigned: `403` (02.1, 02.4). This check comes before the time check, so a started slot of a coworker gives `403` (02.4). | 4 | `403` |
-| 4 | Main transaction. Schedule `GUARD_SHARE`; slot `CONTESTED`. Re-read schedule status and slot; repeat step 3 on the locked rows. If an assignment change committed first, the requester is no longer assigned and gets `403`. | 4, 5 | `403`; `409` lock lost |
+| 4 | Main transaction. Schedule `GUARD_SHARE`; slot `CONTESTED` through `assignment_service.lock_slot_for_handoff(session, slot_id)` (weekly-schedule 2.5a), which returns the slot read after the lock. Re-read schedule status and slot; repeat step 3 on the locked rows. If an assignment change committed first, the requester is no longer assigned and gets `403`. | 4, 5 | `403`; `409` lock lost |
 | 5 | Schedule `OPEN_FOR_AVAILABILITY` or `COMPLETED`: `409` (02.6). `not can_offer(slot_start, now)`: `409` (02.2; at `slot_start == now` too). `find_active_for_slot` finds an offer: `409` and that offer is unchanged (03.1). | 5 | `409` |
 | 6 | `body.parse()` into `HandoffCreateRequest` (strict; unknown fields and `offering_employee_id` are rejected, 21.2) | 6 | `422` |
 | 7 | Insert `OPEN`, `created_at = now`, `offering_employee_id = actor.id`; commit. A lost race on `uq_handoff_offers_active_slot` is `409` (03.2). No audit entry (20.10). The assignment is unchanged (01.2). | none | `409` |
@@ -347,7 +349,7 @@ The timestamp of the entry and `resolved_at` are the time at which the expiry wa
 | H2 to H5 | `settle_all_due_offers()`: every active offer with `slot_start <= now`, not only the page, so filters and `total_count` are correct (15.3) | none (platform 4.5) |
 | H6 | `settle_offer(offer_id)` | none |
 | H7 to H10 | `settle_offer(offer_id)` | `settle_schedule` |
-| S7, S9 (weekly-schedule) | `settle_offers(slot_id)` | by weekly-schedule |
+| S7 (weekly-schedule) | `settle_offers(slot_id)` | by weekly-schedule |
 
 A request that is refused after it caused an expiry keeps the expiry, because the settle commits first (platform 4.1 rule 3, 15.4). No background process runs (15.7). The Audit View (route U1) settles first: before it reads, the audit-log design calls `settle_all_due_offers()` and `settle_due_schedules()`, so a due `HANDOFF_EXPIRED` entry is never missing from an audit read (Open Question 4, closed).
 

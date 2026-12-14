@@ -1,7 +1,8 @@
-Version: 1.9
+Version: 1.10
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-13 | New 9.7: continuous integration with GitHub Actions. | Team decision on platform tasks (T-PLAT-05, T-PLAT-53); `structure.md` lists `.github/workflows/`. |
 | 2026-12-13 | 3.2: T1 to T3 also parse their query before the settle step (as U1). | hours-summary design review: the same reason as audit-log D4, a `422` must never follow a committed settle. |
 | 2026-12-13 | 9.1: test-only Compose override `frontend/e2e/docker-compose.e2e.yml` with a Hebcal stub for the end-to-end journeys. 14.2: Q-05 closed by public-holidays design 4.1 and 4.2. | public-holidays design review (its open question 2): the `mcp` container must reach a Hebcal stub on Linux and in CI, where `host.docker.internal` does not exist. |
 | 2026-12-13 | 3.2: U1 parses its query before the settle step; the test assertion of `CheckPipeline` allows a later stage, as 3.1 v1.6 already says. 4.5: U1 settles all due schedules and all due offers first. | audit-log design review (its open questions 1 and 2); team decision on shift-handoffs open question 4. |
@@ -1292,6 +1293,10 @@ After `cp .env.example .env`, the command `docker compose up --build` (to be wri
 ### 9.6 Production-like guard
 
 In `APP_ENV=production` the settings reject placeholder values (`replace_with_...`), a short JWT key, an empty MCP token and `CORS_ORIGINS` containing `*`. Whether placeholders may work in `development` is discussed in section 14, question Q-01.
+
+### 9.7 Continuous integration
+
+GitHub Actions, one workflow `.github/workflows/ci.yml`, on every pull request and on pushes to `main`. Jobs: `backend` (`uv sync --frozen`, `ruff`, `mypy`, unit tests), `frontend` (`npm ci`, `tsc --noEmit`, ESLint, Prettier, `vitest`), `secret-scan` (gitleaks through Docker, ADR-008), `integration` (PostgreSQL 16 service, migrations, integration tests) and `e2e` (Compose with the override of 9.1, Playwright). The workflow needs no repository secret: every value it uses is a placeholder of `.env.example` or generated in the job. A red job blocks the merge by team agreement. The result of each milestone tag is recorded in its Verification Record. Implements NFR-SEC-02, NFR-SEC-04, NFR-REL-02.
 
 ## Non-Functional Design
 

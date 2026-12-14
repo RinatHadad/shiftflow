@@ -51,6 +51,7 @@ shiftflow/
 │   ├── decisions/                # Architecture Decision Records (ADRs)
 │   ├── verification/             # Verification Records per milestone tag (e.g. m-beta.md)
 │   └── ai-review-log.md          # Record of reviewed AI proposals and corrections
+├── .github/workflows/            # CI (GitHub Actions): lint, type checks, tests, secret scan on every pull request
 ├── docker-compose.yml            # Local orchestration of application services
 ├── .env.example                  # Required environment variable names (no real secrets)
 ├── .gitignore
