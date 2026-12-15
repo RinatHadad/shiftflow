@@ -1,7 +1,8 @@
-Version: 1.0
+Version: 1.1
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-15 | Regenerated with `T-SCHED-57` (SCR-21 week calendar view, weekly-schedule tasks v1.6). | Team decision in the mockup review. |
 | 2026-12-14 | First task plan: waves and cross-spec dependencies of all nine `tasks.md` files. | Design milestone: one plan for the whole team before implementation starts. |
 
 # ShiftFlow Task Plan
@@ -15,13 +16,13 @@ This file orders all implementation tasks of the nine specs. It is generated fro
 | `platform` | `T-PLAT` | 1.3 | 54 |
 | `rule-engine` | `T-RULE` | 1.1 | 42 |
 | `auth-and-roles` | `T-AUTH` | 1.1 | 33 |
-| `weekly-schedule` | `T-SCHED` | 1.5 | 56 |
+| `weekly-schedule` | `T-SCHED` | 1.6 | 57 |
 | `shift-handoffs` | `T-HANDOFF` | 1.4 | 45 |
 | `emergency-override` | `T-OVER` | 1.2 | 37 |
 | `audit-log` | `T-AUDIT` | 1.0 | 39 |
 | `public-holidays` | `T-HOL` | 1.1 | 39 |
 | `hours-summary` | `T-REPORT` | 1.1 | 29 |
-| **Total** | | | **374** |
+| **Total** | | | **375** |
 
 ## 2. How to read the waves
 
@@ -91,7 +92,7 @@ Stub-replacement tasks (they swap the stub for the real hook and re-run the call
 | 20 | 11 | **SCHED** 43; **HANDOFF** 19, 30, 44; **OVER** 16, 31; **AUDIT** 28, 35; **HOL** 39; **REPORT** 20, 21 |
 | 21 | 19 | **SCHED** 44; **HANDOFF** 24, 34, 35, 43; **OVER** 17, 18, 19, 20, 21, 23, 24, 26, 32; **AUDIT** 20, 29, 36, 38; **HOL** 17 |
 | 22 | 18 | **SCHED** 48; **HANDOFF** 40; **OVER** 22, 25, 27, 28, 29, 33; **AUDIT** 21, 22, 30, 31, 33, 37; **HOL** 21, 22, 23, 33 |
-| 23 | 6 | **SCHED** 49; **HANDOFF** 45; **OVER** 30, 35, 37; **AUDIT** 39 |
+| 23 | 7 | **SCHED** 49, 57; **HANDOFF** 45; **OVER** 30, 35, 37; **AUDIT** 39 |
 | 24 | 3 | **SCHED** 53; **OVER** 34, 36 |
 
 In the table a number stands for the task of that prefix, for example **SCHED** 1, 2 = `T-SCHED-01`, `T-SCHED-02`.
@@ -136,7 +137,7 @@ Number of dependency links from tasks of the row spec to tasks of the column spe
 | **PLAT** |  |  |  |  |  |  |  |  |  |
 | **RULE** | 52 |  | 11 | 8 |  |  | 1 | 1 |  |
 | **AUTH** | 53 |  |  |  |  |  |  |  |  |
-| **SCHED** | 57 | 16 | 7 |  | 5 | 11 | 2 | 7 |  |
+| **SCHED** | 57 | 16 | 7 |  | 5 | 11 | 2 | 8 |  |
 | **HANDOFF** | 32 | 2 | 2 | 19 |  | 7 | 5 | 3 |  |
 | **OVER** | 29 | 2 | 1 | 17 | 11 |  | 2 |  | 1 |
 | **AUDIT** | 26 | 3 | 4 | 7 | 12 | 4 |  |  |  |
@@ -145,7 +146,7 @@ Number of dependency links from tasks of the row spec to tasks of the column spe
 
 ## 7. Checks run on this plan
 
-- Every one of the 374 task IDs appears in exactly one wave.
+- Every one of the 375 task IDs appears in exactly one wave.
 - Every task ID named in a `Depends on` line exists.
 - The graph has no cycle. The first run found one (`T-SCHED-48` ↔ `T-OVER-31` through `ViolationList` and `OverrideDialog`); it was fixed by the new task `T-SCHED-56` (weekly-schedule tasks v1.5, ai-review-log #47).
 - Every active acceptance criterion of the nine `requirements.md` files is in at least one `_Requirements_` tag (ai-review-log #46). The superseded `REQ-AUTH-01.3` has no task.

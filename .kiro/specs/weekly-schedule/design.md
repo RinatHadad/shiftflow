@@ -1,7 +1,8 @@
-Version: 1.7
+Version: 1.8
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-15 | 13.2: SCR-21 gets a second view, "Week calendar", next to the table view. Same S3 data, same controls, no new route, query key or permission. | Team decision in the mockup review: Shift Managers and the HR Admin plan a week more easily on a calendar. |
 | 2026-12-14 | 2.5a: `lock_slot_for_handoff` is also called by shift-handoffs H1 (L07). | shift-handoffs design v1.6. |
 | 2026-12-14 | 2.5: `handoff_service.settle_offers` is called only in step 1 of S7 (by `assignment_service`), as 5.2 and 6.1 already say. | weekly-schedule tasks review: a schedule in `OPEN_FOR_AVAILABILITY` has no offers, so S9 never calls it. |
 | 2026-12-13 | Cross-check of all nine designs: baseline is platform design v1.9; Open Question 1 closed, because shift-handoffs, emergency-override and public-holidays designs adopted the hooks of 2.5. | Final consistency check before the Design milestone (ai-review-log #36). |
@@ -550,6 +551,7 @@ The HR Admin sees the same screen with no controls (`is_read_only`). Slots are g
 
 | Part | `DRAFT` | `OPEN` | `PUBLISHED` | `LOCKED` | `COMPLETED` |
 | --- | --- | --- | --- | --- | --- |
+| View switch "Table" / "Week calendar" | shown | shown | shown | shown | shown |
 | Slot add, edit, delete | shown | hidden | hidden | hidden | hidden |
 | Employee picker per slot (R8) | shown | shown | shown | shown, text "Emergency Override required" | hidden |
 | Findings panel (S10) | shown | shown | shown (Violations in force) | shown | shown |
@@ -560,6 +562,7 @@ The HR Admin sees the same screen with no controls (`is_read_only`). Slots are g
 
 - **Findings and warnings.** After S7 in `DRAFT` or `OPEN`, `validation_findings` and the refetched S10 result appear in `ViolationList`, with the Employee name resolved from R8. `availability_warnings` appear in a separate `role="status"` message: "<name> marked this shift as unavailable." They are never listed with Violations (REQ-SCHED-09.11).
 - **Errors.** `RULE_VIOLATION` from S7 or S9 opens `ViolationList` with "Apply Emergency Override" (platform 8.5); the dialog repeats the request with `override`. In `LOCKED`, the picker sends the override dialog first. A `409` shows the server message and refetches `detail`. Holiday `STALE` and `NO_DATA` notices come from `holiday_status` (platform 8.5), with the manual refresh button of `public-holidays`.
+- **Week calendar view.** A labelled switch (two buttons with `aria-pressed`) chooses "Table" (default) or "Week calendar"; the choice is kept in the page URL (`?view=calendar`), not in browser storage. The calendar is a `<table>` with the caption "Week of <date>" and seven column headers Sunday to Saturday (date, and `HolidayFlag` when the day is a Public Holiday). Each day cell lists the slots that start on that day, ordered by start time, as cards with time range, required Job Role and assigned Employee or "Unassigned"; a slot that ends on the next day shows "ends <weekday> <time>" and stays in its start-day column (REQ-SCHED-03.6). The cards use the same Employee picker (R8), findings, override flow and read-only rules as the table, so the state table above applies to both views. The HR Admin sees the cards without controls. No new route, query key or permission is added; the view uses the S3 data already loaded.
 - Implements REQ-SCHED-02 to 06, 09 to 13, 16, NFR-ACC-01 to 03.
 
 ### 13.3 SCR-22 `/staff/schedules/:scheduleId/slots/:slotId/availability` (S14)

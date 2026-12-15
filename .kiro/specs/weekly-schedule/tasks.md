@@ -1,7 +1,8 @@
-Version: 1.5
+Version: 1.6
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-15 | New `T-SCHED-57`: SCR-21 week calendar view (design v1.8, 13.2). | Team decision in the mockup review. |
 | 2026-12-14 | New `T-SCHED-56` builds the shared component `ViolationList` (with an `onApplyOverride` callback, so it imports no dialog). `T-SCHED-48` uses it and no longer builds it. The `REQ-SCHED-16.1` component test moves to `T-SCHED-56`. | Cross-spec dependency check for docs/task-plan.md found a cycle: `T-SCHED-48` (which built `ViolationList`) depended on `OverrideDialog` (`T-OVER-31`), and `T-OVER-31` depended on `T-SCHED-48` for `ViolationList`. |
 | 2026-12-14 | `T-SCHED-43` also tags NFR-CONC-01.2 (its scenario registry entries are scenarios of that criterion). | Cross-spec check after the last tasks file: platform requirement NFR-CONC-01.2 was tested but appeared in no `_Requirements` tag of any tasks file. |
 | 2026-12-14 | `T-SCHED-47`, `T-SCHED-51` and `T-SCHED-52` render the holiday flag with the shared `HolidayFlag` component of `T-HOL-36` and depend on it. | public-holidays tasks review: the screens use the shared component from the start instead of local markup that `T-HOL-38` would replace later. |
@@ -441,6 +442,13 @@ Decisions that apply to the whole plan:
     - Done when: `vitest` tests pass: `REQ-SCHED-16.1 the violation list shows hours for R3 and R4 and none for R1 and R2`, `REQ-SCHED-09.5 the Apply Emergency Override button shows only for the Shift Manager and only with onApplyOverride, and calls it`, `NFR-ACC-02.1 the list has an accessible name and each row names the rule and the Employee`.
     - _Requirements: REQ-SCHED-09.5, REQ-SCHED-16.1, NFR-ACC-02.1_
 
+  - [ ] 14.10 [T-SCHED-57] SCR-21: week calendar view
+    - Build: `frontend/src/components/WeekCalendar.tsx` and the view switch in `ScheduleDetailPage.tsx`: two buttons "Table" and "Week calendar" with `aria-pressed`, the choice in `?view=calendar`; a `<table>` with caption "Week of <date>" and seven column headers Sunday to Saturday with `HolidayFlag` on Public Holidays; per day the slots starting that day as cards ordered by start time (time range, Job Role, Employee or "Unassigned", "ends <weekday> <time>" for a slot that ends on the next day); each card reuses the Employee picker, findings and override flow of `T-SCHED-48`; `is_read_only` hides every control. Uses the S3 data already loaded; no new API call.
+    - Design: 13.2 (week calendar view).
+    - Depends on: T-SCHED-47, T-SCHED-48, T-HOL-36.
+    - Done when: `vitest` tests pass: `REQ-SCHED-03.6 a Saturday night slot is shown in the Saturday column with ends Sunday 05:00`, `REQ-SCHED-09.8 choosing no Employee on a calendar card unassigns`, `REQ-SCHED-06.1 in LOCKED the calendar card picker shows Emergency Override required and opens the dialog first`, `REQ-SCHED-06.5 the calendar shows no picker in COMPLETED`, `the view switch keeps the view in the URL and Table is the default`, `the HR Admin sees the calendar without controls`, `NFR-ACC-01.1 the view switch and every card control are reachable and operable with the keyboard`, `NFR-ACC-02.1 every picker on a card has a visible label naming the day, time and Job Role`.
+    - _Requirements: REQ-SCHED-03.6, REQ-SCHED-06.1, REQ-SCHED-06.5, REQ-SCHED-09.8, NFR-ACC-01.1, NFR-ACC-02.1_
+
 - [ ] 15. End-to-end journeys
 
   - [ ] 15.1 [T-SCHED-53] Playwright: Shift Manager journey
@@ -478,7 +486,7 @@ Decisions that apply to the whole plan:
   { "id": 4, "tasks": ["5.2", "6.3", "6.4", "7.1", "8.1", "8.3", "9.1", "9.2", "14.2", "14.6", "14.7", "14.8"] },
   { "id": 5, "tasks": ["5.3", "6.2", "6.5", "7.2", "8.2", "9.3", "14.3", "15.2"] },
   { "id": 6, "tasks": ["7.3", "7.4", "11.1", "12.1", "12.2", "13.1", "14.4"] },
-  { "id": 7, "tasks": ["12.3", "13.2", "13.4", "13.5", "13.6", "14.5"] },
+  { "id": 7, "tasks": ["12.3", "13.2", "13.4", "13.5", "13.6", "14.5", "14.10"] },
   { "id": 8, "tasks": ["13.3", "13.7", "15.1", "16.1"] },
   { "id": 9, "tasks": ["13.8"] },
   { "id": 10, "tasks": ["13.9"] }
@@ -515,7 +523,7 @@ Every acceptance criterion of `requirements.md` v1.2 appears in at least one `_R
 | REQ-SCHED-03.3 | T-SCHED-01, T-SCHED-05, T-SCHED-18, T-SCHED-37 |
 | REQ-SCHED-03.4 | T-SCHED-01, T-SCHED-08, T-SCHED-20, T-SCHED-31 |
 | REQ-SCHED-03.5 | T-SCHED-05, T-SCHED-07, T-SCHED-18 |
-| REQ-SCHED-03.6 | T-SCHED-05, T-SCHED-10, T-SCHED-47, T-SCHED-52 |
+| REQ-SCHED-03.6 | T-SCHED-05, T-SCHED-10, T-SCHED-47, T-SCHED-52, T-SCHED-57 |
 | REQ-SCHED-03.7 | T-SCHED-01, T-SCHED-10 |
 | REQ-SCHED-03.8 | T-SCHED-05, T-SCHED-18, T-SCHED-37 |
 | REQ-SCHED-04.1 | T-SCHED-11, T-SCHED-27, T-SCHED-39, T-SCHED-49, T-SCHED-53 |
@@ -535,11 +543,11 @@ Every acceptance criterion of `requirements.md` v1.2 appears in at least one `_R
 | REQ-SCHED-05.7 | T-SCHED-12, T-SCHED-37, T-SCHED-38 |
 | REQ-SCHED-05.8 | T-SCHED-12, T-SCHED-13, T-SCHED-14 |
 | REQ-SCHED-05.9 | T-SCHED-03, T-SCHED-12 |
-| REQ-SCHED-06.1 | T-SCHED-21, T-SCHED-38, T-SCHED-48 |
+| REQ-SCHED-06.1 | T-SCHED-21, T-SCHED-38, T-SCHED-48, T-SCHED-57 |
 | REQ-SCHED-06.2 | T-SCHED-21 |
 | REQ-SCHED-06.3 | T-SCHED-02, T-SCHED-18, T-SCHED-19, T-SCHED-27, T-SCHED-37, T-SCHED-39, T-SCHED-49 |
 | REQ-SCHED-06.4 | T-SCHED-30, T-SCHED-31 |
-| REQ-SCHED-06.5 | T-SCHED-02, T-SCHED-19, T-SCHED-20, T-SCHED-21, T-SCHED-27, T-SCHED-38, T-SCHED-48 |
+| REQ-SCHED-06.5 | T-SCHED-02, T-SCHED-19, T-SCHED-20, T-SCHED-21, T-SCHED-27, T-SCHED-38, T-SCHED-48, T-SCHED-57 |
 | REQ-SCHED-06.6 | T-SCHED-10, T-SCHED-16, T-SCHED-36, T-SCHED-47, T-SCHED-52 |
 | REQ-SCHED-07.1 | T-SCHED-24, T-SCHED-41, T-SCHED-51, T-SCHED-52 |
 | REQ-SCHED-07.2 | T-SCHED-11, T-SCHED-24 |
@@ -575,7 +583,7 @@ Every acceptance criterion of `requirements.md` v1.2 appears in at least one `_R
 | REQ-SCHED-09.5 | T-SCHED-21, T-SCHED-35, T-SCHED-38, T-SCHED-45, T-SCHED-48, T-SCHED-56 |
 | REQ-SCHED-09.6 | T-SCHED-08, T-SCHED-21, T-SCHED-34 |
 | REQ-SCHED-09.7 | T-SCHED-21 |
-| REQ-SCHED-09.8 | T-SCHED-08, T-SCHED-20, T-SCHED-38, T-SCHED-48 |
+| REQ-SCHED-09.8 | T-SCHED-08, T-SCHED-20, T-SCHED-38, T-SCHED-48, T-SCHED-57 |
 | REQ-SCHED-09.9 | T-SCHED-38, T-SCHED-44 |
 | REQ-SCHED-10.1 | T-SCHED-17, T-SCHED-28, T-SCHED-40 |
 | REQ-SCHED-10.2 | T-SCHED-28, T-SCHED-32, T-SCHED-35, T-SCHED-39, T-SCHED-45, T-SCHED-49, T-SCHED-53, T-SCHED-55 |
@@ -629,10 +637,10 @@ Every acceptance criterion of `requirements.md` v1.2 appears in at least one `_R
 | REQ-SCHED-17.4 | T-SCHED-26, T-SCHED-42, T-SCHED-50 |
 | REQ-SCHED-17.5 | T-SCHED-26, T-SCHED-42 |
 | REQ-SCHED-17.6 | T-SCHED-42, T-SCHED-50 |
-| NFR-ACC-01.1 | T-SCHED-46, T-SCHED-50, T-SCHED-51 |
+| NFR-ACC-01.1 | T-SCHED-46, T-SCHED-50, T-SCHED-51, T-SCHED-57 |
 | NFR-ACC-01.2 | T-SCHED-54 |
 | NFR-ACC-01.4 | T-SCHED-48 |
-| NFR-ACC-02.1 | T-SCHED-46, T-SCHED-47, T-SCHED-51, T-SCHED-56 |
+| NFR-ACC-02.1 | T-SCHED-46, T-SCHED-47, T-SCHED-51, T-SCHED-56, T-SCHED-57 |
 | NFR-AUD-01.1 | T-SCHED-28 |
 | NFR-AUD-01.2 | T-SCHED-43 |
 | NFR-AUD-01.3 | T-SCHED-43 |

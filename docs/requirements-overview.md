@@ -35,7 +35,7 @@ Every spec has a `design.md` next to its `requirements.md`. `platform/design.md`
 | [platform](../.kiro/specs/platform/design.md) | 1.10 | 1,494 | #25, #27 to #37 |
 | [rule-engine](../.kiro/specs/rule-engine/design.md) | 1.2 | 549 | #27, #38 |
 | [auth-and-roles](../.kiro/specs/auth-and-roles/design.md) | 1.1 | 511 | #28, #39 |
-| [weekly-schedule](../.kiro/specs/weekly-schedule/design.md) | 1.7 | 662 | #29, #40, #41 |
+| [weekly-schedule](../.kiro/specs/weekly-schedule/design.md) | 1.8 | 665 | #29, #40, #41, #49 |
 | [shift-handoffs](../.kiro/specs/shift-handoffs/design.md) | 1.6 | 661 | #30, #31, #40, #41 |
 | [emergency-override](../.kiro/specs/emergency-override/design.md) | 1.4 | 551 | #32, #48 |
 | [audit-log](../.kiro/specs/audit-log/design.md) | 1.2 | 534 | #33 |
@@ -51,13 +51,13 @@ Every spec has a `tasks.md` (Kiro Spec mode, prompt 10 in [`prompts/design-promp
 | [platform](../.kiro/specs/platform/tasks.md) | 1.3 | 54 | `T-PLAT-01` to `T-PLAT-54` | #37 |
 | [rule-engine](../.kiro/specs/rule-engine/tasks.md) | 1.1 | 42 | `T-RULE-01` to `T-RULE-42` | #38 |
 | [auth-and-roles](../.kiro/specs/auth-and-roles/tasks.md) | 1.1 | 33 | `T-AUTH-01` to `T-AUTH-33` | #39 |
-| [weekly-schedule](../.kiro/specs/weekly-schedule/tasks.md) | 1.5 | 56 | `T-SCHED-01` to `T-SCHED-56` | #40, #41, #44, #46, #47 |
+| [weekly-schedule](../.kiro/specs/weekly-schedule/tasks.md) | 1.6 | 57 | `T-SCHED-01` to `T-SCHED-57` | #40, #41, #44, #46, #47, #49 |
 | [shift-handoffs](../.kiro/specs/shift-handoffs/tasks.md) | 1.4 | 45 | `T-HANDOFF-01` to `T-HANDOFF-45` | #41, #44, #46, #47 |
 | [emergency-override](../.kiro/specs/emergency-override/tasks.md) | 1.2 | 37 | `T-OVER-01` to `T-OVER-37` | #42, #46, #47 |
 | [audit-log](../.kiro/specs/audit-log/tasks.md) | 1.0 | 39 | `T-AUDIT-01` to `T-AUDIT-39` | #43 |
 | [public-holidays](../.kiro/specs/public-holidays/tasks.md) | 1.1 | 39 | `T-HOL-01` to `T-HOL-39` | #44 |
 | [hours-summary](../.kiro/specs/hours-summary/tasks.md) | 1.1 | 29 | `T-REPORT-01` to `T-REPORT-29` | #45 |
-| **Total** | | **374** | | |
+| **Total** | | **375** | | |
 
 ## Traceability
 
@@ -67,9 +67,9 @@ The table below is the traceability backbone. The Design and Tasks columns were 
 | --- | --- | --- | --- | --- |
 | Scheduling rules R1-R4 | REQ-RULE-01 to REQ-RULE-06 | [rule-engine](../.kiro/specs/rule-engine/design.md) 3.1 to 3.6, Validation Scopes | 15 sub-tasks in [rule-engine](../.kiro/specs/rule-engine/tasks.md) | |
 | Job Roles and Scheduling Policy | REQ-RULE-07 to REQ-RULE-12 | [rule-engine](../.kiro/specs/rule-engine/design.md) Scheduling Policy, 6.1 to 6.3, 7, 9.1 to 9.4 | 31 sub-tasks in [rule-engine](../.kiro/specs/rule-engine/tasks.md) | |
-| Schedule lifecycle and slots | REQ-SCHED-01 to REQ-SCHED-06 | [weekly-schedule](../.kiro/specs/weekly-schedule/design.md) 3, 4, 11.2 | 37 sub-tasks in [weekly-schedule](../.kiro/specs/weekly-schedule/tasks.md) | |
+| Schedule lifecycle and slots | REQ-SCHED-01 to REQ-SCHED-06 | [weekly-schedule](../.kiro/specs/weekly-schedule/design.md) 3, 4, 11.2 | 38 sub-tasks in [weekly-schedule](../.kiro/specs/weekly-schedule/tasks.md) | |
 | Availability | REQ-SCHED-07, REQ-SCHED-08, REQ-SCHED-12, REQ-SCHED-17 | [weekly-schedule](../.kiro/specs/weekly-schedule/design.md) 5.3, 7, 10 | 20 sub-tasks in [weekly-schedule](../.kiro/specs/weekly-schedule/tasks.md) | |
-| Assignments and publication | REQ-SCHED-09 to REQ-SCHED-11 | [weekly-schedule](../.kiro/specs/weekly-schedule/design.md) 5, 6 | 31 sub-tasks in [weekly-schedule](../.kiro/specs/weekly-schedule/tasks.md) | |
+| Assignments and publication | REQ-SCHED-09 to REQ-SCHED-11 | [weekly-schedule](../.kiro/specs/weekly-schedule/design.md) 5, 6 | 32 sub-tasks in [weekly-schedule](../.kiro/specs/weekly-schedule/tasks.md) | |
 | Staffing gaps, visibility, audit, errors | REQ-SCHED-13 to REQ-SCHED-16 | [weekly-schedule](../.kiro/specs/weekly-schedule/design.md) 8, 9, 6.2, 10, 11 | 29 sub-tasks in [weekly-schedule](../.kiro/specs/weekly-schedule/tasks.md) | |
 | Authentication, sessions, CSRF | REQ-AUTH-01 to REQ-AUTH-10 | [auth-and-roles](../.kiro/specs/auth-and-roles/design.md) 2 to 6, 7.1; platform 3.4 | 30 sub-tasks in [auth-and-roles](../.kiro/specs/auth-and-roles/tasks.md) | |
 | Role-based access and check order | REQ-AUTH-11, REQ-AUTH-12 | [auth-and-roles](../.kiro/specs/auth-and-roles/design.md) 2.7, 5; platform 3.1, 3.2, 6.5 | 8 sub-tasks in [auth-and-roles](../.kiro/specs/auth-and-roles/tasks.md) | |
@@ -81,4 +81,4 @@ The table below is the traceability backbone. The Design and Tasks columns were 
 | Hours and compliance summary | REQ-REPORT-01 to REQ-REPORT-11 | [hours-summary](../.kiro/specs/hours-summary/design.md) 3 to 7, 9 | 29 sub-tasks in [hours-summary](../.kiro/specs/hours-summary/tasks.md) | |
 | Security and privacy | NFR-SEC-01 to NFR-SEC-04, NFR-PRIV-01 to NFR-PRIV-06 | [platform](../.kiro/specs/platform/design.md) 10.1 (3.4 to 3.8, 5.5, 5.6, 5.7) | 70 sub-tasks in [platform](../.kiro/specs/platform/tasks.md), [rule-engine](../.kiro/specs/rule-engine/tasks.md), [auth-and-roles](../.kiro/specs/auth-and-roles/tasks.md), [weekly-schedule](../.kiro/specs/weekly-schedule/tasks.md), [shift-handoffs](../.kiro/specs/shift-handoffs/tasks.md), [emergency-override](../.kiro/specs/emergency-override/tasks.md), [audit-log](../.kiro/specs/audit-log/tasks.md), [public-holidays](../.kiro/specs/public-holidays/tasks.md), [hours-summary](../.kiro/specs/hours-summary/tasks.md) | |
 | Concurrency and reliability | NFR-CONC-01, NFR-CONC-02, NFR-REL-01 to NFR-REL-04 | [platform](../.kiro/specs/platform/design.md) 10.1 (4.1 to 4.5, 7.4, 9, 13.3) | 57 sub-tasks in [platform](../.kiro/specs/platform/tasks.md), [weekly-schedule](../.kiro/specs/weekly-schedule/tasks.md), [shift-handoffs](../.kiro/specs/shift-handoffs/tasks.md), [emergency-override](../.kiro/specs/emergency-override/tasks.md), [public-holidays](../.kiro/specs/public-holidays/tasks.md), [hours-summary](../.kiro/specs/hours-summary/tasks.md) | |
-| Audit, performance, accessibility | NFR-AUD-01 to NFR-AUD-03, NFR-PERF-01, NFR-ACC-01 to NFR-ACC-03 | [platform](../.kiro/specs/platform/design.md) 10.1 (4.1, 6.4, 8.6, 10.2) | 71 sub-tasks in [platform](../.kiro/specs/platform/tasks.md), [rule-engine](../.kiro/specs/rule-engine/tasks.md), [weekly-schedule](../.kiro/specs/weekly-schedule/tasks.md), [shift-handoffs](../.kiro/specs/shift-handoffs/tasks.md), [emergency-override](../.kiro/specs/emergency-override/tasks.md), [audit-log](../.kiro/specs/audit-log/tasks.md), [public-holidays](../.kiro/specs/public-holidays/tasks.md), [hours-summary](../.kiro/specs/hours-summary/tasks.md) | |
+| Audit, performance, accessibility | NFR-AUD-01 to NFR-AUD-03, NFR-PERF-01, NFR-ACC-01 to NFR-ACC-03 | [platform](../.kiro/specs/platform/design.md) 10.1 (4.1, 6.4, 8.6, 10.2) | 72 sub-tasks in [platform](../.kiro/specs/platform/tasks.md), [rule-engine](../.kiro/specs/rule-engine/tasks.md), [weekly-schedule](../.kiro/specs/weekly-schedule/tasks.md), [shift-handoffs](../.kiro/specs/shift-handoffs/tasks.md), [emergency-override](../.kiro/specs/emergency-override/tasks.md), [audit-log](../.kiro/specs/audit-log/tasks.md), [public-holidays](../.kiro/specs/public-holidays/tasks.md), [hours-summary](../.kiro/specs/hours-summary/tasks.md) | |
