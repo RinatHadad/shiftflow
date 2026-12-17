@@ -37,6 +37,22 @@ python3 .kiro/skills/shift-rule-boundary-builder/scripts/check_rest.py 8 28799 2
 | R3 in Kiro | Pending | Original result, proof of invocation, manual calculation, checker output |
 | R2 reuse in Kiro | Optional, pending | Original result, changed pair, linked criterion and task |
 | Peer review | Pending | Reviewer, decision, any corrections and rerun |
-| Release checks | Pending | Secret scan, dependency audits, clean startup or precise blockers per platform requirements |
+| Branch checks | Passed on the revision below | Offline checker tests and both secret scans |
+| Combined release | Pending | Repeat on the actual candidate after review. Keep the release hash with each result. |
+
+## Branch checks
+
+On 17 December 2026 Codex ran the checker tests above on `aa0153e1c6fc719d4ef440caf45e2669c8f786b0` and ran the commands below. Both Gitleaks 8.24.3 runs exited 0 with `no leaks found`. The history tool reported 43 commits scanned. See [ADR-008](../decisions/ADR-008-secret-scanning-gitleaks-docker.md).
+
+```sh
+export_dir=$(mktemp -d)
+git archive HEAD | tar -x -C "$export_dir"
+docker run --rm --network none -v "$PWD/.git:/repo/.git:ro" ghcr.io/gitleaks/gitleaks:v8.24.3 git /repo --log-opts=HEAD --redact
+docker run --rm --network none -v "$export_dir:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.24.3 dir /repo --redact
+```
+
+The Skill branch has no application stack or Python or npm lockfiles. Its checker uses the Python standard library. [The separate Beta run](https://github.com/RinatHadad/shiftflow/pull/2) covers app startup and dependency audits. The combined revision needs its own check before tagging.
+
+## How to review the first Kiro response
 
 At 28,799 seconds the rule fails even though display rounding gives 8.00 hours. At 28,800 and 28,801 seconds it passes. These are expected values. Replace pending entries only after verification. Refresh the source map and examples when a cited specification changes.
