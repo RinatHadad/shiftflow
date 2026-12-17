@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 
 from app.core.errors import Problem
 from app.core.settings import business_zone
-from app.models.tables import User, WeeklySchedule
+from app.models.tables import WeeklySchedule
 from app.repositories import scheduling as reads
 from app.schemas import contracts as dto
 from app.services import workflow as wf
@@ -112,7 +112,7 @@ def validate(c: Staff, schedule_id: UUID) -> Row:
 @router.get(WEEK + "/staffing-gaps")
 def staffing(c: Staff, schedule_id: UUID) -> Row:
     w = wf.schedule(c.db, schedule_id)
-    return {"weekly_schedule_id": w.id, "items": reads.gaps(c.db, w)}
+    return wf.staffing_gaps(c.db, w)
 
 
 @router.get(WEEK + "/availability")
@@ -137,9 +137,4 @@ def submissions(c: Staff, schedule_id: UUID, slot_id: UUID) -> Row:
     if w.status == "DRAFT":
         raise Problem(409)
     s = wf.get_slot(c.db, w, slot_id)
-    marks = wf.marks(c.db, s)
-    q = select(User).where(User.id.in_(marks)).order_by(User.full_name)
-    return {
-        "shift_slot_id": s.id,
-        "items": [{"employee": wf.mini(u), "mark": marks[u.id]} for u in c.db.scalars(q)],
-    }
+    return wf.submissions(c.db, s)

@@ -59,6 +59,18 @@ class Override(Input):
         return v.strip()
 
 
+class EmergencyOverrideDetails(Input):
+    covered_action: Literal["PUBLISH", "ASSIGN", "APPROVE_HANDOFF"]
+    schedule_status: str = Field(pattern=r"^(OPEN_FOR_AVAILABILITY|PUBLISHED|LOCKED)$")
+    weekly_schedule_id: UUID
+    shift_slot_id: UUID | None
+    previous_employee_id: UUID | None
+    employee_id: UUID | None
+    handoff_offer_id: UUID | None
+    rule_codes: list[RuleCode]
+    justification: str = Field(min_length=1, max_length=500)
+
+
 class Publish(Input):
     override: Override | None = None
 

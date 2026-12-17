@@ -106,20 +106,31 @@ def due(db: Session, week: WeeklySchedule, offset: int, now: datetime, tz: ZoneI
     return transitions(week.status, week.week_start_date, last, offset, now, tz)
 
 
-def gaps(db: Session, week: WeeklySchedule) -> list[dict[str, Any]]:
+def gap_slots(
+    db: Session, week: WeeklySchedule, effective_status: str | None = None
+) -> list[tuple[ShiftSlot, JobRole]]:
+    """Filter both interfaces here. MCP computes lifecycle changes without writing them."""
+    if (effective_status or week.status) not in ("PUBLISHED", "LOCKED"):
+        return []
     q = (
-        select(ShiftSlot, JobRole.name)
+        select(ShiftSlot, JobRole)
         .join(JobRole, JobRole.id == ShiftSlot.required_job_role_id)
         .where(ShiftSlot.weekly_schedule_id == week.id, ShiftSlot.assigned_employee_id.is_(None))
         .order_by(ShiftSlot.start_time, ShiftSlot.id)
     )
+    return [(slot, role) for slot, role in db.execute(q)]
+
+
+def gaps(
+    db: Session, week: WeeklySchedule, effective_status: str | None = None
+) -> list[dict[str, Any]]:
     return [
         {
             "shift_slot_id": str(s.id),
             "start_time": s.start_time.isoformat(),
             "end_time": s.end_time.isoformat(),
             "required_job_role_id": str(s.required_job_role_id),
-            "required_job_role_name": role,
+            "required_job_role_name": role.name,
         }
-        for s, role in db.execute(q)
+        for s, role in gap_slots(db, week, effective_status)
     ]

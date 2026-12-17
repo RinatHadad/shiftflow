@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { dateLabel } from "../src/lib/dates";
+import { demoWeek } from "./demo-week";
 const password = process.env.SEED_ACCOUNT_PASSWORD;
 const preview = process.env.SHIFTFLOW_PREVIEW;
 async function snap(page: Page, name: string) {
@@ -61,7 +62,15 @@ test("REQ-SCHED-04 REQ-HANDOFF-01 REQ-REPORT-07 manager to two employees to appr
   ).toBeVisible();
   if (await manager.getByRole("button", { name: "New week" }).isVisible())
     await click(manager, "New week");
-  const day = await manager.getByLabel("Week starting").inputValue();
+  const start = manager.getByLabel("Week starting");
+  const day = demoWeek(
+    await start.inputValue(),
+    await manager
+      .getByLabel("Selected week")
+      .locator("option")
+      .allTextContents(),
+  );
+  await start.fill(day);
   const weekLabel = "Week of " + dateLabel(day);
   await click(manager, "Create week");
   await expect(
@@ -88,6 +97,10 @@ test("REQ-SCHED-04 REQ-HANDOFF-01 REQ-REPORT-07 manager to two employees to appr
   ).toHaveAttribute("aria-pressed", "true");
   await click(manager, "Responses");
   await expect(manager.getByText(/Brannok Ilves · AVAILABLE/)).toBeVisible();
+  await expect(manager.getByText(/Quillon Dray · No response/)).toBeVisible();
+  await expect(
+    manager.locator(".responses").getByText(/Perrin Ashgrove/),
+  ).toHaveCount(0);
   await manager.getByLabel(/^Assign /).selectOption({ label: "Brannok Ilves" });
   await expect(manager.getByText(/0 unassigned/)).toBeVisible();
   await click(manager, "Publish schedule");

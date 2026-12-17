@@ -4,7 +4,8 @@ export default defineConfig({
   timeout: 90000,
   workers: 1,
   use: {
-    baseURL: "http://localhost:5173",
+    baseURL:
+      "http://localhost:" + Number(process.env.SHIFTFLOW_WEB_PORT ?? 5173),
     channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
     headless: true,
     actionTimeout: 10000,

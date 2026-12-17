@@ -144,7 +144,15 @@ def act(
                 db, week, business_zone(), reads.policy_row(db, True), slot, o.claimant_id
             )
             slot.assigned_via_override = authorize(
-                db, user, now, "HANDOFF_OFFER", o.id, findings, override
+                db,
+                user,
+                now,
+                week,
+                findings,
+                override,
+                slot=slot,
+                employee_id=o.claimant_id,
+                handoff=o,
             )
             slot.assigned_employee_id = o.claimant_id
             o.status = "APPROVED"

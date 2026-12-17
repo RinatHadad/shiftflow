@@ -6,7 +6,7 @@ import {
   type Employee,
   type Finding,
   type Items,
-  type Person,
+  type AvailabilityResponse,
   type Role,
   type Schedule,
   type Slot,
@@ -36,17 +36,20 @@ export function WeekPicker({
   choose: (id: string) => void;
 }) {
   return (
-    <select
-      aria-label="Selected week"
-      value={id}
-      onChange={(e) => choose(e.target.value)}
-    >
-      {weeks.items.map((w) => (
-        <option key={w.id} value={w.id}>
-          Week of {dateLabel(w.week_start_date)}
-        </option>
-      ))}
-    </select>
+    <label>
+      Selected week
+      <select
+        aria-label="Selected week"
+        value={id}
+        onChange={(e) => choose(e.target.value)}
+      >
+        {weeks.items.map((w) => (
+          <option key={w.id} value={w.id}>
+            Week of {dateLabel(w.week_start_date)}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 function Editor({
@@ -153,7 +156,7 @@ function Editor({
 }
 function Marks({ path }: { path: string }) {
   const [open, setOpen] = useState(false);
-  const marks = useGet<Items<{ employee: Person; mark: string }>>(
+  const marks = useGet<Items<AvailabilityResponse>>(
     path + "/availability-submissions",
     open,
   );
@@ -170,10 +173,11 @@ function Marks({ path }: { path: string }) {
         <div className="responses">
           <Problem error={marks.error} />
           {marks.data?.items.length === 0
-            ? "No marks yet"
+            ? "No qualified employees"
             : marks.data?.items.map((m) => (
-                <p key={m.employee.id}>
-                  {m.employee.full_name} · {m.mark}
+                <p key={m.employee_id}>
+                  {m.full_name}
+                  {m.is_active ? "" : " (inactive)"} · {m.mark ?? "No response"}
                 </p>
               ))}
         </div>
@@ -214,33 +218,39 @@ function Board({ week: w, actor }: { week: Schedule; actor: Actor }) {
         <SlotInfo slot={s} zone={z} />
         {s.assigned_via_override && <State value="OVERRIDE" />}
         {manager && !complete && future ? (
-          <select
-            aria-label={
-              "Assign " +
-              dateLabel(s.start_date, true) +
-              " " +
-              timeLabel(s.start_time, z)
-            }
-            value={s.assigned_employee?.id ?? ""}
-            disabled={change.isPending}
-            onChange={(e) =>
-              change.mutate({
-                path: slotPath + "/assignment",
-                method: "PUT",
-                body: { employee_id: e.target.value || null },
-              })
-            }
-          >
-            <option value="">Unassigned</option>
-            {staff.data?.items.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.full_name}
-                {p.job_role_ids.includes(s.required_job_role.id)
-                  ? ""
-                  : " · unqualified"}
-              </option>
-            ))}
-          </select>
+          <label className="assign-field">
+            Assign {s.required_job_role.name} · {dateLabel(s.start_date, true)}{" "}
+            {timeLabel(s.start_time, z)}
+            <select
+              aria-label={
+                "Assign " +
+                s.required_job_role.name +
+                " " +
+                dateLabel(s.start_date, true) +
+                " " +
+                timeLabel(s.start_time, z)
+              }
+              value={s.assigned_employee?.id ?? ""}
+              disabled={change.isPending}
+              onChange={(e) =>
+                change.mutate({
+                  path: slotPath + "/assignment",
+                  method: "PUT",
+                  body: { employee_id: e.target.value || null },
+                })
+              }
+            >
+              <option value="">Unassigned</option>
+              {staff.data?.items.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.full_name}
+                  {p.job_role_ids.includes(s.required_job_role.id)
+                    ? ""
+                    : " · unqualified"}
+                </option>
+              ))}
+            </select>
+          </label>
         ) : !employee ? (
           <strong>{s.assigned_employee?.full_name ?? "Unassigned"}</strong>
         ) : null}

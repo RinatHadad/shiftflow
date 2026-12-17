@@ -225,18 +225,21 @@ export function AuditLog() {
     <>
       <div className="row spread">
         <h1>Audit log</h1>
-        <select
-          aria-label="Action"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          <option value="">All actions</option>
-          {[...new Set(q.data?.items.map((r) => r.action))].map((a) => (
-            <option value={a} key={a}>
-              {label(a)}
-            </option>
-          ))}
-        </select>
+        <label>
+          Action
+          <select
+            aria-label="Action"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            <option value="">All actions</option>
+            {[...new Set(q.data?.items.map((r) => r.action))].map((a) => (
+              <option value={a} key={a}>
+                {label(a)}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       <p className="muted">Latest 100 visible events · Times in UTC</p>
       <Problem error={q.error} />

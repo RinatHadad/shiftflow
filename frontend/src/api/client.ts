@@ -5,6 +5,12 @@ export type Actor = Person & {
 };
 export type Role = { id: string; name: string; is_active: boolean };
 export type Employee = Person & { job_role_ids: string[] };
+export type AvailabilityResponse = {
+  employee_id: string;
+  full_name: string;
+  is_active: boolean;
+  mark: "AVAILABLE" | "UNAVAILABLE" | null;
+};
 export type Items<T> = { items: T[] };
 export type Week = { id: string; week_start_date: string; status: string };
 export type Weeks = Items<Week> & { business_timezone: string };

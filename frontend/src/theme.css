@@ -144,9 +144,26 @@ label > textarea {
   margin-top: 7px;
   display: block;
 }
+/* Native date and time segments can receive focus inside the control. */
+input[type="date"]:focus-within,
+input[type="time"]:focus-within,
 :focus-visible {
-  outline: 3px solid #339d8a;
+  outline: 3px solid #123f80;
   outline-offset: 3px;
+}
+aside :focus-visible {
+  outline-color: #d8ffbb;
+}
+.assign-field {
+  max-width: 100%;
+}
+.assign-field select {
+  width: 100%;
+}
+@media (max-width: 710px) {
+  .privacy:focus-visible {
+    outline-color: #d8ffbb;
+  }
 }
 form {
   display: grid;

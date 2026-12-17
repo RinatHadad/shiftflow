@@ -67,9 +67,7 @@ def snapshot(weekly_schedule_id: UUID, *, rules: bool) -> dict[str, Any]:
                     reads.serialize(v) for v in reads.findings(db, week, tz, policy)
                 ]
             else:
-                result["staffing_gaps"] = (
-                    reads.gaps(db, week) if state in ("PUBLISHED", "LOCKED") else []
-                )
+                result["staffing_gaps"] = reads.gaps(db, week, state)
             return result
     except LookupError:
         raise ValueError("NOT_FOUND") from None

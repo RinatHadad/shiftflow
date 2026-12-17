@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import Problem
@@ -25,7 +25,7 @@ from app.models.tables import (
     WeeklySchedule,
 )
 from app.repositories import scheduling as reads
-from app.schemas.contracts import Actor, Assignment, Override, SlotCreate
+from app.schemas.contracts import Actor, Assignment, EmergencyOverrideDetails, Override, SlotCreate
 from app.services import holidays
 
 type Row = dict[str, Any]
@@ -235,14 +235,18 @@ def authorize(
     db: Session,
     actor: Actor,
     now: datetime,
-    entity: str,
-    identifier: UUID,
+    week: WeeklySchedule,
     violations: tuple[Violation, ...],
     override: Override | None,
     *,
-    locked: bool = False,
+    slot: ShiftSlot | None = None,
+    employee_id: UUID | None = None,
+    handoff: HandoffOffer | None = None,
 ) -> bool:
-    codes = sorted({v.rule_code.value for v in violations})
+    """Capture immutable identifiers before mutating the locked rows."""
+    # Approved handoffs remain allowed while locked. Direct edits need an override.
+    locked = week.status == "LOCKED" and handoff is None
+    codes = sorted({v.rule_code for v in violations})
     reported = [reads.serialize(v) for v in violations]
     if not override:
         if locked:
@@ -263,16 +267,26 @@ def authorize(
         raise Problem(422, "Confirm the emergency override.")
     if not locked and not violations:
         return False
-    audit(
-        db,
-        actor,
-        now,
-        "EMERGENCY_OVERRIDE",
-        entity,
-        identifier,
-        justification=override.justification,
+    if handoff:
+        assert slot and slot.id == handoff.shift_slot_id
+        entity, identifier = "HANDOFF_OFFER", handoff.id
+    elif slot:
+        entity, identifier = "SHIFT_SLOT", slot.id
+    else:
+        entity, identifier = "WEEKLY_SCHEDULE", week.id
+    details = EmergencyOverrideDetails(
+        covered_action="APPROVE_HANDOFF" if handoff else "ASSIGN" if slot else "PUBLISH",
+        schedule_status=week.status,
+        weekly_schedule_id=week.id,
+        shift_slot_id=slot.id if slot else None,
+        previous_employee_id=slot.assigned_employee_id if slot else None,
+        employee_id=employee_id,
+        handoff_offer_id=handoff.id if handoff else None,
         rule_codes=codes,
-        employee_ids=sorted({str(v.employee_id) for v in violations}),
+        justification=override.justification,
+    )
+    audit(
+        db, actor, now, "EMERGENCY_OVERRIDE", entity, identifier, **details.model_dump(mode="json")
     )
     return True
 
@@ -303,11 +317,11 @@ def assign(
             db,
             actor,
             now,
-            "SHIFT_SLOT",
-            slot.id,
+            week,
             problems,
             body.override,
-            locked=week.status == "LOCKED",
+            slot=slot,
+            employee_id=uid,
         )
     elif body.override:
         raise Problem(409, "Overrides apply only after publication.")
@@ -366,7 +380,7 @@ def publish(
     lock_people(db, {s.assigned_employee_id for s in rows if s.assigned_employee_id})
     policy = reads.policy_row(db, True)
     problems = reads.findings(db, week, business_zone(), policy)
-    applied = authorize(db, actor, now, "WEEKLY_SCHEDULE", week.id, problems, override)
+    applied = authorize(db, actor, now, week, problems, override)
     if applied:
         db.add_all(
             OverrideEmployee(weekly_schedule_id=week.id, employee_id=i)
@@ -388,6 +402,49 @@ def publish(
         "weekly_schedule": detail(db, actor, week, now),
         "override_applied": applied,
         "overridden_rule_codes": sorted({v.rule_code for v in problems}),
+    }
+
+
+def staffing_gaps(db: Session, week: WeeklySchedule) -> Row:
+    gaps = reads.gap_slots(db, week)
+    flags = holidays.dates(db, week.week_start_date) if gaps else set()
+    return {
+        "weekly_schedule_id": week.id,
+        "status": week.status,
+        "items": [slot_view(db, s, flags) for s, _ in gaps],
+    }
+
+
+def submissions(db: Session, slot: ShiftSlot) -> Row:
+    # Join the current qualification roster first. Missing responses stay null,
+    # while former role holders' historical marks stay private.
+    q = (
+        select(User, AvailabilitySubmission.is_available)
+        .join(Qualification, Qualification.user_id == User.id)
+        .outerjoin(
+            AvailabilitySubmission,
+            and_(
+                AvailabilitySubmission.employee_id == User.id,
+                AvailabilitySubmission.shift_slot_id == slot.id,
+            ),
+        )
+        .where(
+            User.system_role == "EMPLOYEE", Qualification.job_role_id == slot.required_job_role_id
+        )
+        .order_by(func.lower(User.full_name), User.id)
+    )
+    return {
+        "weekly_schedule_id": slot.weekly_schedule_id,
+        "shift_slot_id": slot.id,
+        "items": [
+            {
+                "employee_id": u.id,
+                "full_name": u.full_name,
+                "is_active": u.is_active,
+                "mark": None if available is None else "AVAILABLE" if available else "UNAVAILABLE",
+            }
+            for u, available in db.execute(q)
+        ],
     }
 
 
