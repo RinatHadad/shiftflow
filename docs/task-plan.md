@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-17 | Link the [Beta status](verification/m-beta.md) and update task file versions. | Local checks changed. Task IDs, dependencies and waves stay the same. |
 | 2026-12-15 | Regenerated with `T-SCHED-57` (SCR-21 week calendar view, weekly-schedule tasks v1.6). | Team decision in the mockup review. |
 | 2026-12-14 | First task plan: waves and cross-spec dependencies of all nine `tasks.md` files. | Design milestone: one plan for the whole team before implementation starts. |
 
@@ -13,8 +14,8 @@ This file orders all implementation tasks of the nine specs. It is generated fro
 
 | Spec | Prefix | `tasks.md` version | Sub-tasks |
 | --- | --- | --- | --- |
-| `platform` | `T-PLAT` | 1.3 | 54 |
-| `rule-engine` | `T-RULE` | 1.1 | 42 |
+| `platform` | `T-PLAT` | 1.4 | 54 |
+| `rule-engine` | `T-RULE` | 1.2 | 42 |
 | `auth-and-roles` | `T-AUTH` | 1.1 | 33 |
 | `weekly-schedule` | `T-SCHED` | 1.6 | 57 |
 | `shift-handoffs` | `T-HANDOFF` | 1.4 | 45 |

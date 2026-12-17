@@ -8,7 +8,7 @@ ShiftFlow is a single-tenant, web-based weekly shift scheduling and controlled o
 ## Project Status
 - **Requirements milestone** (tag `m-requirements`): 9 versioned feature specifications with EARS requirements, acceptance criteria and non-functional requirements (138 requirements, 884 acceptance criteria) in [`.kiro/specs/`](.kiro/specs/).
 - **Design milestone** (tag `m-design`): every spec has a versioned `design.md` (architecture baseline in [`platform/design.md`](.kiro/specs/platform/design.md), interfaces, data model, Mermaid sequence and state diagrams, error handling, risks and testing strategy) and a `tasks.md` (375 sub-tasks with stable IDs, dependencies and requirement tags). The cross-spec task plan with 24 waves is [`docs/task-plan.md`](docs/task-plan.md); architecture decisions and their alternatives are [`docs/decisions/`](docs/decisions/) (ADR-001 to ADR-009).
-- Implementation and local runtime setup follow in the Beta milestone.
+- **Local Beta** — [Start the app](#setup--running-locally) · [Checks, issues and remaining work](docs/verification/m-beta.md) · [Kiro Skill](https://github.com/RinatHadad/shiftflow/blob/c8aa73d446bd714efdb81788369ea000d9766e24/.kiro/skills/shift-rule-boundary-builder/SKILL.md) · [Pending Kiro evidence](docs/prompts/beta-kiro.md).
 
 ## Key Documentation & Diagrams
 - **Steering Suite Overview:** [`docs/steering-overview.md`](docs/steering-overview.md) — inclusion-mode mapping and rationale for all 8 steering files in [`.kiro/steering/`](.kiro/steering/).
@@ -39,7 +39,67 @@ ShiftFlow is a single-tenant, web-based weekly shift scheduling and controlled o
 See [`.kiro/steering/tech.md`](.kiro/steering/tech.md) and [`.kiro/steering/structure.md`](.kiro/steering/structure.md) for full details.
 
 ## Setup & Running Locally
-Local setup instructions, `.env.example`, Docker Compose commands, and test execution steps will be added once implementation begins.
+
+This is a **local demonstration with synthetic data**. Docker with Compose, a running container engine and free loopback ports 5173, 8000, 8001 and 5432 are required. The initial build downloads images and locked dependencies. The public example credentials are only for this isolated demo. Do not expose the stack, reuse the example secrets or enter real employee data.
+
+Start a local Docker engine, then run these commands from the repository root. For Docker Desktop or the Compose plugin, replace `docker-compose` with `docker compose`. All commands use the same project name.
+
+```sh
+docker-compose --env-file .env.example -p shiftflow_beta up --build -d --wait
+docker-compose --env-file .env.example -p shiftflow_beta ps
+curl -fsS http://localhost:8000/api/v1/health
+```
+
+Open [ShiftFlow](http://localhost:5173) using the hostname **localhost** for the cookie and CORS settings. Startup migrates the database and seeds empty installations. Use the value of `SEED_ACCOUNT_PASSWORD` in [the demo configuration](.env.example). Each account uses this same demo password. Keep it out of Kiro prompts. Use different browser profiles or sign out when switching users.
+
+| Sign in | Demonstration |
+| --- | --- |
+| `manager.a@example.com` | Create a week starting on an unused future Sunday. Add an 08:00–16:00 Barista shift, save and open availability. |
+| `employee.01@example.com` | Mark Available. The manager can inspect Responses. |
+| Manager | Assign Brannok Ilves and publish. For a negative test first assign Perrin Ashgrove, confirm R1 blocks publication, then correct the assignment. |
+| Employee 01 | Reload the selected week and offer the shift. |
+| `employee.02@example.com` | Claim it in Handoffs. The manager approves. Check that Quillon Dray has eight hours and employee 01 has zero for the new week. |
+| `hr.admin@example.com` | Inspect the read-only schedule and audit event. Review policy and qualifications without changing demo defaults. |
+
+Stop with `docker-compose --env-file .env.example -p shiftflow_beta down`. The named volume preserves data. If registry DNS fails inside Docker, check the engine's DNS and retry the build. Holiday lookup uses [Hebcal](THIRD_PARTY_NOTICES.md) through a separate MCP container. A failed lookup leaves a visible missing or stale data warning.
+
+### Verification
+
+For the local test script install uv, Python 3.12, Node.js 24 or later and npm. The script uses the isolated `shiftflow_test` database initialized by the default Compose stack. It creates local environments, runs lint, type checks, Python and frontend tests, then builds the web app.
+
+```sh
+bash scripts/verify-beta.sh
+```
+
+With a published week, check the MCP server and its three tools. The final holiday check needs internet access. It sends a calendar range to the provider.
+
+```sh
+docker-compose --env-file .env.example -p shiftflow_beta exec -T backend python - < scripts/check-mcp.py
+```
+
+The Chrome test below adds a synthetic week to the running demo database. Run from the repository root after the verification script. A machine without Chrome can install Playwright Chromium with `npx playwright install chromium` inside `frontend` and omit `PLAYWRIGHT_CHANNEL=chrome`.
+
+```sh
+(
+  set -a
+  source .env.example
+  set +a
+  cd frontend
+  PLAYWRIGHT_CHANNEL=chrome SHIFTFLOW_DEMO=1 npm run e2e
+)
+```
+
+Before each tag, repeat dependency and secret checks on the reviewed revision in a clean checkout. The image runs without network access after download.
+
+```sh
+(cd backend && uv run --frozen pip-audit)
+(cd frontend && npm audit --audit-level=high)
+docker pull ghcr.io/gitleaks/gitleaks:v8.24.3
+docker run --rm --network none -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.24.3 git /repo --redact
+docker run --rm --network none -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.24.3 dir /repo --redact
+```
+
+See [Beta results, known issues and remaining work](docs/verification/m-beta.md), [Kiro first use](docs/prompts/beta-kiro.md) and [Skill evidence plan](https://github.com/RinatHadad/shiftflow/blob/c8aa73d446bd714efdb81788369ea000d9766e24/docs/verification/m-skill.md).
 
 ## Operational Policy Disclaimer
 ShiftFlow enforces internal operational scheduling policies configured by the business. It does not constitute legal advice and does not guarantee statutory labor-law compliance.

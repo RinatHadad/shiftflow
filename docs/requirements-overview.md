@@ -26,14 +26,16 @@ Index of the feature specifications, first written for the Requirements mileston
 - **Non-functional requirements.** Each `NFR-*` lists the `REQ-*` IDs that implement it ("Implemented by") and how it is verified (automated test, audit tool run, or a Verification Record in `docs/verification/`).
 - **Open questions.** Every remaining open question is explicitly deferred to `design.md` or to the Skill milestone; none is undecided.
 
-## Designs (Design milestone)
+## Designs (Design milestone and local Beta)
+
+See the [Beta verification record](verification/m-beta.md) for the current test coverage, remaining work and pending reviews. The Design tag is unchanged.
 
 Every spec has a `design.md` next to its `requirements.md`. `platform/design.md` is the architecture baseline; each feature design cites it by section number and does not repeat it. All nine were cross-checked together on 13 Dec 2026 (ai-review-log #36): every requirement has a design section, every hook called by one design is defined with the same signature in the design that owns it, and no open question is left undecided (only items deferred to the Skill milestone, the MCP spike R-03 and the first recorded Hebcal response). Architecture decisions are in [`decisions/`](decisions/) (ADR-001 to ADR-009), diagrams in [`diagrams/`](diagrams/), and the prompts in [`prompts/design-prompts.md`](prompts/design-prompts.md).
 
 | Spec | Design version | Lines | Review log |
 | --- | --- | --- | --- |
-| [platform](../.kiro/specs/platform/design.md) | 1.10 | 1,494 | #25, #27 to #37 |
-| [rule-engine](../.kiro/specs/rule-engine/design.md) | 1.2 | 549 | #27, #38 |
+| [platform](../.kiro/specs/platform/design.md) | 1.11 | 1,495 | #25, #27 to #37 |
+| [rule-engine](../.kiro/specs/rule-engine/design.md) | 1.3 | 550 | #27, #38 |
 | [auth-and-roles](../.kiro/specs/auth-and-roles/design.md) | 1.1 | 511 | #28, #39 |
 | [weekly-schedule](../.kiro/specs/weekly-schedule/design.md) | 1.8 | 665 | #29, #40, #41, #49 |
 | [shift-handoffs](../.kiro/specs/shift-handoffs/design.md) | 1.6 | 661 | #30, #31, #40, #41 |
@@ -42,14 +44,14 @@ Every spec has a `design.md` next to its `requirements.md`. `platform/design.md`
 | [public-holidays](../.kiro/specs/public-holidays/design.md) | 1.2 | 612 | #34 |
 | [hours-summary](../.kiro/specs/hours-summary/design.md) | 1.1 | 523 | #35 |
 
-## Tasks (Design milestone)
+## Tasks (Design milestone and local Beta)
 
 Every spec has a `tasks.md` (Kiro Spec mode, prompt 10 in [`prompts/design-prompts.md`](prompts/design-prompts.md)). Each sub-task has a stable ID `T-<PREFIX>-NN` (the key of its Jira ticket), the design section it implements, its dependencies, the tests that finish it (named with the REQ IDs they verify) and a `_Requirements_` tag. A script checked that every active acceptance criterion of the nine `requirements.md` files is in at least one tag (ai-review-log #46; the superseded REQ-AUTH-01.3 has no task). The order across specs, the 24 waves and the critical path are in [`task-plan.md`](task-plan.md).
 
 | Spec | Tasks version | Sub-tasks | IDs | Review log |
 | --- | --- | --- | --- | --- |
-| [platform](../.kiro/specs/platform/tasks.md) | 1.3 | 54 | `T-PLAT-01` to `T-PLAT-54` | #37 |
-| [rule-engine](../.kiro/specs/rule-engine/tasks.md) | 1.1 | 42 | `T-RULE-01` to `T-RULE-42` | #38 |
+| [platform](../.kiro/specs/platform/tasks.md) | 1.4 | 54 | `T-PLAT-01` to `T-PLAT-54` | #37 |
+| [rule-engine](../.kiro/specs/rule-engine/tasks.md) | 1.2 | 42 | `T-RULE-01` to `T-RULE-42` | #38 |
 | [auth-and-roles](../.kiro/specs/auth-and-roles/tasks.md) | 1.1 | 33 | `T-AUTH-01` to `T-AUTH-33` | #39 |
 | [weekly-schedule](../.kiro/specs/weekly-schedule/tasks.md) | 1.6 | 57 | `T-SCHED-01` to `T-SCHED-57` | #40, #41, #44, #46, #47, #49 |
 | [shift-handoffs](../.kiro/specs/shift-handoffs/tasks.md) | 1.4 | 45 | `T-HANDOFF-01` to `T-HANDOFF-45` | #41, #44, #46, #47 |

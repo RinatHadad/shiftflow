@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-17 | Record local Beta checks in [the verification record](../../../docs/verification/m-beta.md). | Checked items passed the named implementation tests locally. Team review and milestone acceptance remain open. |
 | 2026-12-13 | Decision 4: route tests use the shared `client_as` fixture of T-PLAT-42 (platform tasks v1.1). | Review: one shared authenticated test client for all features. |
 | 2026-12-13 | Initial implementation plan for the `rule-engine` specification: 42 sub-tasks, `T-RULE-01` to `T-RULE-42`. | Tasks phase of `rule-engine` (requirements v1.2, design v1.3, platform design v1.10). |
 
@@ -29,7 +30,7 @@ Decisions that apply to the whole plan:
    - `weekly-schedule: S10 route` (T-RULE-41, T-RULE-42).
    - `public-holidays: check_rule_violations tool` (T-RULE-41).
 4. **API tests use a test session.** Route tests use the shared fixture `client_as(user)` of `T-PLAT-42` (platform tasks v1.1), which builds the session cookie and CSRF token with `core/security.py` (`T-PLAT-17`) and registers the test actor loader of `T-PLAT-18`. They do not need the login route of `auth-and-roles`. Only the end-to-end journeys in group 9 use the real login.
-5. **Boundary tables are those of `requirements.md`.** The `shift-rule-boundary-builder` skill does not exist yet (design, Open Question 4), so the tests use the plain tables and are regenerated when the skill exists.
+5. **Boundary tables.** The acceptance cases in `backend/tests/unit/test_acceptance.py` were derived from the submitted tables. The [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/c8aa73d446bd714efdb81788369ea000d9766e24/.kiro/skills/shift-rule-boundary-builder/SKILL.md) is tracked separately in [PR #1](https://github.com/RinatHadad/shiftflow/pull/1). Compare its first Kiro results with these independent expectations before approving generated cases.
 6. **Cross-cutting registries.** The Route Inventory (`T-PLAT-44`), error-leak harness (`T-PLAT-45`), privacy marker harness (`T-PLAT-46`) and audit action registry (`T-PLAT-48`) are driven by registries. T-RULE-33 adds the entries of routes R1 to R11.
 7. No table, column, route, role, environment variable, dependency or error code is added. All of them are listed in platform design 5.3, 6.4, 3.6 and `tech.md`.
 
@@ -53,42 +54,42 @@ Decisions that apply to the whole plan:
 
 - [ ] 2. Domain: violations, policy values and rules R1 to R4
 
-  - [ ] 2.1 [T-RULE-03] `Violation`, `round_hours` and `sort_violations`
+  - [x] 2.1 [T-RULE-03] `Violation`, `round_hours` and `sort_violations`
     - Build: `backend/app/domain/violations.py` as in design 2.1: frozen `Violation` with `__post_init__` checks (hours fields set for R3 and R4 only, at least one slot id), `round_hours` (microseconds divided by 3 600 000 000, `ROUND_HALF_UP`, 2 decimals), `sort_violations` with the key `(rule order R1 to R4, employee_id, shift_slot_ids)`.
     - Design: 2.1, 3.1.
     - Depends on: T-PLAT-10.
     - Done when: unit tests pass: `test_req_rule_06_1_violation_has_rule_code_employee_id_and_slot_ids`, `test_req_rule_06_2_rule_code_must_be_a_rule_code_member`, `test_req_rule_06_3_hours_required_for_r3_and_r4_and_forbidden_for_r1_and_r2`, `test_req_rule_06_3_empty_slot_ids_raise_value_error`, `test_req_rule_06_5_round_hours_7h59m_is_7_98_7h59m59s_is_8_00_42h01m_is_42_02_and_450s_is_0_13`, `test_req_rule_05_11_round_hours_uses_elapsed_timedelta_only`, `test_req_rule_05_7_sort_violations_gives_one_order_for_every_permutation_of_six_items`.
     - _Requirements: REQ-RULE-05.7, REQ-RULE-05.11, REQ-RULE-06.1, REQ-RULE-06.2, REQ-RULE-06.3, REQ-RULE-06.5_
 
-  - [ ] 2.2 [T-RULE-04] `PolicyValues`, ranges and defaults
+  - [x] 2.2 [T-RULE-04] `PolicyValues`, ranges and defaults
     - Build: `backend/app/domain/policy.py` as in design 2.3: the three range constants, `DEFAULT_POLICY = PolicyValues(8, 42, 24)`, frozen `PolicyValues` whose `__post_init__` accepts only `int` (not `bool`) inside each range.
     - Design: 2.3.
     - Depends on: none.
     - Done when: unit tests pass for the 13 rows of the REQ-RULE-07 boundary table: `test_req_rule_07_3_values_at_both_bounds_of_each_policy_value_are_accepted`, `test_req_rule_07_4_values_one_outside_each_bound_raise_value_error` (`-1`, `25`, `0`, `81`, `-1`, `169`), `test_req_rule_07_5_float_7_5_8_0_string_none_and_bool_raise_value_error`, `test_req_rule_07_2_default_policy_is_8_42_24`.
     - _Requirements: REQ-RULE-07.2, REQ-RULE-07.3, REQ-RULE-07.4, REQ-RULE-07.5_
 
-  - [ ] 2.3 [T-RULE-05] `ShiftSpan` and `check_role_match` (R1)
+  - [x] 2.3 [T-RULE-05] `ShiftSpan` and `check_role_match` (R1)
     - Build: in `backend/app/domain/rules.py`: frozen `ShiftSpan` (aware UTC `start` and `end`, `end > start` else `ValueError`) and `check_role_match(span, held)` returning one `Violation` without hours or `None`.
     - Design: 2.2, 3.2.
     - Depends on: T-RULE-03.
     - Done when: unit tests pass: `test_req_rule_01_1_employee_lacking_required_role_gets_one_r1_violation`, `test_req_rule_01_1_employee_holding_only_another_role_gets_violation`, `test_req_rule_01_1_empty_held_set_gives_violation`, `test_req_rule_01_2_employee_holding_required_role_gets_none`, `test_req_rule_01_3_violation_has_employee_id_slot_id_tuple_and_no_hours`, `test_req_rule_01_1_naive_datetime_or_end_not_after_start_raises_value_error`.
     - _Requirements: REQ-RULE-01.1, REQ-RULE-01.2, REQ-RULE-01.3_
 
-  - [ ] 2.4 [T-RULE-06] `find_overlaps` (R2)
+  - [x] 2.4 [T-RULE-06] `find_overlaps` (R2)
     - Build: in `backend/app/domain/rules.py`: `find_overlaps(spans)` for one Employee by the algorithm of design 3.3 (sort by `(start, end, slot_id)`, scan forward while `s[j].start < s[i].end`), returning pairs ordered `(earlier, later)`.
     - Design: 3.3.
     - Depends on: T-RULE-05.
     - Done when: unit tests pass, one per row of the REQ-RULE-02 boundary table: `test_req_rule_02_2_back_to_back_08_16_and_16_22_is_no_overlap`, `test_req_rule_02_1_one_minute_overlap_is_reported`, `test_req_rule_02_3_midnight_crossing_22_06_and_05_59_10_is_reported`, `test_req_rule_02_3_week_boundary_saturday_sunday_overlap_is_reported`, `test_req_rule_02_2_week_boundary_back_to_back_is_no_overlap`, plus `test_req_rule_02_1_long_shift_overlaps_a_non_adjacent_shift_and_all_pairs_are_found` and `test_req_rule_02_1_identical_start_and_end_spans_overlap`.
     - _Requirements: REQ-RULE-02.1, REQ-RULE-02.2, REQ-RULE-02.3_
 
-  - [ ] 2.5 [T-RULE-07] `find_rest_pairs` and `check_min_rest` (R3)
+  - [x] 2.5 [T-RULE-07] `find_rest_pairs` and `check_min_rest` (R3)
     - Build: in `backend/app/domain/rules.py`: nearest-neighbour pairs `N(X)` and `P(X)` with `bisect` over starts and ends, overlapping pairs excluded, de-duplicated (design 3.4); `check_min_rest(spans, min_rest_hours)` with `gap < timedelta(hours=limit)` and hours from `round_hours`.
     - Design: 3.4.
     - Depends on: T-RULE-03, T-RULE-05.
     - Done when: unit tests pass, one per row of the REQ-RULE-03 boundary table with exact values: `test_req_rule_03_2_gap_7h59_is_violation_measured_7_98_limit_8`, `test_req_rule_03_3_gap_8h00_is_not_a_violation`, `test_req_rule_03_3_gap_8h01_is_not_a_violation`, `test_req_rule_03_5_midnight_crossing_gap_7h59_is_violation`, `test_req_rule_03_5_week_boundary_gap_7h59_is_violation`, `test_req_rule_03_3_week_boundary_gap_8h00_is_not_a_violation`, `test_req_rule_03_1_nearest_neighbours_only_a_b_and_b_c_never_a_c`; and `test_req_rule_03_7_overlapping_pair_is_not_evaluated_for_rest`, `test_req_rule_03_1_case_a_00_20_b_02_04_c_22_yields_pairs_a_c_and_b_c`, `test_req_rule_03_6_first_and_last_shift_have_no_missing_side_violation`, `test_req_rule_03_4_limit_0_never_violates_and_limit_24_uses_hours_fields`, `test_req_rule_03_2_gap_7h59m59s_is_violation_shown_as_8_0`.
     - _Requirements: REQ-RULE-03.1, REQ-RULE-03.2, REQ-RULE-03.3, REQ-RULE-03.4, REQ-RULE-03.5, REQ-RULE-03.6, REQ-RULE-03.7_
 
-  - [ ] 2.6 [T-RULE-08] `check_weekly_cap` (R4)
+  - [x] 2.6 [T-RULE-08] `check_weekly_cap` (R4)
     - Build: in `backend/app/domain/rules.py`: week of a span from the local date of its start in `tz` (`work_week_start`, `T-PLAT-10`), one `Violation` per Employee and week when `total > timedelta(hours=cap)`, `shift_slot_ids` = all counted spans in sort-key order (design 3.5).
     - Design: 3.5.
     - Depends on: T-RULE-03, T-RULE-05.

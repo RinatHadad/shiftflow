@@ -1,7 +1,8 @@
-Version: 1.3
+Version: 1.4
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-17 | Record local Beta checks in [the verification record](../../../docs/verification/m-beta.md). | Checked items passed the named implementation tests locally. Team review and milestone acceptance remain open. |
 | 2026-12-14 | T-PLAT-13 also defines `PageQuery` and `EmptyBody` (platform design 6.1). | weekly-schedule tasks review: shared types used by several features belong in the shared schemas. |
 | 2026-12-14 | T-PLAT-17 uses the names of auth-and-roles design 2.1 (`hash_password`, `verify_password`, `verify_dummy`); T-PLAT-31 takes the seed names and addresses from auth-and-roles design 6; the "actor loader" of T-PLAT-18 is the "actor resolver" of auth-and-roles design 2.7. | auth-and-roles tasks review: avoids a rename task and a correction task in auth-and-roles. |
 | 2026-12-13 | T-PLAT-42 also provides the shared `client_as(user)` test fixture (session cookie and CSRF header from `core/security.py`, test actor loader); depends on T-PLAT-17 and T-PLAT-18. | rule-engine tasks review: every feature needs an authenticated test client; one shared fixture avoids eight copies. |
@@ -33,7 +34,7 @@ Decisions that apply to the whole plan:
 
 - [ ] 1. Repository skeleton and tooling
 
-  - [ ] 1.1 [T-PLAT-01] Backend project skeleton with uv
+  - [x] 1.1 [T-PLAT-01] Backend project skeleton with uv
     - Build: `backend/pyproject.toml` (Python 3.12, FastAPI, SQLAlchemy 2.x, Alembic, Pydantic v2, `argon2-cffi`, `PyJWT`, `mcp`, `httpx`, `tzdata`, `psycopg`; dev: `pytest`, `ruff`, `mypy`, `pip-audit`), committed `backend/uv.lock`, package folders with `__init__.py` exactly as in `structure.md` (`api/`, `services/`, `domain/`, `repositories/`, `models/`, `schemas/`, `integrations/`, `mcp_server/`, `core/`), `backend/app/main.py` with an empty FastAPI app, `backend/seeds/__init__.py`, `backend/tests/unit/`, `backend/tests/integration/`, `ruff` and `mypy --strict` configuration, `pytest` configuration with the markers `perf` and `integration`.
     - Design: 2.2, 2.4, 11 (ADR-009), 13.1.
     - Depends on: none.
@@ -100,7 +101,7 @@ Decisions that apply to the whole plan:
 
 - [ ] 3. `core/` foundation
 
-  - [ ] 3.1 [T-PLAT-10] Shared enums, time rules and the injectable clock
+  - [x] 3.1 [T-PLAT-10] Shared enums, time rules and the injectable clock
     - Build: `backend/app/domain/enums.py` (`SystemRole`, `ScheduleStatus`, `HandoffStatus`, `RuleCode`, `AuditAction`, `AuditEntityType`, `AvailabilityMark`), `backend/app/domain/time_rules.py` (Work Week start and end for a date, half-open end at the next Sunday 00:00 local, local calendar date of an instant, Sunday check, lock deadline from the Work Week start and the lock offset in elapsed hours, all taking `tz: ZoneInfo`), `backend/app/core/clock.py` (`Clock` protocol, `SystemClock` as the only reader of the system clock).
     - Design: 2.3, 4.4.
     - Depends on: T-PLAT-01.

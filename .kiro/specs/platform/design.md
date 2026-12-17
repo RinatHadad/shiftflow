@@ -1,7 +1,8 @@
-Version: 1.10
+Version: 1.11
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-17 | §10.2 covers all R2 pairs and bounds the result size. | The Beta regression for a long shift overlapping two shorter shifts follows REQ-RULE-02.1 and rule-engine §3.3. Review pending. |
 | 2026-12-13 | New 9.7: continuous integration with GitHub Actions. | Team decision on platform tasks (T-PLAT-05, T-PLAT-53); `structure.md` lists `.github/workflows/`. |
 | 2026-12-13 | 3.2: T1 to T3 also parse their query before the settle step (as U1). | hours-summary design review: the same reason as audit-log D4, a `422` must never follow a committed settle. |
 | 2026-12-13 | 9.1: test-only Compose override `frontend/e2e/docker-compose.e2e.yml` with a Hebcal stub for the end-to-end journeys. 14.2: Q-05 closed by public-holidays design 4.1 and 4.2. | public-holidays design review (its open question 2): the `mcp` container must reach a Hebcal stub on Linux and in CI, where `host.docker.internal` does not exist. |
@@ -1337,7 +1338,7 @@ Whole-schedule validation (route S10, publish S9) uses four queries and no per-r
 3. The Qualifications of those Employees (`user_job_roles`).
 4. The Scheduling Policy row.
 
-`domain/rules.py` then groups the slots by Employee, sorts each group by start time once, evaluates `R1` per slot, `R2` and `R3` on neighbours only (nearest earlier and nearest later, REQ-RULE-03.1; an overlapping pair is reported only as `R2`, REQ-RULE-03.7) and `R4` as one sum per Employee per Work Week (REQ-RULE-04.6). The cost is O(n log n) for n slots, with no early stop, so all violations are returned (NFR-PERF-01.3). The result is independent of input order (REQ-RULE-05.7) because every group is sorted and violations are returned in a fixed order (rule code, Employee ID, first slot ID). The same functions serve the MCP tool.
+`domain/rules.py` groups slots by employee. R1 checks each in-scope slot. R2 enumerates every intersecting pair (REQ-RULE-02.1), including nested and non-adjacent shifts. R3 checks the nearest non-overlapping neighbours on each side (REQ-RULE-03.1 and 03.7). R4 groups elapsed time by local start week (REQ-RULE-04.6). For n spans and k intersecting pairs, enumeration and neighbour lookup take O(n log n + k). Sorting the findings adds O(v log v) for v findings. Dense schedules can have quadratic output. Order is deterministic by rule, employee and slot ID tuple (REQ-RULE-05.7). The MCP tool uses the same rules.
 
 ## Design Decisions and Alternatives
 
