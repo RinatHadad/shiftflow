@@ -1,6 +1,6 @@
 # A boundary review that changed a test
 
-**17 December 2026 · Codex applying the project Skill · Kiro IDE evidence still pending**
+**17 December 2026 · Codex applying the project Skill · [Separate Kiro IDE evidence](kiro-rest-review.md)**
 
 Codex used the [instructions](../../.kiro/skills/shift-rule-boundary-builder/SKILL.md), [source map](../../.kiro/skills/shift-rule-boundary-builder/references/source-map.md) and [case format](../../.kiro/skills/shift-rule-boundary-builder/assets/cases.md) at `c8aa73d` to review the [second scenario](../prompts/skill-prompts.md). The inputs below are synthetic. No model account or live scheduling data is needed to replay the calculations.
 

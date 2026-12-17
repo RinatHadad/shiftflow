@@ -1,14 +1,16 @@
 # Skill demonstration in Kiro IDE
 
-These are planned prompts. Record the real runs separately. Use the workspace that contains `.kiro/skills/shift-rule-boundary-builder/SKILL.md`. Open a fresh IDE chat, type `/`, select the Skill and append the text after its name. Use the default agent and keep changes supervised.
+The [recorded R3 run](../verification/kiro-rest-review.md) used the prompt text within a longer guide pasted into chat. The task excerpt below preserves its original wording. The guide also explained how to check the expected answers.
 
-## First run
+## R3 task excerpt
 
 ```text
-/shift-rule-boundary-builder Compact R3. E1, 8 h minimum. A ends 14:00 UTC. B starts 21:59:59, 22:00:00 or 22:00:01 UTC the same day. Include the plain verdict line, display rounding, REQ IDs and a negative test. Write only docs/verification/kiro-rest.md. Under 220 words.
+Compact R3. E1, 8 h minimum. A ends 14:00 UTC. B starts 21:59:59, 22:00:00 or 22:00:01 UTC the same day. Include the plain verdict line, display rounding, REQ IDs and a negative test. Write only docs/verification/kiro-rest.md. Under 220 words.
 ```
 
-If the IDE answers in chat, save its response verbatim to that file. Keep the original visible in Kiro. Review the response against the exact seconds, then follow [the verification guide](../verification/m-skill.md).
+## Optional replay
+
+In a fresh Kiro IDE chat, select `/shift-rule-boundary-builder` and append the task above. Change the requested output to `docs/verification/kiro-rest-replay.md` before sending to preserve the original. If the IDE replies in chat only, save it verbatim to the replay file. Use that file with the [checker](../verification/m-skill.md).
 
 ## Reuse in another context
 
