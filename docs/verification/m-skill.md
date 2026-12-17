@@ -1,14 +1,30 @@
-# Skill verification • pending Kiro IDE runs
+# Skill verification for 28 December 2026
 
 ## Why this Skill
 
 Each change to a scheduling policy affects assignments, publication and handoff approval. A generic test generator can miss a Sunday boundary, count displayed hours instead of elapsed time or conflate a finding with a rejected request. The [workspace Skill](../../.kiro/skills/shift-rule-boundary-builder/SKILL.md) reuses one case format and points to the approved criteria for each workflow. Project steering owns the rules. The Skill is a development aid with no runtime permissions.
 
-## How to reproduce
+## Evidence from the boundary review
 
-1. Record the Git revision, local changes, tester, date and Kiro IDE version. Use the [two demonstration prompts](../prompts/skill-prompts.md). Keep the prompt and original output together. Remove account details from captures.
+On 17 December 2026 Codex used the Skill at `c8aa73d446bd714efdb81788369ea000d9766e24` for an [R2 overlap review](skill-overlap-review.md). A single shift can overlap two shorter shifts that never overlap each other. The review added one-second checks to the existing move-to-16:00 example. All three new Beta cases passed. The record includes the inputs, the independently derived outcomes, a link to the tested revision and the exact command.
+
+The Skill contributed the boundary table and test design. Codex implemented and ran the tests. **Kiro IDE invocation and human review are still pending.** No Kiro usage or reviewer approval is inferred from these results.
+
+## Check the checker
+
+Run this from the Skill checkout with Python 3. No service or package installation is needed.
+
+```sh
+python3 .kiro/skills/shift-rule-boundary-builder/scripts/test_check_rest.py -v
+```
+
+Five tests passed on 17 December. The checker accepted one correct verdict line, rejected a decision based on display rounding, and rejected missing lines, duplicate lines and invalid gap sequences. These fixtures use synthetic strings. The checker only evaluates the three decisions, so review the calculation, rule references and test idea separately.
+
+## How to reproduce in Kiro
+
+1. Record the Git revision, local changes, tester, date and Kiro IDE version. Start with the [short R3 prompt](../prompts/skill-prompts.md). One prompt is enough for the initial recording. Check the remaining credit allowance before any optional R2 run. Keep the prompt and original output together. Remove account details from captures.
 2. Review the first result before prompting for corrections. Run the checker below from the repository root and retain actual output and exit status.
-3. Compare overlap pairs independently. A overlaps B and C initially. Moving C to 16:00 leaves only A/B. A neighbour-only implementation misses A/C in the initial set. Review the design difference in platform §10.2 and rule-engine §3.3.
+3. Compare overlap pairs independently. A overlaps B and C initially. Moving C to 16:00 leaves only A/B. A neighbour-only implementation misses A/C in the initial set. The original platform §10.2 and rule-engine §3.3 differed. [Beta PR #2](https://github.com/RinatHadad/shiftflow/pull/2) updates the platform text.
 4. Have a teammate replay one case. Record any real discrepancy, decision and rerun. If there was no discrepancy, record that. Keep generated proposals distinct from executed tests.
 
 ```sh
@@ -17,8 +33,9 @@ python3 .kiro/skills/shift-rule-boundary-builder/scripts/check_rest.py 8 28799 2
 
 | Review item | Status | Evidence to attach |
 | --- | --- | --- |
+| Codex Skill review | Passed | [R2 cases and execution](skill-overlap-review.md) |
 | R3 in Kiro | Pending | Original result, proof of invocation, manual calculation, checker output |
-| R2 reuse in Kiro | Pending | Original result, changed pair, linked criterion and task |
+| R2 reuse in Kiro | Optional, pending | Original result, changed pair, linked criterion and task |
 | Peer review | Pending | Reviewer, decision, any corrections and rerun |
 | Release checks | Pending | Secret scan, dependency audits, clean startup or precise blockers per platform requirements |
 

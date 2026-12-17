@@ -6,7 +6,7 @@ Index of the feature specifications, first written for the Requirements mileston
 
 | # | Spec | Prefix | Version | Requirements | Acceptance criteria | Review log |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | [rule-engine](../.kiro/specs/rule-engine/requirements.md) | `RULE` | 1.2 | 12 | 84 | #13, #14, #27 |
+| 1 | [rule-engine](../.kiro/specs/rule-engine/requirements.md) | `RULE` | 1.3 | 12 | 84 | #13, #14, #27 |
 | 2 | [weekly-schedule](../.kiro/specs/weekly-schedule/requirements.md) | `SCHED` | 1.2 | 17 | 137 | #15 |
 | 3 | [auth-and-roles](../.kiro/specs/auth-and-roles/requirements.md) | `AUTH` | 1.1 | 13 | 89 | #16 |
 | 4 | [shift-handoffs](../.kiro/specs/shift-handoffs/requirements.md) | `HANDOFF` | 1.2 | 22 | 120 | #17 |
