@@ -1,7 +1,8 @@
-Version: 1.2
+Version: 1.3
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-17 | Update the platform task version and link [test coverage](requirements-overview.md#traceability). | T-PLAT-33 and T-PLAT-52 passed the local checks. Dependencies and wave order are unchanged. |
 | 2026-12-17 | Link the [Beta status](verification/m-beta.md) and update task file versions. | Local checks changed. Task IDs, dependencies and waves stay the same. |
 | 2026-12-15 | Regenerated with `T-SCHED-57` (SCR-21 week calendar view, weekly-schedule tasks v1.6). | Team decision in the mockup review. |
 | 2026-12-14 | First task plan: waves and cross-spec dependencies of all nine `tasks.md` files. | Design milestone: one plan for the whole team before implementation starts. |
@@ -14,7 +15,7 @@ This file orders all implementation tasks of the nine specs. It is generated fro
 
 | Spec | Prefix | `tasks.md` version | Sub-tasks |
 | --- | --- | --- | --- |
-| `platform` | `T-PLAT` | 1.4 | 54 |
+| `platform` | `T-PLAT` | 1.5 | 54 |
 | `rule-engine` | `T-RULE` | 1.2 | 42 |
 | `auth-and-roles` | `T-AUTH` | 1.1 | 33 |
 | `weekly-schedule` | `T-SCHED` | 1.6 | 57 |

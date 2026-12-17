@@ -1,7 +1,8 @@
-Version: 1.4
+Version: 1.5
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-17 | Record T-PLAT-33 and T-PLAT-52 in the [Beta verification record](../../../docs/verification/m-beta.md). | Reference fixtures, harness self-tests and HTTP timing checks passed locally. |
 | 2026-12-17 | Record local Beta checks in [the verification record](../../../docs/verification/m-beta.md). | Checked items passed the named implementation tests locally. Team review and milestone acceptance remain open. |
 | 2026-12-14 | T-PLAT-13 also defines `PageQuery` and `EmptyBody` (platform design 6.1). | weekly-schedule tasks review: shared types used by several features belong in the shared schemas. |
 | 2026-12-14 | T-PLAT-17 uses the names of auth-and-roles design 2.1 (`hash_password`, `verify_password`, `verify_dummy`); T-PLAT-31 takes the seed names and addresses from auth-and-roles design 6; the "actor loader" of T-PLAT-18 is the "actor resolver" of auth-and-roles design 2.7. | auth-and-roles tasks review: avoids a rename task and a correction task in auth-and-roles. |
@@ -266,7 +267,7 @@ Decisions that apply to the whole plan:
     - Done when: `test_nfr_rel_04_5_seed_loads_on_empty_database_without_extra_command`, `test_nfr_rel_04_6_seed_leaves_non_empty_database_unchanged` (row counts and a checksum of every table before and after), `test_nfr_rel_04_6_two_simultaneous_starts_load_the_seed_once`, `test_nfr_rel_04_2_failed_migration_stops_the_container_before_serving` pass.
     - _Requirements: NFR-REL-04.5, NFR-REL-04.6, NFR-REL-04.2_
 
-  - [ ] 5.3 [T-PLAT-33] Reference Dataset generator
+  - [x] 5.3 [T-PLAT-33] Reference Dataset generator
     - Build: `backend/seeds/reference_dataset.py` (`python -m seeds.reference_dataset --variant clean|violations`): 30 Employees, one Weekly Schedule with 200 Shift Slots each assigned to one of the 30 Employees, deterministic (no randomness, fixed dates), `@example.com` addresses; the `violations` variant holds at least one Violation of each of `R1_ROLE_MATCH`, `R2_NO_OVERLAP`, `R3_MIN_REST` and `R4_WEEKLY_CAP`. It is not run on start.
     - Design: 5.7, 10.2, 13.1 (Performance).
     - Depends on: T-PLAT-26, T-PLAT-31.
@@ -405,7 +406,7 @@ Decisions that apply to the whole plan:
     - Done when: Playwright tests `NFR-ACC-02.1 every input of every route has a visible associated label`, `NFR-ACC-02.2 no input relies on placeholder or title alone`, `NFR-ACC-03.1 every focusable element shows an outline of at least 2px`, `NFR-PRIV-06.1 the Privacy Notice is reachable from every route as each System Role`, `NFR-ACC-01.1 every control of every route is reachable with the keyboard only` and `NFR-ACC-01.3 focus is never trapped` pass on the placeholder pages and fail on a deliberately wrong sample page.
     - _Requirements: NFR-ACC-02.1, NFR-ACC-02.2, NFR-ACC-03.1, NFR-PRIV-06.1, NFR-ACC-01.1, NFR-ACC-01.3_
 
-  - [ ] 8.13 [T-PLAT-52] Performance harness
+  - [x] 8.13 [T-PLAT-52] Performance harness
     - Build: `backend/tests/perf/` (marker `perf`, not in the default run): loads the Reference Dataset through T-PLAT-33 into the Compose database, logs in, sends the request 30 times one after another, discards the first 5, compares the remaining 25 measurements with 2.0 seconds, for both dataset variants; prints the measurements and the machine configuration fields for the Verification Record. The validation and publication routes are registered by the feature tasks, so the request path is a parameter of the harness.
     - Design: 10.2, 13.1 (Performance), NFR-PERF-01 measurement method.
     - Depends on: T-PLAT-09, T-PLAT-33, T-PLAT-42.

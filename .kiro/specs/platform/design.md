@@ -1,7 +1,8 @@
-Version: 1.11
+Version: 1.12
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-17 | Update the Skill reference and Q-11. | The parallel Skill contribution now has review material. IDE verification remains open. |
 | 2026-12-17 | §10.2 covers all R2 pairs and bounds the result size. | The Beta regression for a long shift overlapping two shorter shifts follows REQ-RULE-02.1 and rule-engine §3.3. Review pending. |
 | 2026-12-13 | New 9.7: continuous integration with GitHub Actions. | Team decision on platform tasks (T-PLAT-05, T-PLAT-53); `structure.md` lists `.github/workflows/`. |
 | 2026-12-13 | 3.2: T1 to T3 also parse their query before the settle step (as U1). | hours-summary design review: the same reason as audit-log D4, a `422` must never follow a committed settle. |
@@ -1412,7 +1413,7 @@ Each scenario of NFR-CONC-01.2 starts 10 requests from a `threading.Barrier` in 
 - Python: the test name starts with the lower-case ID with underscores, for example `test_req_handoff_05_2_second_claim_gets_409`, and the first line of the docstring lists the exact IDs (`REQ-HANDOFF-05.2, REQ-HANDOFF-05.3`). A collection hook in `conftest.py` fails the run for a test in `unit/` or `integration/` that has no `REQ-` or `NFR-` ID in its name or docstring (helper tests are named `test_support_*`).
 - Playwright and `vitest`: the title starts with the ID, for example `test('REQ-HANDOFF-05.1 an eligible Employee claims an open offer', ...)`.
 - The IDs found by searching the repository for these names fill the "Tests" column of `docs/requirements-overview.md` at the Beta milestone.
-- Boundary tables are generated with the `shift-rule-boundary-builder` skill once it exists; until then the tables of the requirements are the cases.
+- Use the four-column boundary tables in the requirements as source cases. The [Skill contribution](https://github.com/RinatHadad/shiftflow/pull/1) provides a reusable review procedure for those cases.
 
 ## Correctness Properties
 
@@ -1478,7 +1479,7 @@ For every Action Name and every injected failure of the audit insert or of the c
 | Q-08 | `domain-class.puml` additions of 5.4 and the PNG export of `component.puml`. | Closed (team, 2026-12-12): `domain-class.puml` updated (5.4); PNG exports of `domain-class` and `component` are made by the team. |
 | Q-09 | Route R8 (`GET /employees`) is derived from the visibility matrix and not named by one requirement. Confirm it as part of `rule-engine`. | Closed (team, 2026-12-12): R8 confirmed as part of `rule-engine`. |
 | Q-10 | Field-level request and response DTOs of every route. | Deferred to the feature design.md files |
-| Q-11 | The `shift-rule-boundary-builder` skill does not exist yet; boundary tables are regenerated with it. | Deferred to the Skill milestone (as in the requirements) |
+| Q-11 | Validate the custom Skill in Kiro against approved criteria and keep the original response. | [Skill milestone](https://github.com/RinatHadad/shiftflow/pull/1), IDE evidence pending |
 
 ## Appendix A: Where each feature spec finds its cross-cutting design
 
