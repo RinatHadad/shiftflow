@@ -1,7 +1,8 @@
-Version: 1.2
+Version: 1.3
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-17 | Link the workspace Skill and record the R2 review. | The original availability note predates the Skill. Criteria and IDs are unchanged. |
 | 2026-12-12 | REQ-RULE-07.5: `8.0` added to the examples of a value that is rejected; a Policy Value must be a JSON integer. | rule-engine design review: `8.0` is a whole number mathematically, so the old wording left its result open. |
 | 2026-12-10 | Resolved open questions 2-13 with team decisions; reworded REQ-RULE-05.8 and REQ-RULE-06.4 | Team review of v1.0 |
 | 2026-12-10 | Initial version of the Scheduling Rule Engine, Policy and Job Roles requirements. | First requirements draft for the `RULE` domain. |
@@ -16,7 +17,7 @@ Rule definitions, defaults, allowed ranges, midnight-crossing handling and polic
 
 How violations are used (blocking publication, handoff approval, or Emergency Override) belongs to the `SCHED`, `HANDOFF` and `OVER` specifications. This spec only defines how violations are detected and reported.
 
-The `shift-rule-boundary-builder` skill is not yet present in the repository (`.kiro/skills/` does not exist). The boundary tables below therefore use a plain uniform structure (Rule, Case, Input, Expected). See Open Questions.
+The [workspace Skill](../../skills/shift-rule-boundary-builder/SKILL.md) uses the same four columns as the boundary tables below. Keep the approved criteria as the source for each expected outcome. See the [R2 review](../../../docs/verification/skill-overlap-review.md) for a worked check.
 
 ## Glossary
 
@@ -258,5 +259,5 @@ The `shift-rule-boundary-builder` skill is not yet present in the repository (`.
 
 These points are not defined in steering or in the request. They are listed here and not decided.
 
-1. **Deferred to the Skill milestone. `shift-rule-boundary-builder` skill:** `.kiro/skills/` does not exist yet. The boundary tables in this document use a plain structure and should be regenerated with the skill once it exists.
+1. **Skill review in progress.** The custom Skill and assets are available. The R2 example has been checked with Codex. Keep the original Kiro output and compare the remaining rule tables before closing this item. See [the verification record](../../../docs/verification/m-skill.md).
 14. **Deferred to design.md. Validation endpoints:** The URLs and request shapes for assignment, Weekly Schedule and Claimant validation are not defined and belong to `design.md`.
