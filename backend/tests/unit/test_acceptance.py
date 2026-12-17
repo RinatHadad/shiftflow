@@ -139,6 +139,22 @@ def test_req_rule_02_1_long_shift_overlaps_a_non_adjacent_shift_and_all_pairs_ar
     assert find_overlaps([a, b, span(3, 16, 1)]) == ((a, b),)
 
 
+@pytest.mark.parametrize(("offset", "overlaps"), [(-1, True), (0, False), (1, False)])
+def test_req_rule_02_1_nested_then_touching_utc(offset: int, overlaps: bool) -> None:
+    """REQ-RULE-02.1, REQ-RULE-02.2, REQ-RULE-02.3"""
+    # The Skill review uses UTC directly, independent of the local Sunday fixture above.
+    origin = datetime(2027, 1, 3, tzinfo=UTC)
+
+    def entry(i: int, hour: int, duration: int, seconds: int = 0) -> ShiftSpan:
+        start = origin + timedelta(hours=hour, seconds=seconds)
+        return ShiftSpan(UUID(int=i), person, start, start + timedelta(hours=duration), role)
+
+    a, b = entry(1, 8, 8), entry(2, 9, 1)
+    assert find_overlaps([entry(3, 11, 1), b, a]) == ((a, b), (a, entry(3, 11, 1)))
+    c = entry(3, 16, 1, offset)
+    assert find_overlaps([c, b, a]) == (((a, b), (a, c)) if overlaps else ((a, b),))
+
+
 def test_req_rule_02_1_identical_start_and_end_spans_overlap() -> None:
     """REQ-RULE-02.1"""
     a, b = span(1), span(2)
