@@ -28,6 +28,7 @@ const paths = {
   audit: "M6 3h12v18H6z M9 8h6 M9 12h6M9 16h4",
   policy:
     "M3 7h6m4 0h8M3 17h10m4 0h4M13 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+  roles: "M3 7h18v14H3z M8 7V4h8v3 M3 12h18 M10 12v2h4v-2",
   people:
     "M15 21v-3a6 5 0 0 0-12 0v3 M13 7a4 4 0 1 0-8 0 4 4 0 1 0 8 0M17 5a3 3 0 0 1 0 6M18 14q4 1 3 6",
   logout: "M10 4H4v16h6M9 12h12l-4-4M21 12l-4 4",
@@ -203,9 +204,15 @@ export function Feedback({
         </details>
       )}
       {change.data?.availability_warnings?.length ? (
-        <p className="notice warn">
-          Saved. This employee marked the shift unavailable.
-        </p>
+        <div className="notice warn" role="status">
+          {change.data.availability_warnings.map((warning) => (
+            <p key={warning.employee_id}>
+              {people.find((person) => person.id === warning.employee_id)
+                ?.full_name ?? "This employee"}{" "}
+              marked this shift as unavailable.
+            </p>
+          ))}
+        </div>
       ) : null}
       {change.isPending && <p role="status">Saving…</p>}
     </>

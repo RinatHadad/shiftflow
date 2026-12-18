@@ -1,5 +1,7 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
+  ApiError,
   type Actor,
   type Employee,
   type Items,
@@ -16,14 +18,101 @@ import {
   Empty,
   Problem,
 } from "../components/Common";
-import { label, dateLabel } from "../lib/dates";
+import { label, dateLabel, timeLabel } from "../lib/dates";
 import { WeekPicker } from "./Schedule";
+
+export function OpenOffers() {
+  const offers = useGet<Items<Pick<Offer, "id" | "shift_slot">>>(
+    "/handoff-offers/open",
+  );
+  const weeks = useGet<Weeks>("/weekly-schedules");
+  const change = useChange();
+  const zone = weeks.data?.business_timezone;
+  return (
+    <>
+      <h1>Open offers</h1>
+      <p>
+        A Shift Manager checks the scheduling rules before approving a transfer.
+      </p>
+      <div role="status">
+        {change.isSuccess &&
+          "You claimed this shift. A Shift Manager decides next. "}
+        <Link to="/employee/handoffs">My offers and claims</Link>
+      </div>
+      <Problem error={offers.error || weeks.error || change.error} />
+      {zone && offers.data && (
+        <div className="panel flush scroll">
+          <table>
+            <caption>Open shift offers</caption>
+            <thead>
+              <tr>
+                <th scope="col">Shift ({zone})</th>
+                <th scope="col">Job Role</th>
+                <th scope="col">Holiday</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {offers.data.items.map(({ id, shift_slot: slot }) => {
+                const start = timeLabel(slot.start_time, zone);
+                const end = timeLabel(slot.end_time, zone);
+                const when =
+                  dateLabel(slot.start_date, true) +
+                  " · " +
+                  start +
+                  " – " +
+                  end +
+                  (end <= start ? " +1d" : "");
+                return (
+                  <tr key={id}>
+                    <td>{when}</td>
+                    <td>{slot.required_job_role.name}</td>
+                    <td>{slot.is_holiday_shift ? "Yes" : "No"}</td>
+                    <td>
+                      <button
+                        aria-label={
+                          "Claim " + slot.required_job_role.name + " " + when
+                        }
+                        disabled={change.isPending}
+                        onClick={() =>
+                          change.mutate(
+                            { path: "/handoff-offers/" + id + "/claim" },
+                            {
+                              onError: (error) => {
+                                if (
+                                  error instanceof ApiError &&
+                                  error.status === 409
+                                )
+                                  void offers.refetch();
+                              },
+                            },
+                          )
+                        }
+                      >
+                        Claim
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+              {!offers.data.items.length && (
+                <tr>
+                  <td colSpan={4}>No open offers for your Job Roles.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}
 
 export function Handoffs({ actor }: { actor: Actor }) {
   const employee = actor.system_role === "EMPLOYEE",
     manager = actor.system_role === "SHIFT_MANAGER";
   const root = "/handoff-offers";
-  const active = useGet<Items<Offer>>(employee ? root + "/open" : root);
+  const active = useGet<Items<Offer>>(root, !employee);
   const mine = useGet<Items<Offer>>(root + "/mine", employee),
     claims = useGet<Items<Offer>>(root + "/claims", employee);
   const staff = useGet<Items<Employee>>("/employees", manager);
@@ -31,14 +120,16 @@ export function Handoffs({ actor }: { actor: Actor }) {
   const change = useChange();
   const groups = employee
     ? ([
-        ["Available to claim", active],
         ["My offers", mine],
         ["My claims", claims],
       ] as const)
     : ([["All offers", active]] as const);
   return (
     <>
-      <h1>Handoffs</h1>
+      <div className="row spread">
+        <h1>Handoffs</h1>
+        {employee && <Link to="/employee/handoffs/open">Open offers</Link>}
+      </div>
       <p className="muted">
         The original assignment stays in place until a manager approves the
         transfer.
@@ -66,14 +157,6 @@ export function Handoffs({ actor }: { actor: Actor }) {
                       {o.rejection_reason && <p>{o.rejection_reason}</p>}
                     </div>
                     <State value={o.status} />
-                    {employee && !o.my_role && (
-                      <button
-                        disabled={change.isPending}
-                        onClick={() => change.mutate({ path: path + "claim" })}
-                      >
-                        Claim shift
-                      </button>
-                    )}
                     {employee &&
                       o.my_role === "OFFERING" &&
                       ["OPEN", "CLAIMED"].includes(o.status) && (
@@ -341,69 +424,9 @@ export function People({ actor }: { actor: Actor }) {
   const hr = actor.system_role === "HR_ADMIN";
   return (
     <>
-      <h1>Team &amp; roles</h1>
+      <h1>Team</h1>
       <Problem error={roles.error || people.error} />
       <Feedback change={change} />
-      <h2>Job roles</h2>
-      <article className="panel">
-        {roles.data?.items.map((r) => (
-          <div key={r.id} className="row compact">
-            <b className="grow">{r.name}</b>
-            <State value={r.is_active ? "ACTIVE" : "INACTIVE"} />
-            {hr && (
-              <>
-                <button
-                  className="plain"
-                  onClick={() => {
-                    const name = window.prompt("New role name", r.name);
-                    if (name)
-                      change.mutate({
-                        path: "/job-roles/" + r.id,
-                        method: "PATCH",
-                        body: { name },
-                      });
-                  }}
-                >
-                  Rename
-                </button>
-                <button
-                  className="plain"
-                  onClick={() =>
-                    change.mutate({
-                      path:
-                        "/job-roles/" +
-                        r.id +
-                        (r.is_active ? "/deactivate" : "/reactivate"),
-                    })
-                  }
-                >
-                  {r.is_active ? "Deactivate" : "Reactivate"}
-                </button>
-              </>
-            )}
-          </div>
-        ))}
-        {hr && (
-          <form
-            className="row bottom"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = e.currentTarget;
-              change.mutate({
-                path: "/job-roles",
-                body: { name: new FormData(f).get("name") },
-                done: () => f.reset(),
-              });
-            }}
-          >
-            <label>
-              New role
-              <input name="name" maxLength={80} required />
-            </label>
-            <button>Add role</button>
-          </form>
-        )}
-      </article>
       <h2>Qualifications</h2>
       <article className="panel flush">
         {people.data?.items.map((p) => (

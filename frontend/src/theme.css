@@ -75,7 +75,8 @@ textarea {
 button,
 summary,
 select,
-input[type="checkbox"] {
+input[type="checkbox"],
+input[type="radio"] {
   cursor: pointer;
 }
 button {
@@ -122,7 +123,8 @@ textarea {
   font-size: 1rem;
   font-weight: 450;
 }
-input[type="checkbox"] {
+input[type="checkbox"],
+input[type="radio"] {
   accent-color: var(--primary);
   width: 17px;
   height: 17px;
@@ -138,7 +140,7 @@ label {
   font-size: 0.89rem;
   font-weight: 600;
 }
-label > input:not([type="checkbox"]),
+label > input:not([type="checkbox"]):not([type="radio"]),
 label > select,
 label > textarea {
   margin-top: 7px;
@@ -557,6 +559,19 @@ table {
   text-align: left;
   font-size: 0.94rem;
   font-variant-numeric: tabular-nums;
+}
+caption {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+}
+fieldset.panel {
+  min-width: 0;
+  margin-inline: 0;
+}
+fieldset legend {
+  padding-inline: 0.45rem;
+  font-weight: 600;
 }
 td,
 th {

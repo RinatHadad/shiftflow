@@ -1,16 +1,22 @@
 import { WeekCalendar } from "../components/WeekCalendar";
 import { useState, type FormEvent } from "react";
-import { useSearchParams } from "react-router-dom";
+import { routeId } from "../lib/routeId";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import {
   type Actor,
   type Employee,
   type Finding,
   type Items,
-  type AvailabilityResponse,
   type Role,
   type Schedule,
   type Slot,
   type Weeks,
+  type Week,
   useGet,
   useChange,
 } from "../api/client";
@@ -23,7 +29,14 @@ import {
   Findings,
   Problem,
 } from "../components/Common";
-import { addDays, dateLabel, nextSunday, timeLabel, utc } from "../lib/dates";
+import {
+  addDays,
+  dateLabel,
+  nextSunday,
+  timeLabel,
+  utc,
+  localDay,
+} from "../lib/dates";
 
 const root = "/weekly-schedules";
 export function WeekPicker({
@@ -43,6 +56,11 @@ export function WeekPicker({
         value={id}
         onChange={(e) => choose(e.target.value)}
       >
+        {!id && (
+          <option value="" disabled>
+            Choose a week
+          </option>
+        )}
         {weeks.items.map((w) => (
           <option key={w.id} value={w.id}>
             Week of {dateLabel(w.week_start_date)}
@@ -154,37 +172,6 @@ function Editor({
     </article>
   );
 }
-function Marks({ path }: { path: string }) {
-  const [open, setOpen] = useState(false);
-  const marks = useGet<Items<AvailabilityResponse>>(
-    path + "/availability-submissions",
-    open,
-  );
-  return (
-    <div>
-      <button
-        className="plain"
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
-      >
-        Responses
-      </button>
-      {open && (
-        <div className="responses">
-          <Problem error={marks.error} />
-          {marks.data?.items.length === 0
-            ? "No qualified employees"
-            : marks.data?.items.map((m) => (
-                <p key={m.employee_id}>
-                  {m.full_name}
-                  {m.is_active ? "" : " (inactive)"} · {m.mark ?? "No response"}
-                </p>
-              ))}
-        </div>
-      )}
-    </div>
-  );
-}
 function Board({ week: w, actor }: { week: Schedule; actor: Actor }) {
   const manager = actor.system_role === "SHIFT_MANAGER",
     employee = actor.system_role === "EMPLOYEE";
@@ -197,12 +184,14 @@ function Board({ week: w, actor }: { week: Schedule; actor: Actor }) {
   const [offered, setOffered] = useState<string[]>([]);
   const staff = useGet<Items<Employee>>("/employees", !employee);
   const roles = useGet<Items<Role>>("/job-roles", !employee);
-  const marks = useGet<Items<Slot>>(path + "/availability", employee && open);
+  const [params] = useSearchParams();
   const rules = useGet<{ validation_findings: Finding[] }>(
     path + "/validation",
     !employee,
   );
-  const slots = employee && open ? (marks.data?.items ?? []) : w.shift_slots;
+  const active = !employee && ["PUBLISHED", "LOCKED"].includes(w.status);
+  const staffing = useGet<Items<Slot>>(path + "/staffing-gaps", active);
+  const slots = w.shift_slots;
   const gaps = slots.filter((s) => !s.assigned_employee).length;
   const canEdit = manager && draft;
   const z = w.business_timezone;
@@ -274,26 +263,20 @@ function Board({ week: w, actor }: { week: Schedule; actor: Actor }) {
             </button>
           </>
         )}
-        {!employee && !draft && <Marks path={slotPath} />}
-        {employee &&
-          open &&
-          ["AVAILABLE", "UNAVAILABLE"].map((mark) => (
-            <button
-              key={mark}
-              disabled={change.isPending}
-              aria-pressed={s.my_mark === mark}
-              className={s.my_mark === mark ? "" : "secondary"}
-              onClick={() =>
-                change.mutate({
-                  path: slotPath + "/availability",
-                  method: "PUT",
-                  body: { mark },
-                })
-              }
-            >
-              {mark === "AVAILABLE" ? "Available" : "Unavailable"}
-            </button>
-          ))}
+        {!employee && !draft && (
+          <Link
+            to={
+              "/staff/schedules/" +
+              w.id +
+              "/slots/" +
+              s.id +
+              "/availability" +
+              (params.get("view") === "calendar" ? "?view=calendar" : "")
+            }
+          >
+            Responses
+          </Link>
+        )}
         {employee && !open && !complete && future && (
           <button
             className="secondary"
@@ -324,9 +307,13 @@ function Board({ week: w, actor }: { week: Schedule; actor: Actor }) {
             <State value={w.status} />
           </div>
           <small>
-            {slots.length} {open && employee ? "eligible " : ""}shift
+            {slots.length} shift
             {slots.length === 1 ? "" : "s"}
             {!employee ? " · " + gaps + " unassigned" : ""} · {z}
+            {w.weekly_hour_cap_at_publish != null &&
+              " · Weekly cap at publication " +
+                w.weekly_hour_cap_at_publish +
+                " h"}
           </small>
         </div>
         <div className="row">
@@ -339,9 +326,9 @@ function Board({ week: w, actor }: { week: Schedule; actor: Actor }) {
               Add shift
             </button>
           )}
-          {canEdit && slots.length > 0 && (
+          {canEdit && (
             <button
-              disabled={change.isPending}
+              disabled={!slots.length || change.isPending}
               onClick={() =>
                 change.mutate({
                   path: path + "/open-availability",
@@ -349,7 +336,7 @@ function Board({ week: w, actor }: { week: Schedule; actor: Actor }) {
                 })
               }
             >
-              Open availability
+              Open availability window
             </button>
           )}
           {manager && open && (
@@ -362,11 +349,12 @@ function Board({ week: w, actor }: { week: Schedule; actor: Actor }) {
           )}
         </div>
       </div>
-      {(marks.error || staff.error || rules.error || roles.error) && (
-        <Problem
-          error={marks.error || staff.error || rules.error || roles.error}
-        />
+      {!employee && w.status === "LOCKED" && (
+        <p className="notice">Locked: changes need an Emergency Override</p>
       )}
+      <Problem
+        error={staff.error || rules.error || roles.error || staffing.error}
+      />
       {w.holiday_status?.map(
         (h) =>
           h.status !== "FRESH" && (
@@ -415,13 +403,15 @@ function Board({ week: w, actor }: { week: Schedule; actor: Actor }) {
         slots={slots}
         zone={z}
       />
-      {!slots.length && !marks.isLoading && (
+      {!slots.length && (
         <Empty>
           {canEdit
             ? "Add the first shift to this draft."
             : open
               ? "No eligible shifts this week."
-              : "No shifts assigned for this week."}
+              : employee
+                ? "You have no shifts in this week."
+                : "No shifts in this week."}
         </Empty>
       )}
       {employee
@@ -431,11 +421,17 @@ function Board({ week: w, actor }: { week: Schedule; actor: Actor }) {
         : slots.length > 0 && (
             <WeekCalendar week={w}>{renderSlot}</WeekCalendar>
           )}
-      {open && employee && (
-        <p className="muted">
-          Choose a response for each shift. You can update it until the schedule
-          is published.
-        </p>
+      {active && staffing.data && (
+        <section>
+          <h2>Staffing gaps</h2>
+          {staffing.data.items.length === 0 ? (
+            <p>All shifts are assigned.</p>
+          ) : (
+            staffing.data.items.map((s) => (
+              <SlotInfo key={s.id} slot={s} zone={z} />
+            ))
+          )}
+        </section>
       )}
       {w.holiday_status && (
         <small>
@@ -446,29 +442,136 @@ function Board({ week: w, actor }: { week: Schedule; actor: Actor }) {
     </>
   );
 }
+function WeekList({ data }: { data: Weeks }) {
+  return (
+    <div className="panel flush scroll">
+      <table>
+        <caption>Weekly Schedules</caption>
+        <thead>
+          <tr>
+            {[
+              "Week start",
+              "Status",
+              "Shifts",
+              "Published",
+              "Cap at publication",
+            ].map((name) => (
+              <th scope="col" key={name}>
+                {name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {data.items.map((w) => (
+            <tr key={w.id}>
+              <td>
+                <Link to={"/staff/schedules/" + w.id}>
+                  Week of {dateLabel(w.week_start_date)}
+                </Link>
+              </td>
+              <td>
+                <State value={w.status} />
+              </td>
+              <td>{w.shift_slot_count}</td>
+              <td>
+                {w.published_at
+                  ? dateLabel(
+                      localDay(
+                        new Date(w.published_at),
+                        data.business_timezone,
+                      ),
+                    )
+                  : "—"}
+              </td>
+              <td>
+                {w.weekly_hour_cap_at_publish != null
+                  ? w.weekly_hour_cap_at_publish + " h"
+                  : "—"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function SelectedWeek({ actor, week }: { actor: Actor; week: Schedule }) {
+  if (
+    actor.system_role === "EMPLOYEE" &&
+    week.status === "OPEN_FOR_AVAILABILITY"
+  )
+    return (
+      <article className="panel row spread">
+        <div>
+          <h2>Week of {dateLabel(week.week_start_date)}</h2>
+          <State value={week.status} />
+        </div>
+        <Link to={"/employee/availability/" + week.id}>
+          Submit availability
+        </Link>
+      </article>
+    );
+  return <Board key={week.id} week={week} actor={actor} />;
+}
+
 export function SchedulePage({ actor }: { actor: Actor }) {
   const manager = actor.system_role === "SHIFT_MANAGER";
+  const employee = actor.system_role === "EMPLOYEE";
   const [params, setParams] = useSearchParams();
+  const { scheduleId } = useParams();
+  const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
-  const weeks = useGet<Weeks>(root);
+  const page = Number(params.get("page")) || 1;
+  const weeks = useGet<Weeks>(
+    root + (Number.isSafeInteger(page) && page > 1 ? "?page=" + page : ""),
+  );
   const data = weeks.data;
-  const selected =
-    data?.items.find((w) => w.id === params.get("week")) || data?.items[0];
-  const week = useGet<Schedule>(root + "/" + selected?.id, !!selected);
+  const requested = scheduleId ?? params.get("week");
+  const id =
+    requested === null
+      ? employee
+        ? data?.items[0]?.id
+        : undefined
+      : routeId(requested);
+  const week = useGet<Schedule>(root + "/" + id, !!id);
   const create = useChange();
+  if (requested !== null && !id)
+    return (
+      <>
+        <Link to={employee ? "/employee/schedule" : "/staff/schedules"}>
+          Back to schedules
+        </Link>
+        <Empty>Invalid schedule link.</Empty>
+      </>
+    );
   if (!data)
     return weeks.error ? (
       <Problem error={weeks.error} />
     ) : (
       <p>Loading schedules…</p>
     );
-  const pick = (id: string) => {
-    const next = new URLSearchParams(params);
-    next.set("week", id);
-    setParams(next);
+  const pick = (value: string) => {
+    if (employee) {
+      const next = new URLSearchParams(params);
+      next.set("week", value);
+      setParams(next);
+    } else {
+      void navigate(
+        "/staff/schedules/" +
+          value +
+          (params.get("view") === "calendar" ? "?view=calendar" : ""),
+      );
+    }
     setCreating(false);
     create.reset();
   };
+  const options: Week[] =
+    week.data && !data.items.some((w) => w.id === id)
+      ? [week.data, ...data.items]
+      : data.items;
+  const pages = Math.ceil(data.total / data.page_size);
   return (
     <>
       <div className="row spread">
@@ -478,10 +581,14 @@ export function SchedulePage({ actor }: { actor: Actor }) {
             : "Weekly schedules"}
         </h1>
         <div className="row">
-          {selected && (
-            <WeekPicker weeks={data} id={selected.id} choose={pick} />
+          {!!options.length && (
+            <WeekPicker
+              weeks={{ ...data, items: options }}
+              id={id ?? ""}
+              choose={pick}
+            />
           )}
-          {manager && selected && (
+          {manager && !id && data.total > 0 && (
             <button
               className="secondary"
               onClick={() => setCreating(!creating)}
@@ -491,7 +598,8 @@ export function SchedulePage({ actor }: { actor: Actor }) {
           )}
         </div>
       </div>
-      {manager && (creating || !selected) && (
+      {!employee && id && <Link to="/staff/schedules">All schedules</Link>}
+      {manager && !id && (creating || data.total === 0) && (
         <article className="panel">
           <h2>Create a week</h2>
           <p>
@@ -514,7 +622,7 @@ export function SchedulePage({ actor }: { actor: Actor }) {
             }}
           >
             <label>
-              Week starting
+              Week start (Sunday)
               <input
                 name="week"
                 type="date"
@@ -527,7 +635,7 @@ export function SchedulePage({ actor }: { actor: Actor }) {
             </label>
             <button disabled={create.isPending}>
               <Icon name="plus" />
-              Create week
+              Create schedule
             </button>
           </form>
           <Problem error={create.error} />
@@ -536,9 +644,34 @@ export function SchedulePage({ actor }: { actor: Actor }) {
           )}
         </article>
       )}
-      {week.data && <Board key={week.data.id} week={week.data} actor={actor} />}
+      {!employee && !id && data.items.length > 0 && <WeekList data={data} />}
+      {(employee || !id) && (pages > 1 || data.page > 1) && (
+        <div className="row">
+          <button
+            className="secondary"
+            disabled={data.page <= 1}
+            onClick={() => setParams({ page: String(data.page - 1) })}
+          >
+            Previous weeks
+          </button>
+          <span>
+            Page {data.page} of {pages}
+          </span>
+          <button
+            className="secondary"
+            disabled={data.page >= pages}
+            onClick={() => setParams({ page: String(data.page + 1) })}
+          >
+            Next weeks
+          </button>
+        </div>
+      )}
+      {week.isLoading && <p>Loading week…</p>}
+      {week.data && <SelectedWeek week={week.data} actor={actor} />}
       <Problem error={week.error} />
-      {!manager && !selected && <Empty>No schedules are available yet.</Empty>}
+      {!manager && !id && !data.items.length && (
+        <Empty>No schedules are available yet.</Empty>
+      )}
     </>
   );
 }

@@ -58,11 +58,11 @@ test("REQ-SCHED-04 REQ-HANDOFF-01 REQ-REPORT-07 manager to two employees to appr
   }
   await login(manager, "manager.a");
   await expect(
-    manager.getByRole("button", { name: /Create week|New week/ }).first(),
+    manager.getByRole("button", { name: /Create schedule|New week/ }).first(),
   ).toBeVisible();
   if (await manager.getByRole("button", { name: "New week" }).isVisible())
     await click(manager, "New week");
-  const start = manager.getByLabel("Week starting");
+  const start = manager.getByLabel("Week start (Sunday)");
   const day = demoWeek(
     await start.inputValue(),
     await manager
@@ -72,16 +72,19 @@ test("REQ-SCHED-04 REQ-HANDOFF-01 REQ-REPORT-07 manager to two employees to appr
   );
   await start.fill(day);
   const weekLabel = "Week of " + dateLabel(day);
-  await click(manager, "Create week");
+  await click(manager, "Create schedule");
   await expect(
     manager.getByLabel("Selected week").locator("option:checked"),
   ).toHaveText(weekLabel);
+  await expect(manager).toHaveURL(/\/staff\/schedules\/[a-f0-9-]+$/);
+  const scheduleURL = manager.url();
+  await manager.reload();
   await click(manager, "Add shift");
   await manager
     .getByRole("combobox", { name: "Job role", exact: true })
     .selectOption({ label: "Barista" });
   await click(manager, "Save shift");
-  await click(manager, "Open availability");
+  await click(manager, "Open availability window");
   await expect(
     manager.getByRole("button", { name: "Publish schedule" }),
   ).toBeVisible();
@@ -91,33 +94,59 @@ test("REQ-SCHED-04 REQ-HANDOFF-01 REQ-REPORT-07 manager to two employees to appr
     await select.selectOption({ label: weekLabel });
   }
   await pick(a);
-  await click(a, "Available");
+  await a.getByRole("link", { name: "Submit availability" }).click();
+  await expect(a).toHaveURL(/\/employee\/availability\/[a-f0-9-]+$/);
+  const radio = a.getByRole("radio", { name: "Available", exact: true });
+  await a.getByRole("radio", { name: "Unavailable", exact: true }).check();
+  await expect(a.getByText("Saved", { exact: true })).toBeVisible();
+  await radio.check();
+  await expect(radio).toBeChecked();
+  await expect(a.getByText("Saved", { exact: true })).toBeVisible();
+  await a.reload();
+  await expect(radio).toBeChecked();
+  await click(manager, "Week calendar");
+  await manager.getByRole("link", { name: "Responses" }).click();
+  await expect(manager).toHaveURL(
+    /\/staff\/schedules\/[^/]+\/slots\/[^/]+\/availability\?view=calendar$/,
+  );
+  const responsesURL = manager.url();
+  await manager.reload();
+  const roster = manager.getByRole("table", { name: /Availability for/ });
   await expect(
-    a.getByRole("button", { name: "Available", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await click(manager, "Responses");
-  await expect(manager.getByText(/Brannok Ilves · AVAILABLE/)).toBeVisible();
-  await expect(manager.getByText(/Quillon Dray · No response/)).toBeVisible();
+    roster.getByRole("row", { name: /Brannok Ilves Available/ }),
+  ).toBeVisible();
   await expect(
-    manager.locator(".responses").getByText(/Perrin Ashgrove/),
-  ).toHaveCount(0);
+    roster.getByRole("row", { name: /Quillon Dray No answer/ }),
+  ).toBeVisible();
+  await expect(roster.getByText(/Perrin Ashgrove/)).toHaveCount(0);
+  await manager.getByRole("link", { name: "Back to schedule" }).click();
+  await expect(manager).toHaveURL(scheduleURL + "?view=calendar");
+  await click(manager, "Table");
   await manager.getByLabel(/^Assign /).selectOption({ label: "Brannok Ilves" });
   await expect(manager.getByText(/0 unassigned/)).toBeVisible();
   await click(manager, "Publish schedule");
   await expect(manager.getByText("Published", { exact: true })).toBeVisible();
   await snap(manager, "schedule");
-  await a.reload();
+  await a.getByRole("link", { name: "Back to my schedule" }).click();
   await pick(a);
   await click(a, "Offer shift");
   await expect(a.getByRole("button", { name: "Offered" })).toBeVisible();
   await login(b, "employee.02");
   await b.getByRole("link", { name: "Handoffs" }).click();
-  const row = b
-    .locator(".line")
+  await b.getByRole("link", { name: "Open offers" }).click();
+  await expect(b).toHaveURL(/\/employee\/handoffs\/open$/);
+  await b.reload();
+  const offers = b.getByRole("table", { name: "Open shift offers" });
+  const row = offers
+    .getByRole("row")
     .filter({ hasText: dateLabel(day, true) })
-    .filter({ hasText: "Claim shift" })
     .first();
-  await row.getByRole("button", { name: "Claim shift" }).click();
+  await expect(row).toBeVisible();
+  await expect(offers).not.toContainText("Brannok Ilves");
+  await row.getByRole("button", { name: /Claim Barista/ }).click();
+  await expect(b.getByText(/You claimed this shift/)).toBeVisible();
+  await expect(row).toHaveCount(0);
+  await b.getByRole("link", { name: "My offers and claims" }).click();
   await expect(b.getByText("Claimed", { exact: true }).first()).toBeVisible();
   await manager.getByRole("link", { name: "Handoffs" }).click();
   await manager
@@ -139,11 +168,12 @@ test("REQ-SCHED-04 REQ-HANDOFF-01 REQ-REPORT-07 manager to two employees to appr
   await expect(b.getByText("8.00", { exact: true })).toBeVisible();
   await a.reload();
   await pick(a);
-  await expect(a.getByText("No shifts assigned for this week.")).toBeVisible();
+  await expect(a.getByText("You have no shifts in this week.")).toBeVisible();
   await login(hr, "hr.admin");
   await expect(hr.getByRole("button", { name: "Save policy" })).toBeVisible();
   await hr.getByRole("link", { name: "Schedules" }).click();
-  await pick(hr);
+  await hr.getByRole("link", { name: weekLabel, exact: true }).click();
+  await expect(hr).toHaveURL(scheduleURL);
   await expect(hr.getByText("Quillon Dray", { exact: true })).toBeVisible();
   await expect(hr.getByRole("button", { name: "New week" })).toHaveCount(0);
   await hr.setViewportSize({ width: 390, height: 844 });
@@ -153,6 +183,16 @@ test("REQ-SCHED-04 REQ-HANDOFF-01 REQ-REPORT-07 manager to two employees to appr
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
+  await hr.goto(responsesURL);
+  await expect(
+    hr.getByRole("table", { name: /Availability for/ }),
+  ).toBeVisible();
+  await expect(hr.getByLabel(/^Assign /)).toHaveCount(0);
+  await a.goto(responsesURL);
+  await expect(a).toHaveURL(/\/employee\/schedule$/);
+  await expect(a.getByRole("table", { name: /Availability for/ })).toHaveCount(
+    0,
+  );
   await click(manager, "Sign out");
   await expect(manager.getByRole("button", { name: "Sign in" })).toBeVisible();
   expect(errors).toEqual([]);

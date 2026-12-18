@@ -12,8 +12,20 @@ export type AvailabilityResponse = {
   mark: "AVAILABLE" | "UNAVAILABLE" | null;
 };
 export type Items<T> = { items: T[] };
-export type Week = { id: string; week_start_date: string; status: string };
-export type Weeks = Items<Week> & { business_timezone: string };
+export type Week = {
+  id: string;
+  week_start_date: string;
+  status: string;
+  shift_slot_count?: number;
+  published_at?: string | null;
+  weekly_hour_cap_at_publish?: number | null;
+};
+export type Weeks = Items<Week> & {
+  business_timezone: string;
+  page: number;
+  page_size: number;
+  total: number;
+};
 export type Slot = {
   id: string;
   start_time: string;
@@ -56,7 +68,7 @@ export type Change = {
 };
 type Result = {
   id?: string;
-  availability_warnings?: unknown[];
+  availability_warnings?: { employee_id: string }[];
   status?: string;
 };
 export class ApiError extends Error {

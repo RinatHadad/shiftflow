@@ -6,6 +6,8 @@ import {
   NavLink,
   RouterProvider,
   useLocation,
+  useNavigate,
+  useRoutes,
 } from "react-router-dom";
 import {
   QueryClientProvider,
@@ -25,7 +27,16 @@ import { Brand, Problem, Icon } from "./components/Common";
 import { label } from "./lib/dates";
 import { Privacy } from "./pages/Privacy";
 import { SchedulePage } from "./pages/Schedule";
-import { AuditLog, Handoffs, Hours, People, Policy } from "./pages/Operations";
+import { Responses, Availability } from "./pages/Availability";
+import {
+  AuditLog,
+  Handoffs,
+  Hours,
+  People,
+  Policy,
+  OpenOffers,
+} from "./pages/Operations";
+import { JobRoles } from "./pages/JobRoles";
 import "./theme.css";
 
 function Login() {
@@ -134,10 +145,12 @@ function Login() {
 function Workspace({ actor }: { actor: Actor }) {
   const path = useLocation().pathname,
     employee = actor.system_role === "EMPLOYEE";
+  const navigate = useNavigate();
   const logout = useMutation({
     mutationFn: () => request<void>("/auth/logout", "POST"),
     onSuccess: () => {
       cache.removeQueries({ predicate: (q) => q.queryKey[0] !== "/auth/me" });
+      void navigate("/login", { replace: true });
       cache.setQueryData(["/auth/me"], null);
     },
   });
@@ -156,17 +169,43 @@ function Workspace({ actor }: { actor: Actor }) {
         ["/staff/handoffs", "handoffs", "Handoffs", Handoffs],
         ["/staff/hours", "hours", "Weekly hours", Hours],
         ["/staff/audit", "audit", "Audit log", AuditLog],
-        ["/staff/employees", "people", "Team & roles", People],
+        ["/staff/employees", "people", "Team", People],
+        ["/staff/job-roles", "roles", "Job roles", JobRoles],
         ["/staff/policy", "policy", "Policy", Policy],
       ] as const);
-  const Page = menu.find((item) => item[0] === path)?.[3];
-  if (!Page)
-    return (
-      <Navigate
-        replace
-        to={actor.system_role === "HR_ADMIN" ? "/staff/policy" : menu[0][0]}
-      />
-    );
+  const page = useRoutes([
+    ...menu.map(([path, , , Page]) => ({
+      path,
+      element: <Page actor={actor} />,
+    })),
+    ...(employee
+      ? [
+          {
+            path: "/employee/availability/:scheduleId",
+            element: <Availability />,
+          },
+          { path: "/employee/handoffs/open", element: <OpenOffers /> },
+        ]
+      : [
+          {
+            path: "/staff/schedules/:scheduleId",
+            element: <SchedulePage actor={actor} />,
+          },
+          {
+            path: "/staff/schedules/:scheduleId/slots/:slotId/availability",
+            element: <Responses />,
+          },
+        ]),
+    {
+      path: "*",
+      element: (
+        <Navigate
+          replace
+          to={actor.system_role === "HR_ADMIN" ? "/staff/policy" : menu[0][0]}
+        />
+      ),
+    },
+  ]);
   return (
     <div className="workspace">
       <aside>
@@ -215,7 +254,7 @@ function Workspace({ actor }: { actor: Actor }) {
               <Link to="/privacy">Read the full privacy notice</Link>
             </div>
           )}
-          <Page actor={actor} />
+          {page}
           {employee && path === "/employee/schedule" && roles.data && (
             <small>
               My job roles ·{" "}
@@ -259,27 +298,43 @@ function App() {
     return loc.pathname === "/login" ? (
       <Login />
     ) : (
-      <Navigate replace to="/login" />
+      <Navigate
+        replace
+        to="/login"
+        state={{ from: loc.pathname + loc.search }}
+      />
     );
+  const from = loc.state?.from;
+  if (
+    loc.pathname === "/login" &&
+    typeof from === "string" &&
+    (from.startsWith("/staff/") || from.startsWith("/employee/"))
+  )
+    return <Navigate replace to={from} />;
   return <Workspace actor={session.data} key={session.data.id} />;
 }
 const router = createBrowserRouter([
   { path: "/privacy", element: <Privacy /> },
-  ...["/", "/login", "/staff/*", "/employee/*"].map((path) => ({
-    path,
-    element: <App />,
-  })),
-  {
-    path: "*",
-    element: (
-      <main className="paper">
-        <Link to="/privacy">Privacy notice</Link>
-        <h1>Page not found</h1>
-        <Link to="/">Back</Link>
-      </main>
-    ),
-  },
+  { path: "/*", element: <WorkspaceRoute /> },
 ]);
+
+function WorkspaceRoute() {
+  const { pathname } = useLocation();
+  if (
+    pathname === "/" ||
+    pathname === "/login" ||
+    pathname.startsWith("/staff/") ||
+    pathname.startsWith("/employee/")
+  )
+    return <App />;
+  return (
+    <main className="paper">
+      <Link to="/privacy">Privacy notice</Link>
+      <h1>Page not found</h1>
+      <Link to="/">Back</Link>
+    </main>
+  );
+}
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={cache}>
     <RouterProvider router={router} />

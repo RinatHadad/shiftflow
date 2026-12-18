@@ -63,7 +63,23 @@ async function inspect(p: Page) {
       .filter((i) => i >= 0),
   );
   let minContrast = Infinity;
-  const remaining = new Set(expected);
+  // Each native radio group has a single Tab stop. Check the other choices
+  // with arrow keys in the availability journey below.
+  const arrowOnly = await controls.evaluateAll((els) =>
+    els.flatMap((el, i) => {
+      if (!(el instanceof HTMLInputElement) || el.type !== "radio") return [];
+      const group = els.filter(
+        (c) =>
+          c instanceof HTMLInputElement &&
+          c.type === "radio" &&
+          c.name === el.name,
+      );
+      return el === (group.find((c) => c.matches(":checked")) ?? group[0])
+        ? []
+        : [i];
+    }),
+  );
+  const remaining = new Set(expected.filter((i) => !arrowOnly.includes(i)));
   for (const i of expected)
     await expect(controls.nth(i)).toHaveAccessibleName(/\S/);
   for (let i = 0; i < expected.length * 2 + 12 && remaining.size; i++) {
@@ -107,8 +123,8 @@ async function inspect(p: Page) {
   await p.keyboard.press("Shift+Tab");
   console.log(
     new URL(p.url()).pathname,
-    expected.length,
-    "named controls reached, minimum contrast",
+    expected.length - arrowOnly.length,
+    "named Tab stops reached, minimum contrast",
     minContrast.toFixed(2),
   );
 }
@@ -164,10 +180,10 @@ test("NFR-ACC-01.2 keyboard-only scheduling, handoff, override, audit and HR pol
   const weekPicker = m.getByLabel("Selected week");
   await login(m, "manager.a");
   await expect(
-    m.getByRole("button", { name: /Create week|New week/ }).first(),
+    m.getByRole("button", { name: /Create schedule|New week/ }).first(),
   ).toBeVisible();
   if (await button(m, "New week").isVisible()) await activate(m, "New week");
-  const start = m.getByLabel("Week starting");
+  const start = m.getByLabel("Week start (Sunday)");
   const day = demoWeek(
     await start.inputValue(),
     await weekPicker.locator("option").allTextContents(),
@@ -191,7 +207,7 @@ test("NFR-ACC-01.2 keyboard-only scheduling, handoff, override, audit and HR pol
         : date + month + year;
   await m.keyboard.type(order);
   await expect(start).toHaveValue(day);
-  await activate(m, "Create week");
+  await activate(m, "Create schedule");
   await expect(weekPicker.locator("option:checked")).toHaveText(week);
   await activate(m, "Add shift");
   const role = m.getByRole("combobox", { name: "Job role", exact: true });
@@ -203,16 +219,36 @@ test("NFR-ACC-01.2 keyboard-only scheduling, handoff, override, audit and HR pol
   await m.keyboard.press("b");
   await expect(role.locator("option:checked")).toHaveText("Barista");
   await activate(m, "Save shift");
-  await activate(m, "Open availability");
+  await activate(m, "Open availability window");
   await expect(button(m, "Publish schedule")).toBeVisible();
   await login(a, "employee.01");
   await selectWeek(a, week);
-  await expect(button(a, "Available")).toBeVisible();
+  await visit(a, "Submit availability");
+  const available = a.getByRole("radio", { name: "Available", exact: true });
+  await expect(available).toBeVisible();
   await inspect(a);
-  await activate(a, "Available");
-  await expect(button(a, "Available")).toHaveAttribute("aria-pressed", "true");
-  await activate(m, "Responses");
-  await expect(m.getByText(/Brannok Ilves · AVAILABLE/)).toBeVisible();
+  await tabTo(a, available);
+  await a.keyboard.press("Space");
+  await expect(available).toBeChecked();
+  await expect(a.getByText("Saved", { exact: true })).toBeVisible();
+  await a.keyboard.press("ArrowRight");
+  await expect(
+    a.getByRole("radio", { name: "Unavailable", exact: true }),
+  ).toBeChecked();
+  await expect(
+    a.getByRole("radio", { name: "Unavailable", exact: true }),
+  ).toBeFocused();
+  await expect(a.getByText("Saved", { exact: true })).toBeVisible();
+  await a.keyboard.press("ArrowLeft");
+  await expect(available).toBeChecked();
+  await expect(available).toBeFocused();
+  await expect(a.getByText("Saved", { exact: true })).toBeVisible();
+  await visit(m, "Responses");
+  await expect(
+    m.getByRole("row", { name: /Brannok Ilves Available/ }),
+  ).toBeVisible();
+  await inspect(m);
+  await visit(m, "Back to schedule");
   const assign = m.getByLabel(/^Assign /);
   await tabTo(m, assign);
   await m.keyboard.press("b");
@@ -229,15 +265,23 @@ test("NFR-ACC-01.2 keyboard-only scheduling, handoff, override, audit and HR pol
   await expect(button(a, "Offered")).toBeVisible();
   await login(b, "employee.02");
   await visit(b, "Handoffs");
+  await visit(b, "Open offers");
   const row = (p: Page, name: string) =>
     p
       .locator(".line")
       .filter({ hasText: dateLabel(day, true) })
       .getByRole("button", { name, exact: true })
       .first();
-  await expect(row(b, "Claim shift")).toBeVisible();
+  const claim = b
+    .getByRole("row")
+    .filter({ hasText: dateLabel(day, true) })
+    .getByRole("button", { name: /Claim Barista/ })
+    .first();
+  await expect(claim).toBeVisible();
   await inspect(b);
-  await activate(b, row(b, "Claim shift"));
+  await activate(b, claim);
+  await expect(b.getByText(/You claimed this shift/)).toBeVisible();
+  await visit(b, "My offers and claims");
   await expect(b.getByText("Claimed", { exact: true }).first()).toBeVisible();
   await visit(m, "Handoffs");
   await expect(row(m, "Approve")).toBeVisible();
@@ -249,7 +293,7 @@ test("NFR-ACC-01.2 keyboard-only scheduling, handoff, override, audit and HR pol
   await expect(b.getByText("8.00", { exact: true })).toBeVisible();
   await inspect(b);
   await visit(m, "Schedules");
-  await selectWeek(m, week);
+  await visit(m, week);
   await expect(assign.locator("option:checked")).toHaveText("Quillon Dray");
   await tabTo(m, assign);
   await m.keyboard.press("p");
@@ -305,7 +349,11 @@ test("NFR-ACC-01.2 keyboard-only scheduling, handoff, override, audit and HR pol
     original < 24 ? original + 1 : original - 1,
   );
   await update(original < 24 ? "ArrowDown" : "ArrowUp", original);
-  await visit(hr, "Team & roles");
+  await visit(hr, "Job roles");
+  await expect(button(hr, "Create Job Role")).toBeVisible();
+  await expect(button(hr, "Rename").first()).toBeVisible();
+  await inspect(hr);
+  await visit(hr, "Team");
   await expect(hr.getByRole("checkbox").first()).toBeVisible();
   await inspect(hr);
   await activate(hr, "Sign out");
