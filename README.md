@@ -8,7 +8,7 @@ ShiftFlow is a single-tenant, web-based weekly shift scheduling and controlled o
 ## Project Status
 - **Requirements milestone** (tag `m-requirements`): 9 versioned feature specifications with EARS requirements, acceptance criteria and non-functional requirements (138 requirements, 884 acceptance criteria) in [`.kiro/specs/`](.kiro/specs/).
 - **Design milestone** (tag `m-design`): every spec has a versioned `design.md` (architecture baseline in [`platform/design.md`](.kiro/specs/platform/design.md), interfaces, data model, Mermaid sequence and state diagrams, error handling, risks and testing strategy) and a `tasks.md` (375 sub-tasks with stable IDs, dependencies and requirement tags). The cross-spec task plan with 24 waves is [`docs/task-plan.md`](docs/task-plan.md); architecture decisions and their alternatives are [`docs/decisions/`](docs/decisions/) (ADR-001 to ADR-009).
-- **Local Beta** — [Start the app](#setup--running-locally) · [Checks, issues and remaining work](docs/verification/m-beta.md) · [Kiro Skill](https://github.com/RinatHadad/shiftflow/blob/9f629b1982e9473c295ef1625b9d9c2d5cc27206/.kiro/skills/shift-rule-boundary-builder/SKILL.md) · [Pending Kiro evidence](docs/prompts/beta-kiro.md).
+- **Local Beta** — [Start the app](#setup--running-locally) · [Checks, issues and remaining work](docs/verification/m-beta.md) · [Kiro Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) · [Kiro IDE evidence](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/docs/verification/kiro-rest-review.md).
 
 ## Key Documentation & Diagrams
 - **Steering Suite Overview:** [`docs/steering-overview.md`](docs/steering-overview.md) — inclusion-mode mapping and rationale for all 8 steering files in [`.kiro/steering/`](.kiro/steering/).
@@ -55,11 +55,11 @@ Open [ShiftFlow](http://localhost:5173) using the hostname **localhost** for the
 | Sign in | Demonstration |
 | --- | --- |
 | `manager.a@example.com` | Choose an unused Sunday at least two weeks away so the lock deadline cannot interfere. Add an 08:00–16:00 Barista shift, save and open availability. |
-| `employee.01@example.com` | Select the new week and mark Available. Under Responses the manager sees the mark and each qualified employee who has yet to reply. |
-| Manager | Assign Brannok Ilves and publish. For a negative test first assign Perrin Ashgrove, confirm R1 blocks publication, then correct the assignment. |
-| Employee 01 | Reload the selected week and offer the shift. |
-| `employee.02@example.com` | Claim it in Handoffs. The manager approves. Check that Quillon Dray has eight hours and employee 01 has zero for the new week. |
-| `hr.admin@example.com` | Inspect the read-only schedule and audit event. Review policy and qualifications without changing demo defaults. |
+| `employee.01@example.com` | Select the open week, follow **Submit availability**, choose **Available** and wait for **Saved**. |
+| Manager | Open the week in **Schedules**. Follow **Responses**, check the mark and use **Back to schedule**. Assign Brannok Ilves and publish. For a negative test first assign Perrin Ashgrove, confirm R1 blocks publication, then correct the assignment. |
+| Employee 01 | Return to **My schedule**, select the published week and offer the shift. |
+| `employee.02@example.com` | Open **Handoffs** and **Open offers**, then claim the shift. The manager approves. Check that Quillon Dray has eight hours and employee 01 has zero for the new week. |
+| `hr.admin@example.com` | Inspect the read-only schedule and audit event. Inspect **Job roles** and **Team**. HR can manage the catalogue. A manager has read-only access to it. |
 
 Stop with `docker-compose --env-file .env.example -p shiftflow_beta down`. The named volume preserves data. If registry DNS fails inside Docker, check the engine's DNS and retry the build. Holiday lookup uses [Hebcal](THIRD_PARTY_NOTICES.md) through a separate MCP container. A failed lookup leaves a visible missing or stale data warning.
 
@@ -89,7 +89,7 @@ The browser tests below create a synthetic week. Run from the repository root af
 )
 ```
 
-To exercise the full keyboard workflow, set `SHIFTFLOW_KEYBOARD_DEMO=1` alongside `SHIFTFLOW_DEMO=1` **only on a disposable stack**. It creates a second week, confirms an override and changes the minimum rest policy before restoring it. An interrupted test can leave the changed policy in place. [The verification record](docs/verification/m-beta.md) includes the isolated port setup and the exact command.
+To exercise the full keyboard workflow, set `SHIFTFLOW_KEYBOARD_DEMO=1` alongside `SHIFTFLOW_DEMO=1` **only on a disposable stack**. The additional tests create a second week, confirm an override, change and restore the minimum rest policy, and leave one new synthetic job role inactive. An interrupted test can leave the changed policy in place. [The verification record](docs/verification/m-beta.md) includes the isolated port setup and the exact command.
 
 Run `bash scripts/verify-perf.sh` after installing backend dependencies to time 200 shifts for 30 employees. This starts a separate loopback API and an in-memory PostgreSQL data directory. It needs Docker Compose with `!override` support (tested with 5.8.1) and free ports 15433 and 18083. It tears down its own containers on exit.
 
@@ -103,7 +103,7 @@ docker run --rm --network none -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.2
 docker run --rm --network none -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.24.3 dir /repo --redact
 ```
 
-See [Beta results, known issues and remaining work](docs/verification/m-beta.md), [Kiro first use](docs/prompts/beta-kiro.md) and [Skill review and pending IDE evidence](https://github.com/RinatHadad/shiftflow/blob/9f629b1982e9473c295ef1625b9d9c2d5cc27206/docs/verification/m-skill.md).
+See [Beta results, known issues and remaining work](docs/verification/m-beta.md), [Optional Kiro replay](docs/prompts/beta-kiro.md) and [Skill review and IDE evidence](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/docs/verification/m-skill.md).
 
 ## Operational Policy Disclaimer
 ShiftFlow enforces internal operational scheduling policies configured by the business. It does not constitute legal advice and does not guarantee statutory labor-law compliance.
