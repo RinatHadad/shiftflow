@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 
 from app.core.errors import Problem
 from app.core.settings import business_zone
-from app.models.tables import WeeklySchedule
+from app.models.tables import ShiftSlot, WeeklySchedule
 from app.repositories import scheduling as reads
 from app.schemas import contracts as dto
 from app.services import workflow as wf
@@ -35,8 +35,23 @@ def weeks(
         .limit(page_size)
         .offset((page - 1) * page_size)
     )
+    weeks_on_page = data.all()
+    items = [wf.summary(w) for w in weeks_on_page]
+    if weeks_on_page and c.actor.system_role != "EMPLOYEE":
+        grouped = (
+            select(ShiftSlot.weekly_schedule_id, func.count())
+            .where(ShiftSlot.weekly_schedule_id.in_([w.id for w in weeks_on_page]))
+            .group_by(ShiftSlot.weekly_schedule_id)
+        )
+        counts = {week_id: count for week_id, count in c.db.execute(grouped)}
+        for item, week in zip(items, weeks_on_page, strict=True):
+            item.update(
+                shift_slot_count=counts.get(week.id, 0),
+                published_at=week.published_at,
+                weekly_hour_cap_at_publish=week.weekly_hour_cap_at_publish,
+            )
     return {
-        "items": [wf.summary(w) for w in data],
+        "items": items,
         "total": total,
         "page": page,
         "page_size": page_size,

@@ -11,7 +11,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.access import Context
-from app.api.schedules import staffing, submissions
+from app.api.catalogue import deactivate
+from app.api.schedules import staffing, submissions, weeks
 from app.core.db import engine
 from app.core.errors import Problem
 from app.domain.enums import RuleCode
@@ -90,6 +91,41 @@ def set_state(w: WeeklySchedule, state: str, now: datetime) -> None:
     if state not in ("DRAFT", wf.OPEN):
         w.published_at = now - timedelta(days=3)
         w.weekly_hour_cap_at_publish = 42
+
+
+@pytest.mark.parametrize("login", ["employee.01", "manager.a", "hr.admin"])
+def test_req_sched_14_week_list_fields(db: Session, week: WeeklySchedule, login: str) -> None:
+    c = context(db, week, login)
+    set_state(week, "PUBLISHED", c.now)
+    slot(db, week)
+    data = weeks(c, page_size=1)
+    # Find the synthetic week independently of the existing test data.
+    for page in range(1, data["total"] + 1):
+        row = weeks(c, page=page, page_size=1)["items"][0]
+        if row["id"] == week.id:
+            break
+    else:
+        pytest.fail("Missing published schedule")
+    expected = wf.summary(week)
+    if login != "employee.01":
+        expected.update(
+            shift_slot_count=1, published_at=week.published_at, weekly_hour_cap_at_publish=42
+        )
+    assert row == expected
+
+
+def test_req_rule_11_2_guard_counts_future_shifts(db: Session, week: WeeklySchedule) -> None:
+    c = context(db, week, "hr.admin")
+    role = JobRole(name=str(uuid4()))
+    db.add(role)
+    db.flush()
+    for _ in range(2):
+        slot(db, week).required_job_role_id = role.id
+    with pytest.raises(Problem) as blocked:
+        deactivate(c, role.id)
+    assert blocked.value.status == 409
+    assert blocked.value.detail["message"] == "Job Role is required by 2 future Shift Slots."
+    assert role.is_active
 
 
 @pytest.mark.parametrize("state", ["DRAFT", wf.OPEN, "PUBLISHED", "LOCKED", "COMPLETED"])

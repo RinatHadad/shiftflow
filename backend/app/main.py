@@ -10,7 +10,7 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
-from app.api import catalogue, offers, schedules
+from app.api import audit_log_entries, catalogue, offers, schedules
 from app.api.access import CSRF, SESSION, Admin, Employee, Manager, SignedIn, Staff, TimeSource
 from app.core.db import engine
 from app.core.errors import Problem
@@ -52,6 +52,9 @@ def invalid(request: Request, exc: RequestValidationError) -> JSONResponse:
 @app.exception_handler(DBAPIError)
 def database_error(request: Request, exc: DBAPIError) -> JSONResponse:
     code = getattr(exc.orig, "sqlstate", None)
+    constraint = getattr(getattr(exc.orig, "diag", None), "constraint_name", None)
+    if constraint == "uq_job_roles_name_lower":
+        return failure(request, Problem(409, "A Job Role with this name already exists."))
     if isinstance(exc, IntegrityError) or code in ("55P03", "40001", "40P01"):
         return failure(
             request, Problem(409, "Record already exists or has changed. Refresh and try again.")
@@ -158,11 +161,6 @@ def individual(c: Staff, week_start: date, user_id: UUID) -> Row:
     return reports.hours(c.db, c.actor, week_start, user_id)
 
 
-@api.get("/audit-log-entries")
-def log(c: Staff) -> Row:
-    return reports.log(c.db, c.actor)
-
-
 @api.post("/public-holidays/refresh")
 def refresh(c: Manager, body: dto.Refresh) -> Row:
     return {
@@ -171,6 +169,7 @@ def refresh(c: Manager, body: dto.Refresh) -> Row:
     }
 
 
+api.include_router(audit_log_entries.router)
 api.include_router(catalogue.router)
 api.include_router(schedules.router)
 api.include_router(offers.router)

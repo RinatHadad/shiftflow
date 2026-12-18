@@ -2,7 +2,7 @@ from uuid import UUID
 
 from fastapi import APIRouter
 from pydantic import Field, field_validator
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.core.errors import Problem
 from app.models.tables import JobRole, Qualification, ShiftSlot, User
@@ -58,18 +58,20 @@ def create(c: Admin, body: Name) -> Row:
 def rename(c: Admin, job_role_id: UUID, body: Name) -> Row:
     role = lock_role(c, job_role_id)
     role.name = body.name
+    c.db.flush()
     return role_view(role)
 
 
 @router.post("/job-roles/{job_role_id}/deactivate")
 def deactivate(c: Admin, job_role_id: UUID, body: Input | None = None) -> Row:
     role = lock_role(c, job_role_id)
-    if c.db.scalar(
-        select(ShiftSlot.id)
+    count = c.db.scalar(
+        select(func.count())
+        .select_from(ShiftSlot)
         .where(ShiftSlot.required_job_role_id == job_role_id, ShiftSlot.start_time > c.now)
-        .limit(1)
-    ):
-        raise Problem(409, "This role is required for a future shift.")
+    )
+    if count:
+        raise Problem(409, f"Job Role is required by {count} future Shift Slots.")
     role.is_active = False
     return role_view(role)
 

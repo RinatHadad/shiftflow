@@ -24,18 +24,23 @@ class Context:
     now: datetime
 
 
+def identify(request: Request, db: Session, now: datetime) -> Actor:
+    """Authenticate the session and check the write token before any business logic."""
+    return auth.identify(
+        db,
+        request.cookies.get(SESSION, ""),
+        now,
+        request.method != "GET",
+        request.headers.get("X-CSRF-Token", ""),
+        request.cookies.get(CSRF, ""),
+    )
+
+
 def access(*roles: str) -> Callable[[Request, Clock], Iterator[Context]]:
     def authenticated(request: Request, clock: TimeSource) -> Iterator[Context]:
         with Session(engine(), expire_on_commit=False) as db:
             now = clock.now()
-            actor = auth.identify(
-                db,
-                request.cookies.get(SESSION, ""),
-                now,
-                request.method != "GET",
-                request.headers.get("X-CSRF-Token", ""),
-                request.cookies.get(CSRF, ""),
-            )
+            actor = identify(request, db, now)
             if roles and actor.system_role not in roles:
                 raise Problem(403)
             workflow.settle(db, now)

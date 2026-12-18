@@ -8,6 +8,7 @@ class Problem(Exception):
             401: "UNAUTHENTICATED",
             403: "FORBIDDEN",
             404: "NOT_FOUND",
+            405: "METHOD_NOT_ALLOWED",
             409: "CONFLICT",
             422: "VALIDATION_ERROR",
             500: "INTERNAL_ERROR",
