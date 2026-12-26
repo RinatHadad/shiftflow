@@ -6,7 +6,7 @@ Codex used the [instructions](../../.kiro/skills/shift-rule-boundary-builder/SKI
 
 ## What the review found
 
-[Platform §10.2](../../.kiro/specs/platform/design.md) originally limited overlap checks to neighbours. That misses A/C because B sorts between them. [Rule-engine §3.3](../../.kiro/specs/rule-engine/design.md) checks all intersecting pairs. The Beta had already corrected that description and tested moving C from 11:00 to 16:00. Applying the Skill exposed an additional gap in the test, the single second on each side of 16:00.
+[Platform §10.2](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/specs/platform/design.md) originally limited overlap checks to neighbours. That misses A/C because B sorts between them. [Rule-engine §3.3](../../.kiro/specs/rule-engine/design.md) checks all intersecting pairs. The Beta had already corrected that description and tested moving C from 11:00 to 16:00. Applying the Skill exposed an additional gap in the test, the single second on each side of 16:00.
 
 ## Result
 

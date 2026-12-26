@@ -6,7 +6,7 @@ The operator pasted a guide containing the [compact R3 prompt](../prompts/skill-
 
 ## Recorded actions
 
-Codex verified these successful events in the local ShiftFlow session. The Skill files matched `9f629b1`. Asset paths are relative to the Skill folder.
+Codex verified these [seven successful operations](evidence/kiro-r3-events.jsonl) in the local ShiftFlow session. The times below are completion times in UTC. The Skill files matched `9f629b1`. The template, source map and checker paths are relative to the Skill folder.
 
 | UTC | Action | File or command |
 | --- | --- | --- |
@@ -40,7 +40,37 @@ python3 .kiro/skills/shift-rule-boundary-builder/scripts/check_rest.py 8 28799 2
 
 Kiro and Codex both ran the checker. Codex recorded exit 0 and `All three R3 decisions match the exact elapsed gaps.` It checks only the verdict line. Six related Beta cases passed for T-RULE-07, REQ-RULE-03.2–03.4, 03.7 and 06.5.
 
+From the separate Beta checkout with its test dependencies installed, run
+
 ```sh
 cd backend
 .venv/bin/python -m pytest -q tests/unit/test_rules.py::test_req_rule_03_exact_rest tests/unit/test_acceptance.py::test_req_rule_03_7_overlapping_pair_is_not_evaluated_for_rest
+```
+
+
+## Independent terminal check on 26 December 2026
+
+[Live terminal screenshot](evidence/check-rest-terminal.png) · [Plain-text transcript](evidence/check-rest-terminal.txt)
+
+Codex ran the two commands in a local Bash terminal displayed by xterm.js. The screenshot and text below come from the same run. Python's discovery mode loads the tests directly from the hidden `.kiro` directory. It avoids the empty module name produced by passing that relative path directly to `python3 -m unittest`. Test durations can vary on replay.
+
+```text
+shiftflow $ python3 -m unittest discover -s .kiro/skills/shift-rule-boundary-builder/scripts -p test_check_rest.py -v
+test_contradictory_verdicts (test_check_rest.CheckRestTest) ... ok
+test_exact_decisions_in_longer_response (test_check_rest.CheckRestTest) ... ok
+test_invalid_threshold_or_order (test_check_rest.CheckRestTest) ... ok
+test_no_verdict (test_check_rest.CheckRestTest) ... ok
+test_rounded_hours_used_by_mistake (test_check_rest.CheckRestTest) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.321s
+
+OK
+shiftflow $ echo exit $?
+exit 0
+shiftflow $ python3 .kiro/skills/shift-rule-boundary-builder/scripts/check_rest.py 8 28799 28800 28801 < docs/verification/kiro-rest.md
+All three R3 decisions match the exact elapsed gaps.
+shiftflow $ echo exit $?
+exit 0
+shiftflow $
 ```

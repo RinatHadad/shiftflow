@@ -1,0 +1,18 @@
+shiftflow $ python3 -m unittest discover -s .kiro/skills/shift-rule-boundary-builder/scripts -p test_check_rest.py -v
+test_contradictory_verdicts (test_check_rest.CheckRestTest) ... ok
+test_exact_decisions_in_longer_response (test_check_rest.CheckRestTest) ... ok
+test_invalid_threshold_or_order (test_check_rest.CheckRestTest) ... ok
+test_no_verdict (test_check_rest.CheckRestTest) ... ok
+test_rounded_hours_used_by_mistake (test_check_rest.CheckRestTest) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.321s
+
+OK
+shiftflow $ echo exit $?
+exit 0
+shiftflow $ python3 .kiro/skills/shift-rule-boundary-builder/scripts/check_rest.py 8 28799 28800 28801 < docs/verification/kiro-rest.md
+All three R3 decisions match the exact elapsed gaps.
+shiftflow $ echo exit $?
+exit 0
+shiftflow $

@@ -1,62 +1,37 @@
-# Skill verification for 28 December 2026
+# Shift Rule Boundary Builder
+
+**ShiftFlow · Skill milestone · 28 December 2026**
 
 ## Why this Skill
 
-Each change to a scheduling policy affects assignments, publication and handoff approval. A generic test generator can miss a Sunday boundary, count displayed hours instead of elapsed time or conflate a finding with a rejected request. The [workspace Skill](../../.kiro/skills/shift-rule-boundary-builder/SKILL.md) reuses one case format and points to the approved criteria for each workflow. Project steering owns the rules. The Skill is a development aid with no runtime permissions.
+ShiftFlow checks scheduling rules at assignment, publication and handoff approval. A one-second difference can change the decision even when two displayed values look identical. The [Skill](../../.kiro/skills/shift-rule-boundary-builder/SKILL.md) gives the team one way to propose boundary cases, trace them to existing requirements and test the cases independently. Its [case template](../../.kiro/skills/shift-rule-boundary-builder/assets/cases.md) separates inputs from expected outcomes. The [source map](../../.kiro/skills/shift-rule-boundary-builder/references/source-map.md) points to the relevant specification and task for each rule.
 
-## Kiro IDE evidence
+## Evidence of use
 
-On 17 December 2026 Kiro read the Skill and its supporting assets and wrote the [original minimum-rest response](kiro-rest.md). The [verification note](kiro-rest-review.md) records the tool actions, exact-second checks and a correction to the negative example. All three primary decisions passed. The original answer remains unchanged.
+| Check | Source and result |
+| --- | --- |
+| Guided Kiro IDE run, 17 December | The operator pasted a guide containing the [R3 prompt](../prompts/skill-prompts.md) and expected decisions. Kiro read the Skill files directly and saved the [original response](kiro-rest.md). No slash command was selected in this run. The [filtered session events](evidence/kiro-r3-events.jsonl) record five reads, the file write and the checker result. |
+| Independent review | The [R3 review](kiro-rest-review.md) explains why a gap of 28,799 seconds fails even though it displays as 8.00 hours. The reviewer corrected a separate example that gave two different start times for the same shift. The original file remains unchanged. |
+| Offline tests, 26 December | [Terminal screenshot](evidence/check-rest-terminal.png) and [plain text](evidence/check-rest-terminal.txt). Five tests and the check of the saved verdicts both exited 0. |
+| Reuse on other rules | The [R2 overlap review](skill-overlap-review.md) exposed the need to test nested shifts. The [R4 weekly cap check](evidence/r4-weekly-cap.md) exercised a 42-hour limit down to the second. Codex performed these checks locally. |
 
-## Evidence from the boundary review
+The session extract pairs Kiro tool requests with successful results by call ID. It retains UTC times, operation names, project-relative paths and the checker output. The SHA-256 of the file write was computed from the saved text. Account details, machine paths, session IDs and unrelated messages are omitted.
 
-On 17 December 2026 Codex used the Skill at `c8aa73d446bd714efdb81788369ea000d9766e24` for an [R2 overlap review](skill-overlap-review.md). A single shift can overlap two shorter shifts that never overlap each other. The review added one-second checks to the existing move-to-16:00 example. All three new Beta cases passed. The record includes the inputs, the independently derived outcomes, a link to the tested revision and the exact command.
+## Reproduce the independent checks
 
-The Skill contributed the boundary table and test design. Codex implemented and ran the R2 tests. Human review remains open.
-
-## Check the checker
-
-Run this from the Skill checkout with Python 3. No service or package installation is needed.
-
-```sh
-python3 .kiro/skills/shift-rule-boundary-builder/scripts/test_check_rest.py -v
-```
-
-Five tests passed on 17 December. The checker accepted one correct verdict line, rejected a decision based on display rounding, and rejected missing lines, duplicate lines and invalid gap sequences. These fixtures use synthetic strings. The checker only evaluates the three decisions, so review the calculation, rule references and test idea separately.
-
-## How to reproduce in Kiro
-
-1. Record the Git revision, local changes, tester, date and Kiro IDE version. Start with the [short R3 prompt](../prompts/skill-prompts.md). One prompt is enough for the initial recording. Check the remaining credit allowance before any optional R2 run. Keep the prompt and original output together. Remove account details from captures.
-2. Review the first result before prompting for corrections. The command below checks the saved original. To check a replay instead, change its input to `docs/verification/kiro-rest-replay.md`. Retain the output and exit status.
-3. Compare overlap pairs independently. A overlaps B and C initially. Moving C to 16:00 leaves only A/B. A neighbour-only implementation misses A/C in the initial set. The original platform §10.2 and rule-engine §3.3 differed. [Beta PR #2](https://github.com/RinatHadad/shiftflow/pull/2) updates the platform text.
-4. Have a teammate replay one case. Record any real discrepancy, decision and rerun. If there was no discrepancy, record that. Keep generated proposals distinct from executed tests.
+Run from the folder containing `.kiro` and `docs`. Only Python 3 is required.
 
 ```sh
+python3 -m unittest discover -s .kiro/skills/shift-rule-boundary-builder/scripts -p test_check_rest.py -v
 python3 .kiro/skills/shift-rule-boundary-builder/scripts/check_rest.py 8 28799 28800 28801 < docs/verification/kiro-rest.md
 ```
 
-| Review item | Status | Evidence or remaining check |
-| --- | --- | --- |
-| Codex Skill review | Passed | [R2 cases and execution](skill-overlap-review.md) |
-| R3 in Kiro | Reviewed with corrections | [Original](kiro-rest.md) and [verified session actions and results](kiro-rest-review.md) |
-| R2 reuse in Kiro | Optional, pending | Original result, changed pair, linked criterion and task |
-| Peer review | Pending | Reviewer, decision, any corrections and rerun |
-| Branch checks | Passed on the revision below | Offline checker tests and both secret scans |
-| Combined release | Pending | Repeat on the actual candidate after review. Keep the release hash with each result. |
+The [tests](../../.kiro/skills/shift-rule-boundary-builder/scripts/test_check_rest.py) cover correct input, missing and contradictory verdicts, invalid thresholds or ordering and a rounded-hours error. The [checker](../../.kiro/skills/shift-rule-boundary-builder/scripts/check_rest.py) validates the verdict line only. Review the calculations, prose, requirement references and negative examples separately. On 26 December the six R3 and three R2 application cases also passed on [Beta revision d2317ec](https://github.com/RinatHadad/shiftflow/tree/d2317ec39b0752896dc541d532c4706d58e0965e).
 
-## Branch checks
+## Optional replay and maintenance
 
-On 17 December 2026 Codex ran the checker tests above on `aa0153e1c6fc719d4ef440caf45e2669c8f786b0` and ran the commands below. Both Gitleaks 8.24.3 runs exited 0 with `no leaks found`. The history tool reported 43 commits scanned. See [ADR-008](../decisions/ADR-008-secret-scanning-gitleaks-docker.md).
+Open the project root in Kiro IDE. Select `/shift-rule-boundary-builder` from the slash menu and use the [short replay instructions](../prompts/skill-prompts.md). Save a new response separately. A replay may consume credits.
 
-```sh
-export_dir=$(mktemp -d)
-git archive HEAD | tar -x -C "$export_dir"
-docker run --rm --network none -v "$PWD/.git:/repo/.git:ro" ghcr.io/gitleaks/gitleaks:v8.24.3 git /repo --log-opts=HEAD --redact
-docker run --rm --network none -v "$export_dir:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.24.3 dir /repo --redact
-```
+Use synthetic shifts and identifiers only. The Skill needs no credentials or production data. Refresh the source map after a requirement changes. Check generated examples against the current criteria before accepting them. Team review and comparison of the remaining feature tables are still open.
 
-The Skill branch has no application stack or Python or npm lockfiles. Its checker uses the Python standard library. [The separate Beta run](https://github.com/RinatHadad/shiftflow/pull/2) covers app startup and dependency audits. The combined revision needs its own check before tagging.
-
-## Maintenance
-
-Refresh the source map and examples when a cited specification changes. Review narrative examples separately from the three decisions checked by the script.
+Record the IDE version, revision, date, prompt and original output for any new run. Remove account details before sharing screenshots. The [17 December branch checks](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/docs/verification/m-skill.md#branch-checks) document the earlier secret scans. Repeat the scans on the combined release before tagging.
