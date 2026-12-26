@@ -1,7 +1,8 @@
-Version: 1.3
+Version: 1.4
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-26 | Update the boundary review for the available workspace Skill. | Separate verified examples from outstanding reviews. Approved criteria and IDs are unchanged. |
 | 2026-12-17 | Link the workspace Skill and record the R2 review. | The original availability note predates the Skill. Criteria and IDs are unchanged. |
 | 2026-12-12 | REQ-RULE-07.5: `8.0` added to the examples of a value that is rejected; a Policy Value must be a JSON integer. | rule-engine design review: `8.0` is a whole number mathematically, so the old wording left its result open. |
 | 2026-12-10 | Resolved open questions 2-13 with team decisions; reworded REQ-RULE-05.8 and REQ-RULE-06.4 | Team review of v1.0 |
@@ -17,7 +18,7 @@ Rule definitions, defaults, allowed ranges, midnight-crossing handling and polic
 
 How violations are used (blocking publication, handoff approval, or Emergency Override) belongs to the `SCHED`, `HANDOFF` and `OVER` specifications. This spec only defines how violations are detected and reported.
 
-The [workspace Skill](../../skills/shift-rule-boundary-builder/SKILL.md) uses the same four columns as the boundary tables below. Keep the approved criteria as the source for each expected outcome. See the [R2 review](../../../docs/verification/skill-overlap-review.md) for a worked check.
+The [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) uses the same four columns as the boundary tables below. Keep the approved criteria as the source for each expected outcome. See the [R2 review](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/docs/verification/skill-overlap-review.md) for a worked check.
 
 ## Glossary
 
@@ -259,5 +260,5 @@ The [workspace Skill](../../skills/shift-rule-boundary-builder/SKILL.md) uses th
 
 These points are not defined in steering or in the request. They are listed here and not decided.
 
-1. **Skill review in progress.** The custom Skill and assets are available. The R2 example has been checked with Codex. Keep the original Kiro output and compare the remaining rule tables before closing this item. See [the verification record](../../../docs/verification/m-skill.md).
+1. **Boundary review.** The [Skill record](https://github.com/RinatHadad/shiftflow/blob/433741508eb1abef3b18fde1545c4f0749e09eee/docs/verification/m-skill.md) records the R2 overlap review and the guided R3 run in Kiro. Check remaining cases against their approved criteria before changing any table.
 14. **Deferred to design.md. Validation endpoints:** The URLs and request shapes for assignment, Weekly Schedule and Claimant validation are not defined and belong to `design.md`.
