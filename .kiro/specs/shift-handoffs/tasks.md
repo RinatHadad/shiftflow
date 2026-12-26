@@ -1,7 +1,8 @@
-Version: 1.4
+Version: 1.5
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-26 | Update the boundary review for the available workspace Skill. | Separate verified examples from outstanding reviews. Approved criteria and IDs are unchanged. |
 | 2026-12-14 | `ViolationList` is now `T-SCHED-56` (weekly-schedule tasks v1.5): decision 3 and `T-HANDOFF-40`. | Cross-spec dependency check for docs/task-plan.md found a cycle: `T-SCHED-48` (which built `ViolationList`) depended on `OverrideDialog` (`T-OVER-31`), and `T-OVER-31` depended on `T-SCHED-48` for `ViolationList`. |
 | 2026-12-14 | `T-HANDOFF-34` also tags NFR-CONC-01.2 (scenario registry entries); `T-HANDOFF-29` also tags NFR-PRIV-05.3 (H3 returns no identity of the Offering Employee). | Cross-spec check after the last tasks file: platform requirement NFR-CONC-01.2 and NFR-PRIV-05.3 was tested but appeared in no `_Requirements` tag of any tasks file. |
 | 2026-12-14 | `T-HANDOFF-37` and `T-HANDOFF-39` render the holiday flag with the shared `HolidayFlag` component of `T-HOL-36` and depend on it. | public-holidays tasks review. |
@@ -37,7 +38,7 @@ Decisions that apply to the whole plan:
 4. **No migration, table, column, route, role, environment variable, dependency or error code is added.** The table and its constraints come from `T-PLAT-27`; the enum `HandoffStatus` from `T-PLAT-10`; `Page`, `Items`, `PageQuery` and `EmptyBody` from `T-PLAT-13`; `JobRoleRead` from `T-RULE-16`; the routes H1 to H10 are those of platform design 6.4 and the error classes those of platform design 3.6. `CancellationSource` is defined in `domain/handoff.py` (design 2.2).
 5. **Lock tests run at service level** with separate sessions and the `after_lock` probe (`T-PLAT-15`, `T-PLAT-47`), ten requests, 20 repetitions. The runs with four worker processes and the scenario registry entries are in `T-HANDOFF-34`, after the routes exist.
 6. **Check order.** Every route test checks `401`, `403` (System Role or CSRF), `404`, `403` (visibility), `409`, `422` in the order of `structure.md`; the matrix over all routes is `T-HANDOFF-35`.
-7. **Boundary table.** The tests use the plain boundary table of `requirements.md` and design 7.1 (one second before, at and one second after the shift start). The `shift-rule-boundary-builder` skill does not exist yet (design, Open Question 5), so the tables are regenerated when it exists.
+7. **Boundary cases.** Use the approved tables in `requirements.md` and design 7.1 as the test baseline. Apply the [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) to one second before, at and after the offered shift starts. Compare each proposal with its requirement before adding tests. See the [Skill record](https://github.com/RinatHadad/shiftflow/blob/433741508eb1abef3b18fde1545c4f0749e09eee/docs/verification/m-skill.md).
 8. **`settle_offers` is called only in S7** of weekly-schedule (design 7.3, weekly-schedule design v1.6). This plan calls `settle_schedule` before H1 and H7 to H10 and never in H2 to H6.
 9. **No test reaches the network.** The clock is `FakeClock`, holiday data comes from the stub of decision 2, and the offline guard of `T-PLAT-41` is active.
 

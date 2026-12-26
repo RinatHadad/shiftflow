@@ -1,7 +1,8 @@
-Version: 1.6
+Version: 1.7
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-26 | Update the boundary review for the available workspace Skill. | Separate verified examples from outstanding reviews. Approved criteria and IDs are unchanged. |
 | 2026-12-15 | New `T-SCHED-57`: SCR-21 week calendar view (design v1.8, 13.2). | Team decision in the mockup review. |
 | 2026-12-14 | New `T-SCHED-56` builds the shared component `ViolationList` (with an `onApplyOverride` callback, so it imports no dialog). `T-SCHED-48` uses it and no longer builds it. The `REQ-SCHED-16.1` component test moves to `T-SCHED-56`. | Cross-spec dependency check for docs/task-plan.md found a cycle: `T-SCHED-48` (which built `ViolationList`) depended on `OverrideDialog` (`T-OVER-31`), and `T-OVER-31` depended on `T-SCHED-48` for `ViolationList`. |
 | 2026-12-14 | `T-SCHED-43` also tags NFR-CONC-01.2 (its scenario registry entries are scenarios of that criterion). | Cross-spec check after the last tasks file: platform requirement NFR-CONC-01.2 was tested but appeared in no `_Requirements` tag of any tasks file. |
@@ -37,7 +38,7 @@ Decisions that apply to the whole plan:
 4. **Time rules.** `domain/time_rules.py` comes from `T-PLAT-10`. Design 2.2 needs `work_week_bounds`, `local_date_of` and `is_sunday` from it; if the names of `T-PLAT-10` differ, only the call sites in `domain/lifecycle.py` and `domain/shift_slot.py` change.
 5. **Lock tests run at service level** with separate sessions and the `after_lock` probe (`T-PLAT-15`, `T-PLAT-47`). The runs with four worker processes and the scenario registry entries are in `T-SCHED-43`, after the routes exist.
 6. **Check order.** Every route test checks `401`, `403`, `404`, `403` (visibility), `409`, `422` in the order of `structure.md`; the matrix over all routes is `T-SCHED-44`.
-7. **Boundary tables** are those of `requirements.md` and design 3.3 and 4.2. The `shift-rule-boundary-builder` skill does not exist yet (design, Open Question 2), so the tests use the plain tables and are regenerated when the skill exists.
+7. **Boundary cases.** Use the approved tables in `requirements.md` and design 3.3 and 4.2 as the test baseline. Apply the [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) to the availability deadline, last shift end and 24-hour slot limit. Compare each proposal with its requirement before adding tests. See the [Skill record](https://github.com/RinatHadad/shiftflow/blob/433741508eb1abef3b18fde1545c4f0749e09eee/docs/verification/m-skill.md).
 8. **Seed.** Platform tasks (decision 4) leave the demonstration schedules to this spec; `T-SCHED-32` creates them through the services.
 9. **`settle_offers` only in S7.** Design v1.5 2.5 also named S9; design v1.6 corrects 2.5 to match 6.1 (a schedule in `OPEN_FOR_AVAILABILITY` has no Handoff Offer). This plan calls `settle_offers` only in S7 (`T-SCHED-23`).
 

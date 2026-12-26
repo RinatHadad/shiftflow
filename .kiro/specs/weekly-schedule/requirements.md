@@ -1,7 +1,8 @@
-Version: 1.2
+Version: 1.3
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-26 | Update the boundary review for the available workspace Skill. | Separate verified examples from outstanding reviews. Approved criteria and IDs are unchanged. |
 | 2026-12-11 | Linked the Emergency Override references to REQ-OVER IDs; resolved Open Question 11 | The `emergency-override` spec now exists |
 | 2026-12-11 | Resolved open questions with team decisions; added Shift Manager availability view; removed implementation details | Team review of v1.0 |
 | 2026-12-11 | Initial version of the Weekly Schedule, Shift Slots and Availability requirements. | First requirements draft for the `SCHED` domain. |
@@ -19,7 +20,7 @@ Two other specifications are referenced and not restated:
 - `rule-engine` (`.kiro/specs/rule-engine/requirements.md`): evaluation of `R1_ROLE_MATCH`–`R4_WEEKLY_CAP`, the Violation fields and format, and the rules for Job Roles on Shift Slots (for example REQ-RULE-11.5 for deactivated Job Roles).
 - `emergency-override` (`.kiro/specs/emergency-override/requirements.md`): approval, confirmation, justification, re-validation and audit of Emergency Overrides (REQ-OVER-01 to REQ-OVER-14).
 
-The `shift-rule-boundary-builder` skill is not yet present in the repository. The boundary table below therefore uses a plain structure (Rule, Case, Input, Expected). See Open Questions.
+The [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) uses the same Rule, Case, Input and Expected columns as these tables. Review proposed cases against the approved criteria.
 
 ## Glossary
 
@@ -326,4 +327,4 @@ These points are not defined in steering or in the request. They are listed here
 
 14. **Deferred to design.md. Findings response shape:** `structure.md` defines the format for blocked requests (`422`). The response shape for Validation Findings and Availability Warnings on successful saves is not defined and belongs to `design.md`.
 15. **Deferred to design.md. Endpoints and DTOs:** URLs, request and response shapes for all requirements above are not defined and belong to `design.md`.
-16. **Deferred to the Skill milestone. `shift-rule-boundary-builder` skill:** `.kiro/skills/` does not exist yet. The boundary tables in this document use a plain structure and should be regenerated with the skill once it exists.
+16. **Boundary review.** The [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) is available. Review the availability deadline, last shift end and 24-hour slot limit against these criteria using the [review procedure](https://github.com/RinatHadad/shiftflow/blob/433741508eb1abef3b18fde1545c4f0749e09eee/docs/verification/m-skill.md). This feature review remains open.

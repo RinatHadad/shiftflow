@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-26 | Update the boundary review for the available workspace Skill. | Separate verified examples from outstanding reviews. Approved criteria and IDs are unchanged. |
 | 2026-12-12 | Resolved open questions with team decisions; tie order and own-row access settled | Team review of v1.0 |
 | 2026-12-12 | Initial version of the Weekly Hours and Compliance Summary requirements. | First requirements draft for the `REPORT` domain. |
 
@@ -22,7 +23,7 @@ Other specifications are referenced and not restated:
 - `shift-handoffs` (`.kiro/specs/shift-handoffs/requirements.md`): approval of a Handoff Offer transfers the Shift Assignment (REQ-HANDOFF-08).
 - `auth-and-roles` (`.kiro/specs/auth-and-roles/requirements.md`) and `structure.md`: authentication (REQ-AUTH-10), role-based access control (REQ-AUTH-11), the order of failing checks (REQ-AUTH-12), "Common error codes" and "Check order".
 
-The `shift-rule-boundary-builder` skill is not yet present in the repository. The boundary tables below therefore use a plain structure (Rule, Case, Input, Expected). See Open Questions.
+The [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) uses the same Rule, Case, Input and Expected columns as these tables. Review proposed cases against the approved criteria.
 
 Items that steering and the request do not decide are listed under "Open Questions" at the end of this document and are not decided here.
 
@@ -321,5 +322,5 @@ Items that steering and the request do not decide are listed under "Open Questio
 These points are not defined in steering or in the request. They are listed here and not decided. Questions 1-10 of version 1.0 were resolved by team decision and are now covered by the requirements above. Numbers 11 and 12 are kept stable.
 
 11. **Deferred. Response shape, endpoints and DTOs:** URLs, request and response shapes, the date format accepted for the start date, and the display format of hours are not defined and belong to `design.md`.
-12. **Deferred. `shift-rule-boundary-builder` skill:** `.kiro/skills/` does not exist yet. The boundary tables in this document use a plain structure and should be regenerated with the skill once it exists.
+12. **Boundary review.** The [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) is available. Review elapsed hours, daylight saving transitions and the published cap against these criteria using the [review procedure](https://github.com/RinatHadad/shiftflow/blob/433741508eb1abef3b18fde1545c4f0749e09eee/docs/verification/m-skill.md). This feature review remains open.
 
