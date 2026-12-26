@@ -1,10 +1,11 @@
-Version: 1.4
+Version: 1.5
 
 | Date | Change | Reason |
 | --- | --- | --- |
-| 2026-12-18 | Link [audit and screen evidence](verification/m-beta.md#design-coverage) for T-AUDIT-29, T-SCHED-46–52 and 57, T-HANDOFF-37 and T-RULE-35. | The Beta implements the five screen links and four rejection handlers. Dependencies, task IDs and waves are unchanged. |
+| 2026-12-26 | Synchronize task versions across the Skill and Beta branches. | All 375 task IDs, dependencies and waves remain unchanged. The ten checked items reflect the existing Beta results. |
+| 2026-12-18 | Link [audit and screen evidence](https://github.com/RinatHadad/shiftflow/blob/d2317ec39b0752896dc541d532c4706d58e0965e/docs/verification/m-beta.md#design-coverage) for T-AUDIT-29, T-SCHED-46–52 and 57, T-HANDOFF-37 and T-RULE-35. | The Beta implements the five screen links and four rejection handlers. Dependencies, task IDs and waves are unchanged. |
 | 2026-12-17 | Update the platform task version and link [test coverage](requirements-overview.md#traceability). | T-PLAT-33 and T-PLAT-52 passed the local checks. Dependencies and wave order are unchanged. |
-| 2026-12-17 | Link the [Beta status](verification/m-beta.md) and update task file versions. | Local checks changed. Task IDs, dependencies and waves stay the same. |
+| 2026-12-17 | Link the [Beta status](https://github.com/RinatHadad/shiftflow/blob/d2317ec39b0752896dc541d532c4706d58e0965e/docs/verification/m-beta.md) and update task file versions. | Local checks changed. Task IDs, dependencies and waves stay the same. |
 | 2026-12-15 | Regenerated with `T-SCHED-57` (SCR-21 week calendar view, weekly-schedule tasks v1.6). | Team decision in the mockup review. |
 | 2026-12-14 | First task plan: waves and cross-spec dependencies of all nine `tasks.md` files. | Design milestone: one plan for the whole team before implementation starts. |
 
@@ -14,21 +15,21 @@ This file orders all implementation tasks of the nine specs. It is generated fro
 
 ## Beta status on 18 December 2026
 
-The [verification record](verification/m-beta.md#design-coverage) maps the latest work to task IDs and automated checks. The [remaining-work list](verification/m-beta.md#current-tasks) distinguishes demonstrated flows from the wider acceptance work. Tasks stay open where prerequisite reviews, the prescribed architecture or the full set of acceptance tests remain outstanding.
+The [verification record](https://github.com/RinatHadad/shiftflow/blob/d2317ec39b0752896dc541d532c4706d58e0965e/docs/verification/m-beta.md#design-coverage) maps the latest work to task IDs and automated checks. The [remaining-work list](https://github.com/RinatHadad/shiftflow/blob/d2317ec39b0752896dc541d532c4706d58e0965e/docs/verification/m-beta.md#current-tasks) distinguishes demonstrated flows from the wider acceptance work. Tasks stay open where prerequisite reviews, the prescribed architecture or the full set of acceptance tests remain outstanding.
 
 ## 1. Sources
 
 | Spec | Prefix | `tasks.md` version | Sub-tasks |
 | --- | --- | --- | --- |
-| `platform` | `T-PLAT` | 1.5 | 54 |
-| `rule-engine` | `T-RULE` | 1.2 | 42 |
+| `platform` | `T-PLAT` | 1.6 | 54 |
+| `rule-engine` | `T-RULE` | 1.3 | 42 |
 | `auth-and-roles` | `T-AUTH` | 1.1 | 33 |
-| `weekly-schedule` | `T-SCHED` | 1.6 | 57 |
-| `shift-handoffs` | `T-HANDOFF` | 1.4 | 45 |
-| `emergency-override` | `T-OVER` | 1.2 | 37 |
+| `weekly-schedule` | `T-SCHED` | 1.7 | 57 |
+| `shift-handoffs` | `T-HANDOFF` | 1.5 | 45 |
+| `emergency-override` | `T-OVER` | 1.3 | 37 |
 | `audit-log` | `T-AUDIT` | 1.0 | 39 |
-| `public-holidays` | `T-HOL` | 1.1 | 39 |
-| `hours-summary` | `T-REPORT` | 1.1 | 29 |
+| `public-holidays` | `T-HOL` | 1.2 | 39 |
+| `hours-summary` | `T-REPORT` | 1.2 | 29 |
 | **Total** | | | **375** |
 
 ## 2. How to read the waves

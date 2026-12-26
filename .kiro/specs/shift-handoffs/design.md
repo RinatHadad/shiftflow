@@ -1,7 +1,8 @@
-Version: 1.6
+Version: 1.7
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-26 | Update the boundary review for the available workspace Skill. | Separate verified examples from outstanding reviews. Approved criteria and IDs are unchanged. |
 | 2026-12-14 | 4.1 step 4 and 2.6: H1 locks the slot with `assignment_service.lock_slot_for_handoff` (weekly-schedule 2.5a), as H8 does. | shift-handoffs tasks review: one function locks a slot `CONTESTED` for this spec, so no second slot lock is added. |
 | 2026-12-14 | 2 and 7.3: `settle_offers` is called only in S7 of weekly-schedule. | weekly-schedule design v1.6 (2.5). |
 | 2026-12-13 | Cross-check of all nine designs: baseline is platform design v1.9; Open Questions 2 and 3 closed, because emergency-override design adopted `APPROVE_HANDOFF` and `OverrideTarget` and audit-log design registered the four details models. | Final consistency check before the Design milestone (ai-review-log #36). |
@@ -57,7 +58,7 @@ Section numbers: Overview, Architecture, Components and Interfaces and Data Mode
 | REQ-HANDOFF-22 Concurrent actions | 11 |
 | NFR-CONC-01, NFR-AUD-02, NFR-PRIV-05, NFR-SEC-01, NFR-REL-03, NFR-ACC-01 to 03 | 11, 10 and 5.3, 8, 9.2, 7, 13 |
 
-Closed here: requirements open question 12 (endpoints, DTOs, filters, paging: sections 8 and 9). Open question 13 (skill) stays deferred.
+Closed here: requirements open question 12 (endpoints, DTOs, filters, paging: sections 8 and 9). Question 13 tracks the remaining boundary review.
 
 ## Architecture
 
@@ -658,4 +659,4 @@ Question numbers are kept stable; question 1 (calling `shift_slot_repository`) w
 2. **Closed (cross-check, 2026-12-13).** emergency-override design adopted `CoveredAction.APPROVE_HANDOFF` and `OverrideTarget(slot, claimant, offer)` (its 2.1).
 3. **Closed (cross-check, 2026-12-13).** audit-log design registers `HandoffApprovedDetails`, `HandoffRejectedDetails`, `HandoffCancelledDetails` and `HandoffExpiredDetails` (its 3).
 4. **Closed: Audit View settles first (audit-log design, prompt 7).** `HANDOFF_EXPIRED` is written when an offer is read or changed (REQ-HANDOFF-15.1); the Audit View calls `settle_all_due_offers` and `settle_due_schedules` before it reads, so no due entry is missing (see 7.3).
-5. **Deferred to the Skill milestone.** Requirements open question 13: the boundary grid of 7.1 uses the plain structure and is regenerated with `shift-rule-boundary-builder` once it exists.
+5. **Boundary review (requirements question 13).** Use the [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) with §7.1 to check one second before, at and after the offered shift starts. Keep the approved tables until the review is complete.

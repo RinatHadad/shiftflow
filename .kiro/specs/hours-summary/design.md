@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-26 | Update the boundary review for the available workspace Skill. | Separate verified examples from outstanding reviews. Approved criteria and IDs are unchanged. |
 | 2026-12-13 | Baselines are now platform design v1.9 and public-holidays design v1.2. 1.2 (D7) and 6.1: platform 3.2 item 4 now names T1 to T3 as routes that parse their query before the settle step. 6.3 and Testing Strategy: the timing test is a design target, not an NFR; a slower result is reported in the Verification Record and does not fail the build. 9.3: Manual Refresh (P1) is added to the mutations that invalidate `['hours-summaries']` (public-holidays design 6.3). Open Questions 2 and 3 removed; 1 keeps its number. | Team decisions on the review of v1.0. |
 | 2026-12-13 | Initial design of the Weekly Hours and Compliance Summary: calculation, views and privacy, queries, API of T1 to T3, screens SCR-14 and SCR-24, correctness properties and tests. Baselines: requirements v1.1, platform design v1.8, weekly-schedule design v1.4, rule-engine design v1.2, emergency-override design v1.2, shift-handoffs design v1.3, public-holidays design v1.1. Closes requirements open question 11. | Design milestone for the `hours-summary` specification. |
 
@@ -519,5 +520,5 @@ Test names start with the requirement ID, for example `test_req_report_04_5_tota
 
 ## Open Questions
 
-1. **Deferred. `shift-rule-boundary-builder` skill** (requirements open question 12): `.kiro/skills/` does not exist yet. The boundary tables of this design and of the requirements are regenerated with the skill once it exists.
+1. **Boundary review (requirements question 12).** Use the [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) with §4.6 to check elapsed hours, daylight saving transitions and the published cap. Keep the approved tables until the review is complete.
 

@@ -1,7 +1,8 @@
-Version: 1.8
+Version: 1.9
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-26 | Update the boundary review for the available workspace Skill. | Separate verified examples from outstanding reviews. Approved criteria and IDs are unchanged. |
 | 2026-12-15 | 13.2: SCR-21 gets a second view, "Week calendar", next to the table view. Same S3 data, same controls, no new route, query key or permission. | Team decision in the mockup review: Shift Managers and the HR Admin plan a week more easily on a calendar. |
 | 2026-12-14 | 2.5a: `lock_slot_for_handoff` is also called by shift-handoffs H1 (L07). | shift-handoffs design v1.6. |
 | 2026-12-14 | 2.5: `handoff_service.settle_offers` is called only in step 1 of S7 (by `assignment_service`), as 5.2 and 6.1 already say. | weekly-schedule tasks review: a schedule in `OPEN_FOR_AVAILABILITY` has no offers, so S9 never calls it. |
@@ -55,7 +56,7 @@ Section numbers: the headings Overview, Architecture, Components and Interfaces 
 | REQ-SCHED-17 Submissions view | 7.3 |
 | NFR-CONC-01, NFR-AUD-01, NFR-AUD-02, NFR-REL-03, NFR-PRIV-05, NFR-PERF-01, NFR-SEC-01, NFR-ACC | 4.3, 5.4, 6.3, 3.4, 9, 6.3, 11, 13 |
 
-Closed here: platform Q-04 (3.3), requirements open question 14 (section 10) and 15 (section 11). Open question 16 (skill) stays deferred.
+Closed here: platform Q-04 (3.3), requirements open question 14 (section 10) and 15 (section 11). Question 16 tracks the remaining boundary review.
 
 ## Architecture
 
@@ -659,7 +660,7 @@ Names carry the ID, for example `test_req_sched_05_1_published_becomes_locked_at
 ## Open Questions
 
 1. **Closed (cross-check, 2026-12-13): coordination of hook signatures.** Every callee adopted the signatures of 2.5: shift-handoffs design v1.1 (2.5), emergency-override design v1.1 (2.1, with `OverrideOutcome` as a dataclass), public-holidays design v1.1 (2.2), rule-engine design v1.2 (`employees_holding`).
-2. **Skill milestone.** Requirements open question 16 stays deferred: the boundary tables of this design use the plain structure and are regenerated with `shift-rule-boundary-builder` once it exists.
+2. **Boundary review (requirements question 16).** Use the [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) with §§3.3 and 4.2 to check the availability deadline, last shift end and 24-hour slot limit. Keep the approved tables until the review is complete.
 
 No item needs a change of the platform design (no "Team decision needed").
 

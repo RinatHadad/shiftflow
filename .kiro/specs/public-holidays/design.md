@@ -1,7 +1,8 @@
-Version: 1.3
+Version: 1.4
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-26 | Update the boundary review for the available workspace Skill. | Separate verified examples from outstanding reviews. Approved criteria and IDs are unchanged. |
 | 2026-12-13 | Cross-check of all nine designs: baseline is platform design v1.9; no content change. | Final consistency check before the Design milestone (ai-review-log #36). |
 | 2026-12-13 | 6.3 ("After P1"): the mutation also invalidates `['hours-summaries']`. | hours-summary design review (its open question 3): an open summary showed the old Holiday Shift count until the next refetch. |
 | 2026-12-13 | Baselines are now platform design v1.8 and weekly-schedule design v1.4. 3.2 and 8.2: the years come from `domain.holiday.covered_years`, called by `schedule_service.create` (weekly-schedule design v1.4, 2.5). Testing Strategy: the Playwright journey runs with the Compose override `frontend/e2e/docker-compose.e2e.yml` and its `hebcal-stub` service (platform 9.1, End-to-end override), with a recorded response for the year 2099. Open Questions 1 and 2 removed. D1 and sections 4.1 and 4.2 are confirmed unchanged (platform Q-05 is closed by them). | Team decisions on the review of v1.0. |
@@ -603,7 +604,7 @@ Names carry IDs (platform 13.5), for example `test_req_hol_05_6_exactly_30_days_
 | Frontend unit (vitest) | `HolidayNotices` for each status and role flag, no button for HR Admin, flag text, button disabled while pending | REQ-HOL-05.3, 05.9, 05.11, 05.13 |
 | Playwright (Chromium) | `REQ-HOL-02.1, 02.3, 05.3, 05.8, 05.13 a Shift Manager refreshes holidays, then a failed refresh keeps the flags and shows the notice, and the HR Admin sees the notice without a button`: run with the Compose override `frontend/e2e/docker-compose.e2e.yml` (platform 9.1, End-to-end override). Its service `hebcal-stub` serves the recorded responses of `frontend/e2e/hebcal-fixtures/`, and `HEBCAL_API_BASE_URL` points to it. The stub ignores the query string and returns one recorded response, a Hebcal answer for the year 2099, so the journey creates the week of Sunday 2099-01-04 and does not depend on today's date. Steps: log in as a seeded Shift Manager, create that week, press "Refresh holidays 2099", read the success message and the flags, stop `hebcal-stub` (Hebcal down), press the button again, read the failure message, the notice and the unchanged flags, then log in as HR Admin and check that the notice shows and no button exists. | REQ-HOL-02, 05 |
 
-The Rule Boundary skill is applied to the tables of 5 and 6.1 once it exists (requirements open question 15).
+**Boundary review (requirements question 15).** Use the [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) with §§5 and 6.1 to check local start dates, cache age and failed retrievals. Keep the approved tables until the review is complete.
 
 ## Open Questions
 

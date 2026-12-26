@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-26 | Update the boundary review for the available workspace Skill. | Separate verified examples from outstanding reviews. Approved criteria and IDs are unchanged. |
 | 2026-12-11 | Resolved open questions with team decisions | Team review of v1.0 |
 | 2026-12-11 | Initial version of the Public Holidays via `shift-holiday-ops-mcp` requirements. | First requirements draft for the `HOL` domain. |
 
@@ -337,7 +338,7 @@ Items that steering and the request do not decide are listed under "Open Questio
 
 ## Open Questions
 
-Questions 1 to 13 were resolved with team decisions in v1.1 and are now acceptance criteria. Question numbers are kept stable. The two remaining questions are deferred.
+Questions 1 to 13 were resolved with team decisions in v1.1 and are now acceptance criteria. Question numbers are kept stable. Question 14 concerns the design. Question 15 tracks boundary review.
 
 14. **Deferred to design.md. Endpoints, DTOs and storage:** URLs, request and response shapes, tool names and input/output fields, the payloads for the No-Data Warning, the Staleness Indicator and the failed outcome of a Manual Refresh, and the data model for Holiday Data are not defined and belong to `design.md`.
-15. **Deferred to the Skill milestone. `shift-rule-boundary-builder` skill:** `.kiro/skills/` does not exist yet. The boundary tables in this document use a plain structure and should be regenerated with the skill once it exists.
+15. **Boundary review.** The [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) is available. Review local start dates, cache age and failed retrievals against these criteria using the [review procedure](https://github.com/RinatHadad/shiftflow/blob/433741508eb1abef3b18fde1545c4f0749e09eee/docs/verification/m-skill.md). This feature review remains open.

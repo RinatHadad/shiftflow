@@ -1,5 +1,7 @@
 # ShiftFlow
 
+[Run the Beta](#setup--running-locally) · [Verification and open issues](docs/verification/m-beta.md) · [Skill and Kiro evidence](https://github.com/RinatHadad/shiftflow/blob/433741508eb1abef3b18fde1545c4f0749e09eee/docs/verification/m-skill.md)
+
 ShiftFlow is a single-tenant, web-based weekly shift scheduling and controlled one-way shift handoff system for small operational businesses (such as cafés, retail stores, and service desks). It enforces configurable scheduling policies, protects employee privacy, and maintains an append-only audit log for operational accountability.
 
 **Course:** Spec-Driven Development in the AI Era  
@@ -8,7 +10,7 @@ ShiftFlow is a single-tenant, web-based weekly shift scheduling and controlled o
 ## Project Status
 - **Requirements milestone** (tag `m-requirements`): 9 versioned feature specifications with EARS requirements, acceptance criteria and non-functional requirements (138 requirements, 884 acceptance criteria) in [`.kiro/specs/`](.kiro/specs/).
 - **Design milestone** (tag `m-design`): every spec has a versioned `design.md` (architecture baseline in [`platform/design.md`](.kiro/specs/platform/design.md), interfaces, data model, Mermaid sequence and state diagrams, error handling, risks and testing strategy) and a `tasks.md` (375 sub-tasks with stable IDs, dependencies and requirement tags). The cross-spec task plan with 24 waves is [`docs/task-plan.md`](docs/task-plan.md); architecture decisions and their alternatives are [`docs/decisions/`](docs/decisions/) (ADR-001 to ADR-009).
-- **Local Beta** — [Start the app](#setup--running-locally) · [Checks, issues and remaining work](docs/verification/m-beta.md) · [Kiro Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) · [Kiro IDE evidence](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/docs/verification/kiro-rest-review.md).
+- [Local Beta](https://github.com/RinatHadad/shiftflow/pull/2) · [Setup and demo](https://github.com/RinatHadad/shiftflow/blob/d2317ec39b0752896dc541d532c4706d58e0965e/README.md#setup--running-locally) · [Test results and remaining work](https://github.com/RinatHadad/shiftflow/blob/d2317ec39b0752896dc541d532c4706d58e0965e/docs/verification/m-beta.md)
 
 ## Key Documentation & Diagrams
 - **Steering Suite Overview:** [`docs/steering-overview.md`](docs/steering-overview.md) — inclusion-mode mapping and rationale for all 8 steering files in [`.kiro/steering/`](.kiro/steering/).
@@ -29,14 +31,6 @@ ShiftFlow is a single-tenant, web-based weekly shift scheduling and controlled o
   - **Component Diagram:** [Source (`component.puml`)](docs/diagrams/component.puml) | [Rendered (`component.png`)](docs/diagrams/component.png)
   - Sequence and state diagrams (Mermaid) are inside each `design.md`.
 - **Screen Mockups:** [`docs/diagrams/mockups/`](docs/diagrams/mockups/) — nine key screens (schedule editor SCR-21 as a table and as a week calendar, Emergency Override dialog, staff handoff review, hours summary, Audit View, login, Employee schedule, open handoff offers), with synthetic data only.
-
-## Technology Stack & Architecture
-- **Backend:** Python 3.12+, FastAPI, synchronous SQLAlchemy 2.x, Alembic, PostgreSQL 16
-- **Frontend:** React, TypeScript (strict), Vite (English-only, LTR)
-- **Kiro Integrations:** Custom read-only MCP server (`shift-holiday-ops-mcp`) and custom Skill (`shift-rule-boundary-builder`)
-- **Runtime:** Docker Compose (`frontend`, `backend`, `mcp`, `db`)
-
-See [`.kiro/steering/tech.md`](.kiro/steering/tech.md) and [`.kiro/steering/structure.md`](.kiro/steering/structure.md) for full details.
 
 ## Setup & Running Locally
 
@@ -103,7 +97,15 @@ docker run --rm --network none -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.2
 docker run --rm --network none -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.24.3 dir /repo --redact
 ```
 
-See [Beta results, known issues and remaining work](docs/verification/m-beta.md), [Optional Kiro replay](docs/prompts/beta-kiro.md) and [Skill review and IDE evidence](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/docs/verification/m-skill.md).
+See [Beta results, known issues and remaining work](docs/verification/m-beta.md), [Optional Kiro replay](docs/prompts/beta-kiro.md) and [Skill review and IDE evidence](https://github.com/RinatHadad/shiftflow/blob/433741508eb1abef3b18fde1545c4f0749e09eee/docs/verification/m-skill.md).
+
+## Technology Stack & Architecture
+- **Backend:** Python 3.12+, FastAPI, synchronous SQLAlchemy 2.x, Alembic, PostgreSQL 16
+- **Frontend:** React, TypeScript (strict), Vite (English-only, LTR)
+- **Kiro Integrations:** Custom read-only MCP server (`shift-holiday-ops-mcp`) and custom Skill (`shift-rule-boundary-builder`)
+- **Runtime:** Docker Compose (`frontend`, `backend`, `mcp`, `db`)
+
+See [`.kiro/steering/tech.md`](.kiro/steering/tech.md) and [`.kiro/steering/structure.md`](.kiro/steering/structure.md) for full details.
 
 ## Operational Policy Disclaimer
 ShiftFlow enforces internal operational scheduling policies configured by the business. It does not constitute legal advice and does not guarantee statutory labor-law compliance.

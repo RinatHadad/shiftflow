@@ -1,8 +1,9 @@
-Version: 1.2
+Version: 1.3
 
 | Date | Change | Reason |
 | --- | --- | --- |
-| 2026-12-17 | Record local Beta checks in [the verification record](../../../docs/verification/m-beta.md). | Checked items passed the named implementation tests locally. Team review and milestone acceptance remain open. |
+| 2026-12-26 | Link the verified Beta revision from both milestone branches. Update the Skill review. | Carry forward the local test results. No additional tasks were closed. |
+| 2026-12-17 | Record local Beta checks in [the verification record](https://github.com/RinatHadad/shiftflow/blob/d2317ec39b0752896dc541d532c4706d58e0965e/docs/verification/m-beta.md). | Checked items passed the named implementation tests locally. Team review and milestone acceptance remain open. |
 | 2026-12-13 | Decision 4: route tests use the shared `client_as` fixture of T-PLAT-42 (platform tasks v1.1). | Review: one shared authenticated test client for all features. |
 | 2026-12-13 | Initial implementation plan for the `rule-engine` specification: 42 sub-tasks, `T-RULE-01` to `T-RULE-42`. | Tasks phase of `rule-engine` (requirements v1.2, design v1.3, platform design v1.10). |
 
@@ -30,7 +31,7 @@ Decisions that apply to the whole plan:
    - `weekly-schedule: S10 route` (T-RULE-41, T-RULE-42).
    - `public-holidays: check_rule_violations tool` (T-RULE-41).
 4. **API tests use a test session.** Route tests use the shared fixture `client_as(user)` of `T-PLAT-42` (platform tasks v1.1), which builds the session cookie and CSRF token with `core/security.py` (`T-PLAT-17`) and registers the test actor loader of `T-PLAT-18`. They do not need the login route of `auth-and-roles`. Only the end-to-end journeys in group 9 use the real login.
-5. **Boundary tables.** The acceptance cases in `backend/tests/unit/test_acceptance.py` were derived from the submitted tables. The [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/c8aa73d446bd714efdb81788369ea000d9766e24/.kiro/skills/shift-rule-boundary-builder/SKILL.md) is tracked separately in [PR #1](https://github.com/RinatHadad/shiftflow/pull/1). Compare its first Kiro results with these independent expectations before approving generated cases.
+5. **Boundary cases.** Compare the [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) proposals with the approved tables and design §§3.2–3.5. The Beta tests in `backend/tests/unit/test_acceptance.py` cover nested overlap. The [Skill record](https://github.com/RinatHadad/shiftflow/blob/433741508eb1abef3b18fde1545c4f0749e09eee/docs/verification/m-skill.md) describes the R2 review and guided Kiro run for R3.
 6. **Cross-cutting registries.** The Route Inventory (`T-PLAT-44`), error-leak harness (`T-PLAT-45`), privacy marker harness (`T-PLAT-46`) and audit action registry (`T-PLAT-48`) are driven by registries. T-RULE-33 adds the entries of routes R1 to R11.
 7. No table, column, route, role, environment variable, dependency or error code is added. All of them are listed in platform design 5.3, 6.4, 3.6 and `tech.md`.
 

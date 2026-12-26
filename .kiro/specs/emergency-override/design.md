@@ -1,7 +1,8 @@
-Version: 1.4
+Version: 1.5
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-26 | Update the boundary review for the available workspace Skill. | Separate verified examples from outstanding reviews. Approved criteria and IDs are unchanged. |
 | 2026-12-14 | 5.4 example: the Justification names a Job Role of the seed (`Barista`) instead of `Cook`. | Mockup review: Job Roles in examples match the seeded Job Roles (auth-and-roles design 6). |
 | 2026-12-13 | Cross-check of all nine designs: baseline is platform design v1.9; Open Question 5 closed, because audit-log design registers `EmergencyOverrideDetails`. | Final consistency check before the Design milestone (ai-review-log #36). |
 | 2026-12-13 | 8: hint under the Justification. | audit-log requirements v1.2 (REQ-AUDIT-06.4). |
@@ -48,7 +49,7 @@ Section numbers: Overview, Architecture, Components and Interfaces and Data Mode
 | REQ-OVER-13 Recognition, completeness | 3.1 (D1, D5, D7) |
 | REQ-OVER-14 Concurrent change | 5 |
 
-Closed here: requirements open question 14 (section 6). Open question 15 (skill) stays deferred (11).
+Closed here: requirements open question 14 (section 6). Question 15 tracks the remaining boundary review.
 
 ## Architecture
 
@@ -506,7 +507,7 @@ The stored `justification` equals `strip()` of the sent text and has 1 to 500 ch
 
 ## Testing Strategy
 
-Test names start with the lower-case requirement ID (platform 13.5), for example `test_req_over_03_2_started_slot_is_refused_with_matching_set`. The first docstring line lists the exact IDs. The `shift-rule-boundary-builder` skill is not present yet (Open Question 7).
+Test names start with the lower-case requirement ID (platform 13.5), for example `test_req_over_03_2_started_slot_is_refused_with_matching_set`. The first docstring line lists the exact IDs. Use the [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) to review proposed examples in §10.1.
 
 ### 10.1 Unit tests (`backend/tests/unit/domain/test_override.py`)
 
@@ -548,4 +549,4 @@ Question numbers are kept stable. Questions 1, 2, 3, 4 and 6 of v1.0 were decide
 
 5. **Closed (cross-check, 2026-12-13).** audit-log design registers `EmergencyOverrideDetails` for `EMERGENCY_OVERRIDE` (its 3) and shows it with Display Names resolved at read time (its 5).
 
-7. **Deferred to the Skill milestone** (requirements open question 15). The boundary tables in 10.1 should be regenerated with `shift-rule-boundary-builder` once `.kiro/skills/` exists.
+7. **Boundary review (requirements question 15).** Use the [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) with §10.1 to check the shift start, schedule state and requested override action. Keep the approved tables until the review is complete.

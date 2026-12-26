@@ -1,9 +1,10 @@
-Version: 1.5
+Version: 1.6
 
 | Date | Change | Reason |
 | --- | --- | --- |
-| 2026-12-17 | Record T-PLAT-33 and T-PLAT-52 in the [Beta verification record](../../../docs/verification/m-beta.md). | Reference fixtures, harness self-tests and HTTP timing checks passed locally. |
-| 2026-12-17 | Record local Beta checks in [the verification record](../../../docs/verification/m-beta.md). | Checked items passed the named implementation tests locally. Team review and milestone acceptance remain open. |
+| 2026-12-26 | Link the verified Beta revision from both milestone branches. | Carry forward the local test results. No additional tasks were closed. |
+| 2026-12-17 | Record T-PLAT-33 and T-PLAT-52 in the [Beta verification record](https://github.com/RinatHadad/shiftflow/blob/d2317ec39b0752896dc541d532c4706d58e0965e/docs/verification/m-beta.md). | Reference fixtures, harness self-tests and HTTP timing checks passed locally. |
+| 2026-12-17 | Record local Beta checks in [the verification record](https://github.com/RinatHadad/shiftflow/blob/d2317ec39b0752896dc541d532c4706d58e0965e/docs/verification/m-beta.md). | Checked items passed the named implementation tests locally. Team review and milestone acceptance remain open. |
 | 2026-12-14 | T-PLAT-13 also defines `PageQuery` and `EmptyBody` (platform design 6.1). | weekly-schedule tasks review: shared types used by several features belong in the shared schemas. |
 | 2026-12-14 | T-PLAT-17 uses the names of auth-and-roles design 2.1 (`hash_password`, `verify_password`, `verify_dummy`); T-PLAT-31 takes the seed names and addresses from auth-and-roles design 6; the "actor loader" of T-PLAT-18 is the "actor resolver" of auth-and-roles design 2.7. | auth-and-roles tasks review: avoids a rename task and a correction task in auth-and-roles. |
 | 2026-12-13 | T-PLAT-42 also provides the shared `client_as(user)` test fixture (session cookie and CSRF header from `core/security.py`, test actor loader); depends on T-PLAT-17 and T-PLAT-18. | rule-engine tasks review: every feature needs an authenticated test client; one shared fixture avoids eight copies. |

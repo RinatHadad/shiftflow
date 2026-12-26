@@ -6,14 +6,14 @@ Index of the feature specifications, first written for the Requirements mileston
 
 | # | Spec | Prefix | Version | Requirements | Acceptance criteria | Review log |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | [rule-engine](../.kiro/specs/rule-engine/requirements.md) | `RULE` | 1.2 | 12 | 84 | #13, #14, #27 |
-| 2 | [weekly-schedule](../.kiro/specs/weekly-schedule/requirements.md) | `SCHED` | 1.2 | 17 | 137 | #15 |
+| 1 | [rule-engine](../.kiro/specs/rule-engine/requirements.md) | `RULE` | 1.4 | 12 | 84 | #13, #14, #27 |
+| 2 | [weekly-schedule](../.kiro/specs/weekly-schedule/requirements.md) | `SCHED` | 1.3 | 17 | 137 | #15 |
 | 3 | [auth-and-roles](../.kiro/specs/auth-and-roles/requirements.md) | `AUTH` | 1.1 | 13 | 89 | #16 |
-| 4 | [shift-handoffs](../.kiro/specs/shift-handoffs/requirements.md) | `HANDOFF` | 1.2 | 22 | 120 | #17 |
-| 5 | [emergency-override](../.kiro/specs/emergency-override/requirements.md) | `OVER` | 1.2 | 14 | 87 | #18, #26 |
+| 4 | [shift-handoffs](../.kiro/specs/shift-handoffs/requirements.md) | `HANDOFF` | 1.3 | 22 | 120 | #17 |
+| 5 | [emergency-override](../.kiro/specs/emergency-override/requirements.md) | `OVER` | 1.3 | 14 | 87 | #18, #26 |
 | 6 | [audit-log](../.kiro/specs/audit-log/requirements.md) | `AUDIT` | 1.2 | 12 | 91 | #19, #21, #33 |
-| 7 | [public-holidays](../.kiro/specs/public-holidays/requirements.md) | `HOL` | 1.1 | 14 | 117 | #20 |
-| 8 | [hours-summary](../.kiro/specs/hours-summary/requirements.md) | `REPORT` | 1.1 | 11 | 70 | #22 |
+| 7 | [public-holidays](../.kiro/specs/public-holidays/requirements.md) | `HOL` | 1.2 | 14 | 117 | #20 |
+| 8 | [hours-summary](../.kiro/specs/hours-summary/requirements.md) | `REPORT` | 1.2 | 11 | 70 | #22 |
 | 9 | [platform](../.kiro/specs/platform/requirements.md) (non-functional) | `NFR-SEC`, `NFR-PRIV`, `NFR-CONC`, `NFR-REL`, `NFR-AUD`, `NFR-PERF`, `NFR-ACC` | 1.1 | 23 | 89 | #23 |
 | | **Total** | | | **138** | **884** | |
 
@@ -24,7 +24,7 @@ Index of the feature specifications, first written for the Requirements mileston
 - **One rule, one place.** A rule is specified once and referenced elsewhere by ID. Rule validation (R1-R4, violation format) is owned by `rule-engine`; every other spec cites `REQ-RULE-*`. Cross-cutting decisions (error codes, check order, audit atomicity, visibility matrix) live in steering, not in a spec.
 - **Order of writing.** rule-engine, weekly-schedule, auth-and-roles, shift-handoffs, emergency-override, audit-log, public-holidays, hours-summary, platform. Each spec references only specs written before it; weekly-schedule and shift-handoffs were updated to v1.2 once emergency-override existed.
 - **Non-functional requirements.** Each `NFR-*` lists the `REQ-*` IDs that implement it ("Implemented by") and how it is verified (automated test, audit tool run, or a Verification Record in `docs/verification/`).
-- **Open questions.** Every remaining open question is explicitly deferred to `design.md` or to the Skill milestone; none is undecided.
+- **Open questions.** The [Skill record](https://github.com/RinatHadad/shiftflow/blob/433741508eb1abef3b18fde1545c4f0749e09eee/docs/verification/m-skill.md) covers R2 and R3. Each feature lists any boundary cases that still need review.
 
 ## Designs (Design milestone and local Beta)
 
@@ -34,15 +34,15 @@ Every spec has a `design.md` next to its `requirements.md`. `platform/design.md`
 
 | Spec | Design version | Lines | Review log |
 | --- | --- | --- | --- |
-| [platform](../.kiro/specs/platform/design.md) | 1.12 | 1,496 | #25, #27 to #37 |
-| [rule-engine](../.kiro/specs/rule-engine/design.md) | 1.3 | 550 | #27, #38 |
-| [auth-and-roles](../.kiro/specs/auth-and-roles/design.md) | 1.1 | 511 | #28, #39 |
-| [weekly-schedule](../.kiro/specs/weekly-schedule/design.md) | 1.8 | 665 | #29, #40, #41, #49 |
-| [shift-handoffs](../.kiro/specs/shift-handoffs/design.md) | 1.6 | 661 | #30, #31, #40, #41 |
-| [emergency-override](../.kiro/specs/emergency-override/design.md) | 1.4 | 551 | #32, #48 |
+| [platform](../.kiro/specs/platform/design.md) | 1.13 | 1,497 | #25, #27 to #37 |
+| [rule-engine](../.kiro/specs/rule-engine/design.md) | 1.4 | 551 | #27, #38 |
+| [auth-and-roles](../.kiro/specs/auth-and-roles/design.md) | 1.2 | 512 | #28, #39 |
+| [weekly-schedule](../.kiro/specs/weekly-schedule/design.md) | 1.9 | 666 | #29, #40, #41, #49 |
+| [shift-handoffs](../.kiro/specs/shift-handoffs/design.md) | 1.7 | 662 | #30, #31, #40, #41 |
+| [emergency-override](../.kiro/specs/emergency-override/design.md) | 1.5 | 552 | #32, #48 |
 | [audit-log](../.kiro/specs/audit-log/design.md) | 1.2 | 534 | #33 |
-| [public-holidays](../.kiro/specs/public-holidays/design.md) | 1.2 | 612 | #34 |
-| [hours-summary](../.kiro/specs/hours-summary/design.md) | 1.1 | 523 | #35 |
+| [public-holidays](../.kiro/specs/public-holidays/design.md) | 1.4 | 614 | #34 |
+| [hours-summary](../.kiro/specs/hours-summary/design.md) | 1.2 | 524 | #35 |
 
 ## Tasks (Design milestone and local Beta)
 
@@ -50,15 +50,15 @@ Every spec has a `tasks.md` (Kiro Spec mode, prompt 10 in [`prompts/design-promp
 
 | Spec | Tasks version | Sub-tasks | IDs | Review log |
 | --- | --- | --- | --- | --- |
-| [platform](../.kiro/specs/platform/tasks.md) | 1.5 | 54 | `T-PLAT-01` to `T-PLAT-54` | #37 |
-| [rule-engine](../.kiro/specs/rule-engine/tasks.md) | 1.2 | 42 | `T-RULE-01` to `T-RULE-42` | #38 |
+| [platform](../.kiro/specs/platform/tasks.md) | 1.6 | 54 | `T-PLAT-01` to `T-PLAT-54` | #37 |
+| [rule-engine](../.kiro/specs/rule-engine/tasks.md) | 1.3 | 42 | `T-RULE-01` to `T-RULE-42` | #38 |
 | [auth-and-roles](../.kiro/specs/auth-and-roles/tasks.md) | 1.1 | 33 | `T-AUTH-01` to `T-AUTH-33` | #39 |
-| [weekly-schedule](../.kiro/specs/weekly-schedule/tasks.md) | 1.6 | 57 | `T-SCHED-01` to `T-SCHED-57` | #40, #41, #44, #46, #47, #49 |
-| [shift-handoffs](../.kiro/specs/shift-handoffs/tasks.md) | 1.4 | 45 | `T-HANDOFF-01` to `T-HANDOFF-45` | #41, #44, #46, #47 |
-| [emergency-override](../.kiro/specs/emergency-override/tasks.md) | 1.2 | 37 | `T-OVER-01` to `T-OVER-37` | #42, #46, #47 |
+| [weekly-schedule](../.kiro/specs/weekly-schedule/tasks.md) | 1.7 | 57 | `T-SCHED-01` to `T-SCHED-57` | #40, #41, #44, #46, #47, #49 |
+| [shift-handoffs](../.kiro/specs/shift-handoffs/tasks.md) | 1.5 | 45 | `T-HANDOFF-01` to `T-HANDOFF-45` | #41, #44, #46, #47 |
+| [emergency-override](../.kiro/specs/emergency-override/tasks.md) | 1.3 | 37 | `T-OVER-01` to `T-OVER-37` | #42, #46, #47 |
 | [audit-log](../.kiro/specs/audit-log/tasks.md) | 1.0 | 39 | `T-AUDIT-01` to `T-AUDIT-39` | #43 |
-| [public-holidays](../.kiro/specs/public-holidays/tasks.md) | 1.1 | 39 | `T-HOL-01` to `T-HOL-39` | #44 |
-| [hours-summary](../.kiro/specs/hours-summary/tasks.md) | 1.1 | 29 | `T-REPORT-01` to `T-REPORT-29` | #45 |
+| [public-holidays](../.kiro/specs/public-holidays/tasks.md) | 1.2 | 39 | `T-HOL-01` to `T-HOL-39` | #44 |
+| [hours-summary](../.kiro/specs/hours-summary/tasks.md) | 1.2 | 29 | `T-REPORT-01` to `T-REPORT-29` | #45 |
 | **Total** | | **375** | | |
 
 ## Traceability
