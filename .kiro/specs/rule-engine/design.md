@@ -1,7 +1,8 @@
-Version: 1.3
+Version: 1.4
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-26 | Update the boundary review for the available workspace Skill. | Separate verified examples from outstanding reviews. Approved criteria and IDs are unchanged. |
 | 2026-12-13 | Cross-check of all nine designs: baseline is platform design v1.9; no content change (platform changes v1.3 to v1.9 checked: the policy update L13 already answers `409` on a lock timeout, which covers its wait behind a publication under L06). | Final consistency check before the Design milestone (ai-review-log #36). |
 | 2026-12-13 | `qualification_service.employees_holding` added for weekly-schedule S14 (REQ-SCHED-17). | weekly-schedule design review: a service may use another feature only through its services (platform 2.2), not its repositories. |
 | 2026-12-12 | Updated to requirements v1.2 and platform design v1.2: `PolicyUpdate` keeps StrictInt and cites REQ-RULE-07.5 (`8.0` rejected); new 9.3 (SCR-27 Job Roles) and 9.4 ("My Job Roles" panel on SCR-10); former Open Questions 1 and 2 removed (closed by platform 2.4, 6.1 and 8.8); Open Question 3 passed to the audit-log design; 1.3 and Testing Strategy updated. | Team decisions on the review of v1.0. |
@@ -47,7 +48,7 @@ It adds no table, column, route, role, environment variable, dependency or error
 | REQ-RULE-10, 11 | Job Roles and Qualifications (6.1, 6.2), 7, 8(c), 9.3 |
 | REQ-RULE-12 | Job Roles and Qualifications (6.3), 7, 9.2, 9.4 |
 
-Closed here: requirements Open Question 14 (validation endpoints). Only the whole-schedule scope has a route (S10, platform 6.4); assignment and Claimant validation are service calls. Open Question 1 (skill) stays deferred (Open Questions).
+Closed here: requirements Open Question 14 (validation endpoints). Only the whole-schedule scope has a route (S10, platform 6.4); assignment and Claimant validation are service calls. Question 1 tracks the remaining boundary review.
 
 ## Architecture
 
@@ -515,7 +516,7 @@ A role held by the Employee never gives R1, whether or not the Job Role is activ
 
 ## Testing Strategy
 
-Names follow platform 13.5: `test_req_rule_03_2_gap_7h59_is_violation`, docstring first line lists the IDs. Data comes from factories and `backend/seeds/` (platform 13.2). Boundary tables are the tables of `requirements.md`, to be regenerated with the skill later.
+Names follow platform 13.5: `test_req_rule_03_2_gap_7h59_is_violation`, docstring first line lists the IDs. Data comes from factories and `backend/seeds/` (platform 13.2). Use the approved requirements tables as the baseline for any cases proposed by the [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md).
 
 **Unit (`backend/tests/unit/`)**
 
@@ -547,4 +548,4 @@ Names follow platform 13.5: `test_req_rule_03_2_gap_7h59_is_violation`, docstrin
 | ID | Question | Status |
 | --- | --- | --- |
 | 3 | The `details` of `SCHEDULING_POLICY_UPDATED` is `{"old": {...}, "new": {...}}` with the three values each (REQ-RULE-07.10). `audit-log` owns the Pydantic model in `schemas/audit_details.py` and must use this shape. | Passed to audit-log design (design-prompts.md, prompt 7) |
-| 4 | The `shift-rule-boundary-builder` skill does not exist. Boundary tables of Testing Strategy are those of the requirements and are regenerated with the skill (requirements Open Question 1). | Deferred to the Skill milestone |
+| 4 | Compare proposed cases with the original requirements tables (requirements question 1). | The [Skill record](https://github.com/RinatHadad/shiftflow/blob/433741508eb1abef3b18fde1545c4f0749e09eee/docs/verification/m-skill.md) documents R2 and R3. Review remaining cases before acceptance. |

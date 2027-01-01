@@ -1,0 +1,10 @@
+# Only the benchmark's DB and API are started. Data lives in RAM for this run.
+services:
+  db:
+    ports: !override ["127.0.0.1:15433:5432"]
+    volumes: !override
+      - ./backend/docker/db-init:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      - /var/lib/postgresql/data
+  backend:
+    ports: !override ["127.0.0.1:18083:8000"]

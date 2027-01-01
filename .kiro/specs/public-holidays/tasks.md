@@ -1,7 +1,8 @@
-Version: 1.1
+Version: 1.2
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-26 | Update the boundary review for the available workspace Skill. | Separate verified examples from outstanding reviews. Approved criteria and IDs are unchanged. |
 | 2026-12-14 | `T-HOL-38` verifies the use of `HolidayFlag` instead of replacing local markup: the screen tasks of weekly-schedule (v1.3) and shift-handoffs (v1.2) now depend on `T-HOL-36` and use it from the start. | Review of v1.0. |
 | 2026-12-14 | Initial implementation plan for the `public-holidays` specification: 39 sub-tasks, `T-HOL-01` to `T-HOL-39`. | Tasks phase of `public-holidays` (requirements v1.1, design v1.3, platform design v1.10, platform tasks v1.3, rule-engine tasks v1.1, auth-and-roles tasks v1.1, weekly-schedule tasks v1.2, shift-handoffs tasks v1.1, emergency-override tasks v1.0, audit-log tasks v1.0). |
 
@@ -50,7 +51,7 @@ Decisions that apply to the whole plan:
 
 6. **No test reaches the network.** Provider calls use `httpx.MockTransport`, backend calls use `StubHolidayLookup` or the in-process MCP stub (`T-PLAT-35`, `T-PLAT-49`), recorded Hebcal responses live in `backend/tests/fixtures/hebcal/`, and the offline guard of `T-PLAT-41` is active in every Python test (NFR-REL-02).
 7. **No audit entry is written by this spec** (REQ-HOL-02.11, REQ-HOL-09.6). P1 has the audit classification `not_audited` in the route table of platform design 6.5.
-8. **Boundary tables are the plain tables of `requirements.md` and design 5 and 6.1.** The `shift-rule-boundary-builder` skill does not exist yet (design, requirements open question 15), so the tables are regenerated when it exists.
+8. **Boundary cases.** Use the approved tables in `requirements.md` and design 5 and 6.1 as the test baseline. Apply the [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) to local start dates, cache age and failed retrievals. Compare each proposal with its requirement before adding tests. See the [Skill record](https://github.com/RinatHadad/shiftflow/blob/433741508eb1abef3b18fde1545c4f0749e09eee/docs/verification/m-skill.md).
 9. **Open questions of the design** (SDK details of R-03; a different Hebcal title in a later recorded year) do not block the plan. If the pinned SDK needs a difference that touches the design, the design gets a new version before the code is merged. A new title only changes `MODERN_PUBLIC_HOLIDAY_TITLES` and the fixtures.
 
 ## Tasks

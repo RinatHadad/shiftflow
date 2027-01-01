@@ -1,7 +1,8 @@
-Version: 1.2
+Version: 1.3
 
 | Date | Change | Reason |
 | --- | --- | --- |
+| 2026-12-26 | Update the boundary review for the available workspace Skill. | Separate verified examples from outstanding reviews. Approved criteria and IDs are unchanged. |
 | 2026-12-11 | Linked the Emergency Override references to REQ-OVER IDs; resolved Open Question 1 | The `emergency-override` spec now exists |
 | 2026-12-11 | Resolved open questions with team decisions | Team review of v1.0 |
 | 2026-12-11 | Initial version of the Controlled One-Way Shift Handoffs requirements. | First requirements draft for the `HANDOFF` domain. |
@@ -21,7 +22,7 @@ Other specifications are referenced and not restated:
 - `auth-and-roles` (`.kiro/specs/auth-and-roles/requirements.md`): authentication (REQ-AUTH-10), CSRF (REQ-AUTH-05), role-based access control (REQ-AUTH-11) and the order of failing checks (REQ-AUTH-12).
 - `emergency-override` (`.kiro/specs/emergency-override/requirements.md`): approval, confirmation, justification, re-validation and audit of Emergency Overrides (REQ-OVER-01 to REQ-OVER-14).
 
-The `shift-rule-boundary-builder` skill is not yet present in the repository. The boundary table below therefore uses a plain structure (Rule, Case, Input, Expected). See Open Questions.
+The [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) uses the same Rule, Case, Input and Expected columns as these tables. Review proposed cases against the approved criteria.
 
 Items that steering and the request do not decide are listed under "Open Questions" at the end of this document and are not decided here.
 
@@ -347,4 +348,4 @@ Items that steering and the request do not decide are listed under "Open Questio
 These points are not defined in steering or in the request. They are listed here and not decided. Question numbers are kept stable; questions 2-11 of v1.0 were decided by the team and are covered by the criteria above; question 1 was resolved in v1.2 by the `emergency-override` spec.
 
 12. **Deferred to design.md. Endpoints and DTOs:** URLs, request and response shapes, list filters and paging for all requirements above are not defined and belong to `design.md`.
-13. **Deferred to the Skill milestone. `shift-rule-boundary-builder` skill:** `.kiro/skills/` does not exist yet. The boundary table in this document uses a plain structure and should be regenerated with the skill once it exists.
+13. **Boundary review.** The [workspace Skill](https://github.com/RinatHadad/shiftflow/blob/9fd3ec68b3abc14c57a66866d897498565a66320/.kiro/skills/shift-rule-boundary-builder/SKILL.md) is available. Review one second before, at and after the offered shift starts against these criteria using the [review procedure](https://github.com/RinatHadad/shiftflow/blob/433741508eb1abef3b18fde1545c4f0749e09eee/docs/verification/m-skill.md). This feature review remains open.
